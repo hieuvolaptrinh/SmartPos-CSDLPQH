@@ -514,6 +514,9 @@ const create = async (data, user) => {
     }
 
     if (data.paymentMethod === "cash") {
+      if (data.customerPaid != null && data.customerPaid < totalAmount) {
+        throw new ApiError(400, "Customer paid is less than the receipt total");
+      }
       const customerPaid =
         data.customerPaid != null && data.customerPaid >= totalAmount
           ? data.customerPaid

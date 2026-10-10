@@ -273,7 +273,7 @@ receiptSchema.statics = {
   },
 
   async generateCode() {
-    const lastReceipt = await this.findOne().sort({ createdAt: -1 });
+    const lastReceipt = await this.findOne().sort({ createdAt: -1, _id: -1 });
     if (!lastReceipt) return "HD001";
     const lastNumber = parseInt(lastReceipt.code.replace("HD", ""), 10);
     const newNumber = lastNumber + 1;
@@ -281,10 +281,19 @@ receiptSchema.statics = {
   },
 
   async createReceipt(data) {
-    const code = await this.generateCode();
-    const receipt = new this({ ...data, code });
-    await receipt.save();
-    return receipt;
+    // Concurrent sales may calculate the same next code. The unique index
+    // decides the winner; retry the loser with the latest committed code.
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const code = await this.generateCode();
+      const receipt = new this({ ...data, code });
+      try {
+        await receipt.save();
+        return receipt;
+      } catch (error) {
+        if (error.code !== 11000 || attempt === 9) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 5 * (attempt + 1)));
+      }
+    }
   },
 
   async findAllReceipts(filter = {}) {
