@@ -3,6 +3,9 @@ export { default as authService } from "./auth.service";
 export { default as userService } from "./user.service";
 export { default as branchService } from "./branch.service";
 export { default as categoryService } from "./category.service";
+export { default as productService } from "./product.service";
+export { default as stockService } from "./stock.service";
+export { default as uploadService } from "./upload.service";
 export { default as receiptService } from "./receipt.service";
 export { socketService } from "./socket.service";
 
@@ -41,7 +44,20 @@ export type {
   SearchCategoryParams,
 } from "./category.service";
 
+// Export types from product
+export type {
+  Product,
+  CreateProductRequest,
+  UpdateProductRequest,
+  UpdatePriceRequest,
+  SearchProductParams,
+} from "./product.service";
+
+// Export types from stock
+export type { BranchProduct, StockAvailability } from "./stock.service";
+
 // Export API response types
 export type { ApiResponse, ApiError } from "./api.config";
 export { FetchError } from "./api.service";
+
 
