@@ -2,6 +2,7 @@
 export { default as authService } from "./auth.service";
 export { default as userService } from "./user.service";
 export { default as branchService } from "./branch.service";
+export { default as categoryService } from "./category.service";
 export { default as receiptService } from "./receipt.service";
 export { socketService } from "./socket.service";
 
@@ -32,6 +33,15 @@ export type {
   SearchBranchParams,
 } from "./branch.service";
 
+// Export types from category
+export type {
+  Category,
+  CreateCategoryRequest,
+  UpdateCategoryRequest,
+  SearchCategoryParams,
+} from "./category.service";
+
 // Export API response types
 export type { ApiResponse, ApiError } from "./api.config";
 export { FetchError } from "./api.service";
+
