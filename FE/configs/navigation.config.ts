@@ -21,11 +21,11 @@ export const navItems = {
       url: ROUTES.DASHBOARD,
       icon: IconDashboard,
     },
-    // {
-    //   title: 'Quản lý loại sản phẩm',
-    //   url: ROUTES.PRODUCT_TYPES,
-    //   icon: IconFolder,
-    // },
+    {
+      title: "Quản lý loại sản phẩm",
+      url: ROUTES.PRODUCT_TYPES,
+      icon: IconFolder,
+    },
     {
       title: "Quản lý sản phẩm",
       url: ROUTES.PRODUCTS,
