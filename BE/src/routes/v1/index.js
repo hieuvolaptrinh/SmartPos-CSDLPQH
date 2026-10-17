@@ -7,6 +7,9 @@ import { categoryRouter } from "./categoryRouter.js";
 import { productRouter } from "./productRouter.js";
 import { stockRouter } from "./stockRouter.js";
 import { uploadRouter } from "./uploadRouter.js";
+import { importReceiptRouter } from "./importReceiptRouter.js";
+import { importRouter } from "./importRouter.js";
+import { exportRouter } from "./exportRouter.js";
 
 const Router = express.Router();
 
@@ -26,8 +29,15 @@ Router.use("/stock", stockRouter);
 Router.use("/category", categoryRouter);
 Router.use("/product", productRouter);
 
+// Receipts
+Router.use("/import-receipt", importReceiptRouter);
+
 // Upload
 Router.use("/upload", uploadRouter);
+
+// Import & Export
+Router.use("/import", importRouter);
+Router.use("/export", exportRouter);
 
 export const APIs_V1 = {
   Router,
