@@ -7,6 +7,9 @@ export { default as productService } from "./product.service";
 export { default as stockService } from "./stock.service";
 export { default as uploadService } from "./upload.service";
 export { default as receiptService } from "./receipt.service";
+export { default as importReceiptService } from "./import-receipt.service";
+export { default as importService } from "./import.service";
+export { default as exportService } from "./export.service";
 export { socketService } from "./socket.service";
 
 // Export API utilities
@@ -55,6 +58,23 @@ export type {
 
 // Export types from stock
 export type { BranchProduct, StockAvailability } from "./stock.service";
+
+// Export types from import-receipt
+export type {
+  ImportReceipt,
+  ImportReceiptItem,
+  CreateImportReceiptRequest,
+  GetImportReceiptParams,
+  TotalImportData,
+  ImportReceiptStats,
+  ErrorReceiptStats,
+} from "./import-receipt.service";
+
+// Export types from import
+export type {
+  ImportPreviewResult,
+  ImportResult,
+} from "./import.service";
 
 // Export API response types
 export type { ApiResponse, ApiError } from "./api.config";
