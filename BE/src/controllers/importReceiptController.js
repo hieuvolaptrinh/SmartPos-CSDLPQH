@@ -1,0 +1,305 @@
+import { StatusCodes } from "http-status-codes";
+import { importReceiptService } from "../services/importReceiptService.js";
+import ApiError from "../utils/apiError.js";
+
+const create = async (req, res, next) => {
+  try {
+    // Pass full user object for defense-in-depth security check
+    const receipt = await importReceiptService.create(req.body, req.user);
+    res.status(StatusCodes.CREATED).json({
+      success: true,
+      message: "Import receipt created successfully!",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const confirm = async (req, res, next) => {
+  try {
+    // Pass user for branch validation
+    const receipt = await importReceiptService.confirm(req.params.id, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Import receipt confirmed and stock updated!",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStats = async (req, res, next) => {
+    try {
+        const { branchId, period, startDate, endDate } = req.query;
+        // branchId is already injected for staff by middleware
+        const stats = await importReceiptService.getStats(branchId, period, startDate, endDate);
+        res.status(StatusCodes.OK).json({
+            success: true,
+            message: "Get import receipt stats successfully",
+            data: stats,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+const cancel = async (req, res, next) => {
+  try {
+    // Pass user for branch validation
+    const receipt = await importReceiptService.cancel(req.params.id, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Import receipt cancelled!",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const markAsError = async (req, res, next) => {
+  try {
+    const { errorNote } = req.body;
+    const receipt = await importReceiptService.markAsError(
+      req.params.id, 
+      errorNote, 
+      req.user
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Import receipt marked as error and stock reverted!",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getErrorStats = async (req, res, next) => {
+  try {
+    const { branchId } = req.query;
+    const stats = await importReceiptService.getErrorStats(branchId);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get error receipt stats successfully",
+      data: stats,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAllErrorReceipts = async (req, res, next) => {
+  try {
+    const { search, branchId, page, limit } = req.query;
+    
+    if (page || limit || search) {
+      const options = {
+        search,
+        branchId,
+        page: parseInt(page) || 1,
+        limit: parseInt(limit) || 20,
+      };
+      const result = await importReceiptService.getAllErrorReceiptsPaginated(options, req.user);
+      return res.status(StatusCodes.OK).json({
+        success: true,
+        message: "Get error receipts successfully",
+        data: result.data,
+        pagination: result.pagination,
+      });
+    }
+    
+    const filter = {};
+    if (branchId) filter.branchId = branchId;
+
+    const receipts = await importReceiptService.getAllErrorReceipts(filter, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get error receipts successfully",
+      results: receipts.length,
+      data: receipts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteErrorReceipt = async (req, res, next) => {
+  try {
+    await importReceiptService.deleteErrorReceipt(req.params.id, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Error receipt deleted successfully!",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAll = async (req, res, next) => {
+  try {
+    const { search, branchId, status, period, startDate, endDate, page, limit } = req.query;
+    
+    // Nếu có params phân trang thì dùng paginated
+    if (page || limit || search) {
+      const options = {
+        search,
+        branchId,
+        status,
+        period,
+        startDate,
+        endDate,
+        page: parseInt(page) || 1,
+        limit: parseInt(limit) || 20,
+      };
+      // Pass user for defense-in-depth security
+      const result = await importReceiptService.getAllPaginated(options, req.user);
+      return res.status(StatusCodes.OK).json({
+        success: true,
+        message: "Get import receipts successfully",
+        data: result.data,
+        pagination: result.pagination,
+      });
+    }
+    
+    // Fallback: lấy tất cả (cho các API cũ)
+    const filter = {};
+    if (status) filter.status = status;
+    if (branchId) filter.branchId = branchId;
+
+    // Pass user for defense-in-depth security
+    const receipts = await importReceiptService.getAll(filter, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get import receipts successfully",
+      results: receipts.length,
+      data: receipts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getById = async (req, res, next) => {
+  try {
+    // Pass user for defense-in-depth security
+    const receipt = await importReceiptService.getById(req.params.id, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get import receipt successfully",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getByCode = async (req, res, next) => {
+  try {
+    // Pass user for defense-in-depth security
+    const receipt = await importReceiptService.getByCode(req.params.code, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get import receipt successfully",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getByBarcode = async (req, res, next) => {
+  try {
+    // Pass user for defense-in-depth security
+    const receipt = await importReceiptService.getByBarcode(req.params.barcode, req.user);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get import receipt by barcode successfully",
+      data: receipt,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getByBranch = async (req, res, next) => {
+  try {
+    const filter = {};
+    if (req.query.status) filter.status = req.query.status;
+
+    // Permission check is handled by middleware (injectUserBranch)
+    const receipts = await importReceiptService.getByBranch(
+      req.params.branchId,
+      filter
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get import receipts by branch successfully",
+      results: receipts.length,
+      data: receipts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getByDateRange = async (req, res, next) => {
+  try {
+    const { startDate, endDate, branchId } = req.query;
+    // branchId is already injected for staff by middleware
+
+    const receipts = await importReceiptService.getByDateRange(
+      startDate,
+      endDate,
+      branchId || null
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get import receipts by date range successfully",
+      results: receipts.length,
+      data: receipts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getTotalImport = async (req, res, next) => {
+  try {
+    const { period, branchId } = req.query;
+    // branchId is already injected for staff by middleware
+
+    const result = await importReceiptService.getTotalImport(
+      period || "month",
+      branchId || null
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get total import successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const importReceiptController = {
+  getStats,
+  getErrorStats,
+  create,
+  confirm,
+  cancel,
+  markAsError,
+  getAllErrorReceipts,
+  deleteErrorReceipt,
+  getAll,
+  getById,
+  getByCode,
+  getByBarcode,
+  getByBranch,
+  getByDateRange,
+  getTotalImport,
+};
