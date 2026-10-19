@@ -10,6 +10,7 @@ export { default as receiptService } from "./receipt.service";
 export { default as importReceiptService } from "./import-receipt.service";
 export { default as importService } from "./import.service";
 export { default as exportService } from "./export.service";
+export { default as dashboardService } from "./dashboard.service";
 export { socketService } from "./socket.service";
 
 // Export API utilities
@@ -75,6 +76,19 @@ export type {
   ImportPreviewResult,
   ImportResult,
 } from "./import.service";
+
+// Export types from dashboard
+export type {
+  DashboardSummary,
+  DailyStats,
+  TopProduct,
+  PaymentMethodStats,
+  LowStockProduct,
+  BranchRevenue,
+  CategorySales,
+  FullDashboard,
+  DashboardParams,
+} from "./dashboard.service";
 
 // Export API response types
 export type { ApiResponse, ApiError } from "./api.config";

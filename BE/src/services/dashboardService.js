@@ -1,0 +1,157 @@
+import mongoose from "mongoose";
+import { Receipt } from "../models/receiptModel.js";
+import { ImportReceipt } from "../models/importReceiptModel.js";
+import { BranchProduct } from "../models/branchProductModel.js";
+import { Product } from "../models/productModel.js";
+import { getDateRange, getCustomDateRange } from "../utils/dateUtils.js";
+
+/**
+ * Helper to determine date range based on period or custom date range
+ */
+const resolveDateRange = (period = "month", startDateStr = null, endDateStr = null) => {
+  if (startDateStr && endDateStr) {
+    const custom = getCustomDateRange(startDateStr, endDateStr);
+    if (custom) return custom;
+  }
+  return getDateRange(period);
+};
+
+const getSummary = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+
+  const [revenueData, importData, totalProducts] = await Promise.all([
+    Receipt.getRevenueByDateRange(startDate, endDate, branchId),
+    ImportReceipt.getTotalImportByDateRange(startDate, endDate, branchId),
+    Product.countDocuments({ status: "active" }),
+  ]);
+
+  return {
+    period,
+    startDate,
+    endDate,
+    revenue: revenueData.totalRevenue || 0,
+    totalImportCost: importData.totalAmount || 0,
+    totalOrders: revenueData.count || 0,
+    totalImportReceipts: importData.count || 0,
+    totalProducts,
+  };
+};
+
+const getDailyStats = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+  return Receipt.getDailyRevenue(startDate, endDate, branchId);
+};
+
+const getTopProducts = async (period = "month", branchId = null, limit = 10, startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+  return Receipt.getTopSellingProducts(startDate, endDate, branchId, limit);
+};
+
+const getLeastSellingProducts = async (period = "month", branchId = null, limit = 10, startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+  return Receipt.getLeastSellingProducts(startDate, endDate, branchId, limit);
+};
+
+const getRevenueByBranch = async (period = "month", startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+  return Receipt.getRevenueByBranch(startDate, endDate);
+};
+
+const getSalesByCategory = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+  return Receipt.getSalesByCategory(startDate, endDate, branchId);
+};
+
+const getPaymentMethodStats = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+  const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
+  return Receipt.getRevenueByPaymentMethod(startDate, endDate, branchId);
+};
+
+const getLowStockAlert = async (branchId) => {
+  if (!branchId) return [];
+  try {
+    const result = await BranchProduct.aggregate([
+      { $match: { branchId: new mongoose.Types.ObjectId(String(branchId)) } },
+      { $unwind: "$products" },
+      {
+        $match: {
+          "products.status": "active",
+          $expr: { $lte: ["$products.stock", "$products.minStock"] },
+        },
+      },
+      {
+        $lookup: {
+          from: "products",
+          localField: "products.productId",
+          foreignField: "_id",
+          as: "productInfo",
+        },
+      },
+      { $unwind: { path: "$productInfo", preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: "$products.productId",
+          productId: "$products.productId",
+          productCode: "$products.productCode",
+          productName: { $ifNull: ["$productInfo.name", "$products.productCode"] },
+          stock: "$products.stock",
+          minStock: "$products.minStock",
+          unit: "$productInfo.unit",
+        },
+      },
+      { $sort: { stock: 1 } },
+    ]);
+    return result;
+  } catch (error) {
+    console.error("Error in getLowStockAlert:", error);
+    return [];
+  }
+};
+
+const getFullDashboard = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+  const [
+    summary,
+    dailyStats,
+    topProducts,
+    leastSellingProducts,
+    paymentStats,
+    revenueByBranch,
+    salesByCategory,
+  ] = await Promise.all([
+    getSummary(period, branchId, startDateStr, endDateStr),
+    getDailyStats(period, branchId, startDateStr, endDateStr),
+    getTopProducts(period, branchId, 10, startDateStr, endDateStr),
+    getLeastSellingProducts(period, branchId, 10, startDateStr, endDateStr),
+    getPaymentMethodStats(period, branchId, startDateStr, endDateStr),
+    getRevenueByBranch(period, startDateStr, endDateStr),
+    getSalesByCategory(period, branchId, startDateStr, endDateStr),
+  ]);
+
+  let lowStockAlert = [];
+  if (branchId) {
+    lowStockAlert = await getLowStockAlert(branchId);
+  }
+
+  return {
+    summary,
+    dailyStats,
+    topProducts,
+    leastSellingProducts,
+    paymentStats,
+    revenueByBranch,
+    salesByCategory,
+    lowStockAlert,
+  };
+};
+
+export const dashboardService = {
+  getSummary,
+  getDailyStats,
+  getTopProducts,
+  getLeastSellingProducts,
+  getRevenueByBranch,
+  getSalesByCategory,
+  getPaymentMethodStats,
+  getLowStockAlert,
+  getFullDashboard,
+};

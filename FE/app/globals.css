@@ -32,6 +32,11 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-payment-cash: var(--payment-cash);
+  --color-payment-transfer: var(--payment-transfer);
+  --color-payment-card: var(--payment-card);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -111,6 +116,11 @@
   --info: #0a73ff;
   --info-foreground: #ffffff;
 
+  /* Payment methods - phân biệt rõ màu sắc hình thức thanh toán */
+  --payment-cash: #10b981;
+  --payment-transfer: #0a73ff;
+  --payment-card: #8b5cf6;
+
   /* Sidebar */
   --sidebar: #ffffff;
   --sidebar-foreground: #111827;
@@ -168,6 +178,11 @@
   --success: #34d399;
   --warning: #fbbf24;
   --info: #3b8fff;
+
+  /* Payment methods - Dark mode */
+  --payment-cash: #34d399;
+  --payment-transfer: #3b8fff;
+  --payment-card: #a78bfa;
 
   --sidebar: #1e293b;
   --sidebar-foreground: #f8fafc;

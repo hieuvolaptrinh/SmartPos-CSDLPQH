@@ -8,6 +8,8 @@ import { productRouter } from "./productRouter.js";
 import { stockRouter } from "./stockRouter.js";
 import { uploadRouter } from "./uploadRouter.js";
 import { importReceiptRouter } from "./importReceiptRouter.js";
+import { receiptRouter } from "./receiptRouter.js";
+import { dashboardRouter } from "./dashboardRouter.js";
 import { importRouter } from "./importRouter.js";
 import { exportRouter } from "./exportRouter.js";
 
@@ -31,6 +33,11 @@ Router.use("/product", productRouter);
 
 // Receipts
 Router.use("/import-receipt", importReceiptRouter);
+Router.use("/receipt", receiptRouter);
+Router.use("/receipts", receiptRouter); // Alias with 's' for PayOS webhook compatibility
+
+// Dashboard
+Router.use("/dashboard", dashboardRouter);
 
 // Upload
 Router.use("/upload", uploadRouter);
@@ -42,4 +49,3 @@ Router.use("/export", exportRouter);
 export const APIs_V1 = {
   Router,
 };
-
