@@ -33,7 +33,15 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type PeriodType = "today" | "week" | "month" | "3month" | "year";
+type PeriodType =
+  | "today"
+  | "yesterday"
+  | "week"
+  | "month"
+  | "last_month"
+  | "3month"
+  | "6month"
+  | "year";
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -209,9 +217,12 @@ export default function DashboardPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="today">Hôm nay</SelectItem>
+              <SelectItem value="yesterday">Hôm qua</SelectItem>
               <SelectItem value="week">Tuần này</SelectItem>
               <SelectItem value="month">Tháng này</SelectItem>
+              <SelectItem value="last_month">Tháng trước</SelectItem>
               <SelectItem value="3month">3 tháng qua</SelectItem>
+              <SelectItem value="6month">6 tháng qua</SelectItem>
               <SelectItem value="year">Năm nay</SelectItem>
             </SelectContent>
           </Select>

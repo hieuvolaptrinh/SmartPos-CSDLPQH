@@ -10,6 +10,7 @@ import {
   endOfMonth,
   startOfYear,
   endOfYear,
+  subDays,
   subMonths,
   parseISO,
   isValid,
@@ -20,8 +21,10 @@ import {
  */
 export const PERIOD_TYPES = {
   TODAY: "today",
+  YESTERDAY: "yesterday",
   WEEK: "week",
   MONTH: "month",
+  LAST_MONTH: "last_month",
   THREE_MONTHS: "3month",
   SIX_MONTHS: "6month",
   YEAR: "year",
@@ -30,7 +33,7 @@ export const PERIOD_TYPES = {
 
 /**
  * Get date range for predefined periods
- * @param {string} period - Period type: 'today', 'week', 'month', '3month', '6month', 'year'
+ * @param {string} period - Period type: 'today', 'yesterday', 'week', 'month', 'last_month', '3month', '6month', 'year'
  * @returns {{ startDate: Date, endDate: Date }}
  */
 export const getDateRange = (period) => {
@@ -42,6 +45,14 @@ export const getDateRange = (period) => {
         startDate: startOfDay(now),
         endDate: endOfDay(now),
       };
+
+    case PERIOD_TYPES.YESTERDAY: {
+      const yesterday = subDays(now, 1);
+      return {
+        startDate: startOfDay(yesterday),
+        endDate: endOfDay(yesterday),
+      };
+    }
 
     case PERIOD_TYPES.WEEK:
       // Week starts on Monday (weekStartsOn: 1)
@@ -55,6 +66,14 @@ export const getDateRange = (period) => {
         startDate: startOfMonth(now),
         endDate: endOfMonth(now),
       };
+
+    case PERIOD_TYPES.LAST_MONTH: {
+      const lastMonth = subMonths(now, 1);
+      return {
+        startDate: startOfMonth(lastMonth),
+        endDate: endOfMonth(lastMonth),
+      };
+    }
 
     case PERIOD_TYPES.THREE_MONTHS:
       return {

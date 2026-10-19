@@ -65,7 +65,7 @@ export interface FullDashboard {
 }
 
 export interface DashboardParams {
-  period?: "today" | "week" | "month" | "3month" | "6month" | "year";
+  period?: "today" | "yesterday" | "week" | "month" | "last_month" | "3month" | "6month" | "year";
   branchId?: string;
   startDate?: string;
   endDate?: string;

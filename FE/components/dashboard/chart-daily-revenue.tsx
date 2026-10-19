@@ -67,10 +67,14 @@ export function ChartDailyRevenue({ data, loading, period }: ChartDailyRevenuePr
     switch (period) {
       case "today":
         return "hôm nay";
+      case "yesterday":
+        return "hôm qua";
       case "week":
         return "tuần này";
       case "month":
         return "tháng này";
+      case "last_month":
+        return "tháng trước";
       case "3month":
         return "3 tháng qua";
       case "6month":

@@ -32,10 +32,12 @@ interface SectionCardsProps {
 
 const periodLabels: Record<string, string> = {
   today: "Hôm nay",
+  yesterday: "Hôm qua",
   week: "Tuần này",
   month: "Tháng này",
-  "3month": "3 tháng",
-  "6month": "6 tháng",
+  last_month: "Tháng trước",
+  "3month": "3 tháng qua",
+  "6month": "6 tháng qua",
   year: "Năm nay",
 };
 

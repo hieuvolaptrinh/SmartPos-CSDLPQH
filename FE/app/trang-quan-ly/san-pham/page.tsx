@@ -46,7 +46,12 @@ import {
   FileSpreadsheet,
   ChartBar,
   Plus,
+  Upload,
+  Download,
+  Loader2,
 } from "lucide-react";
+import { ImportExcelModal } from "@/components/forms/import-excel-modal";
+import exportService from "@/service/export.service";
 import { formatCurrency } from "@/utils/format.utils";
 import { StatsCard } from "@/components/common/stats-card";
 import { Button } from "@/components/ui/button";
@@ -105,6 +110,10 @@ export default function Page() {
     string | null
   >(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  // Excel import / export state
+  const [isImportExcelOpen, setIsImportExcelOpen] = React.useState(false);
+  const [isExporting, setIsExporting] = React.useState(false);
 
   // Column visibility state
   const [columnVisibility, setColumnVisibility] =
@@ -259,6 +268,49 @@ export default function Page() {
     setEditingProduct(null);
     setEditingBranchProductId(null);
     setIsProductFormOpen(true);
+  };
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      toast.info("Đang tạo file Excel...");
+      let blob: Blob;
+      const timestamp = format(new Date(), "yyyyMMdd-HHmm");
+      let filename = `danh-sach-san-pham-${timestamp}.xlsx`;
+
+      const effectiveBranchId = isAdmin
+        ? filterBranchId !== "all"
+          ? filterBranchId
+          : undefined
+        : user?.branchId;
+
+      const exportFilters = {
+        search: debouncedSearch || undefined,
+        lowStockOnly: filterLowStock === "low",
+      };
+
+      if (isAdmin && filterBranchId === "all") {
+        blob = await exportService.exportAggregatedStock(exportFilters);
+        filename = `danh-sach-san-pham-tong-hop-${timestamp}.xlsx`;
+      } else if (effectiveBranchId) {
+        blob = await exportService.exportStockByBranch(effectiveBranchId, exportFilters);
+        const branchObj = branches.find((b) => b._id === effectiveBranchId);
+        const branchName = branchObj ? branchObj.branchName.toLowerCase().replace(/\s+/g, "-") : "chi-nhanh";
+        filename = `ton-kho-${branchName}-${timestamp}.xlsx`;
+      } else {
+        blob = await exportService.exportProducts({
+          search: debouncedSearch || undefined,
+        });
+      }
+
+      exportService.downloadBlob(blob, filename);
+      toast.success("Xuất file Excel thành công!");
+    } catch (error: any) {
+      console.error("Export error:", error);
+      toast.error(error.message || "Xuất file Excel thất bại");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleEditProduct = (item: IBranchProduct) => {
@@ -797,6 +849,33 @@ export default function Page() {
             <span className="hidden sm:inline">{showStats ? "Ẩn thống kê" : "Hiện thống kê"}</span>
             <span className="sm:hidden">{showStats ? "Ẩn" : "Hiện"}</span>
           </Button>
+          {canEditProduct && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsImportExcelOpen(true)}
+              className="flex-shrink-0"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Nhập Excel</span>
+              <span className="sm:hidden">Nhập</span>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportExcel}
+            disabled={isExporting}
+            className="flex-shrink-0"
+          >
+            {isExporting ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            <span className="hidden sm:inline">Xuất Excel</span>
+            <span className="sm:hidden">Xuất</span>
+          </Button>
           <Button 
             size="sm"
             onClick={handleCreateProduct}
@@ -902,6 +981,16 @@ export default function Page() {
         isAdmin={isAdmin}
         // Aggregated edit mode: chỉ cho sửa thông tin chung, không cho sửa giá
         isAggregatedEdit={!!editingProduct && !editingBranchProductId}
+      />
+
+      {/* Import Excel Modal */}
+      <ImportExcelModal
+        open={isImportExcelOpen}
+        onOpenChange={setIsImportExcelOpen}
+        onSuccess={() => {
+          fetchData();
+          eventBus.emit(Events.DATA_CHANGED);
+        }}
       />
 
     </div>
