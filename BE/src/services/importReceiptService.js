@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+import { Branch } from "../models/branchModel.js";
 import { parseExcelFile, getCellValue } from "../utils/excelParser.js";
 import { Product } from "../models/productModel.js";
 import { Category } from "../models/categoryModel.js";
@@ -12,7 +14,7 @@ import { validateBranchAccess } from "../utils/branchSecurity.js";
  */
 const mapRowToReceiptItem = (row, rowIndex) => {
   // Use exact column names from Excel file
-  const categoryName = row["Nhóm hàng(3 Cấp)"] || "";
+  const categoryName = getCellValue(row, ["Nhóm hàng(3 Cấp)", "Nhóm hàng", "Loại sản phẩm", "Category"]);
   const productCode = row["Mã hàng"] || "";
   const barcode = row["Mã vạch"] || "";
   const name = row["Tên hàng"] || "";
@@ -26,7 +28,7 @@ const mapRowToReceiptItem = (row, rowIndex) => {
     || "";
   
   // Specific fields for Import Receipt
-  const quantity = row["Tồn kho"] || "";
+  const quantity = getCellValue(row, ["Tồn kho", "Số lượng", "Quantity"]);
   const importPrice = row["Giá vốn"] || "";
 
   // Parse numeric values
@@ -71,7 +73,9 @@ const validateItemData = (item, rowIndex) => {
   const errors = [];
   if (!item.name) errors.push(`Dòng ${rowIndex + 2}: Thiếu tên sản phẩm`);
   if (!item.categoryName) errors.push(`Dòng ${rowIndex + 2}: Thiếu nhóm hàng`);
-  if (item.importPrice < 0) errors.push(`Dòng ${rowIndex + 2}: Giá vốn không được âm`);
+  for (const [field, label] of [["importPrice", "Giá vốn"], ["salePrice", "Giá bán"], ["quantity", "Số lượng"]]) {
+    if (!Number.isFinite(item[field]) || item[field] < 0) errors.push(`Dòng ${rowIndex + 2}: ${label} phải là số hợp lệ và không được âm`);
+  }
   return errors;
 };
 
@@ -80,6 +84,11 @@ const validateItemData = (item, rowIndex) => {
  */
 const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
   try {
+    if (!mongoose.isObjectIdOrHexString(branchId) || !mongoose.isObjectIdOrHexString(userId)) {
+      throw new ApiError(400, "Vui lòng chọn chi nhánh hợp lệ và đăng nhập lại nếu cần");
+    }
+    const branch = await Branch.findOne({ _id: branchId, isDeleted: { $ne: true } });
+    if (!branch) throw new ApiError(404, "Chi nhánh không tồn tại hoặc đã bị xóa");
     const rawData = parseExcelFile(fileBuffer);
     const parsedItems = rawData.map((row, index) => mapRowToReceiptItem(row, index));
 
@@ -363,7 +372,7 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
 
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new ApiError(500, `Lỗi Import Receipt: ${error.message}`);
+    throw new ApiError(500, "Không thể hoàn tất nhập kho. Vui lòng kiểm tra danh sách sản phẩm và phiếu nhập trước khi thử lại.");
   }
 };
 

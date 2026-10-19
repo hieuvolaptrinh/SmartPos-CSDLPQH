@@ -67,8 +67,8 @@ const validateProductData = (product, rowIndex) => {
     errors.push(`Dòng ${rowIndex + 2}: Tên sản phẩm phải có ít nhất 2 ký tự`);
   }
 
-  if (product.price < 0) {
-    errors.push(`Dòng ${rowIndex + 2}: Giá bán không được âm`);
+  if (!Number.isFinite(product.price) || product.price < 0) {
+    errors.push(`Dòng ${rowIndex + 2}: Giá bán phải là số hợp lệ và không được âm`);
   }
 
   return errors;
@@ -86,7 +86,7 @@ const createCategoriesInBulk = async (products) => {
   const categoryCache = new Map();
   const existingCategories = await Category.find({
     name: { 
-      $in: uniqueCategoryNames.map(name => new RegExp(`^${name}$`, "i"))
+      $in: uniqueCategoryNames.map(name => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"))
     }
   }).lean();
   existingCategories.forEach(cat => {
@@ -116,6 +116,7 @@ const createCategoriesInBulk = async (products) => {
       });
     } catch (error) {
       if (error.code === 11000 && error.writeErrors) {
+        for (const cat of error.insertedDocs || []) categoryCache.set(cat.name, cat);
         const failedNames = error.writeErrors.map((err, idx) => 
           missingCategoryNames[err.index]
         );
@@ -132,6 +133,8 @@ const createCategoriesInBulk = async (products) => {
             categoryCache.set(matchingName, cat);
           }
         });
+      } else {
+        throw error;
       }
     }
   }
@@ -179,13 +182,14 @@ const importProducts = async (fileBuffer) => {
     );
 
     const bulkOps = [];
+    const operationProducts = [];
     const results = {
       total: rawData.length,
       parsed: validProducts.length,
       created: 0,
       updated: 0,
       skipped: 0,
-      failed: validationErrors.length,
+      failed: products.length - validProducts.length,
       errors: [...validationErrors],
     };
 
@@ -241,6 +245,7 @@ const importProducts = async (fileBuffer) => {
               update: { $set: productPayload },
             },
           });
+          operationProducts.push(productData);
           results.updated++;
         } else {
           bulkOps.push({
@@ -251,6 +256,7 @@ const importProducts = async (fileBuffer) => {
               },
             },
           });
+          operationProducts.push(productData);
           results.created++;
         }
       } catch (error) {
@@ -275,10 +281,10 @@ const importProducts = async (fileBuffer) => {
             ordered: false,
           });
         } catch (error) {
-          if (error.writeErrors) {
+          if (error.writeErrors?.length && !error.writeConcernErrors?.length && !error.result?.getWriteConcernError?.()) {
             error.writeErrors.forEach((writeError) => {
               const opIndex = writeError.index + i;
-              const productData = validProducts[opIndex];
+              const productData = operationProducts[opIndex];
               if (bulkOps[opIndex].insertOne) {
                 results.created--;
               } else if (bulkOps[opIndex].updateOne) {
@@ -295,6 +301,8 @@ const importProducts = async (fileBuffer) => {
                   : (writeError.errmsg || writeError.message),
               });
             });
+          } else {
+            throw error;
           }
         }
       }
@@ -305,7 +313,7 @@ const importProducts = async (fileBuffer) => {
     if (error instanceof ApiError) {
       throw error;
     }
-    throw new ApiError(500, `Lỗi import: ${error.message}`);
+    throw new ApiError(500, "Không thể hoàn tất import. Vui lòng tải lại danh sách để kiểm tra dữ liệu trước khi thử lại.");
   }
 };
 
@@ -332,7 +340,7 @@ const previewExcelData = async (fileBuffer) => {
     if (error instanceof ApiError) {
       throw error;
     }
-    throw new ApiError(500, `Lỗi preview: ${error.message}`);
+    throw new ApiError(500, "Không thể xem trước dữ liệu. Vui lòng kiểm tra file và thử lại.");
   }
 };
 
