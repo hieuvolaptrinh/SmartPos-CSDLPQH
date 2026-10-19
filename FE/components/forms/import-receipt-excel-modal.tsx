@@ -29,6 +29,7 @@ import {
   X,
   Trash2,
 } from "lucide-react";
+import exportService from "@/service/export.service";
 import importReceiptService from "@/service/import-receipt.service";
 import { Branch } from "@/service/branch.service";
 
@@ -49,6 +50,8 @@ export function ImportReceiptExcelModal({
   userBranchId,
   isAdmin,
 }: ImportReceiptExcelModalProps) {
+  const busyRef = React.useRef(false);
+  const inputId = React.useId();
   const [file, setFile] = React.useState<File | null>(null);
   const [selectedBranchId, setSelectedBranchId] = React.useState<string | undefined>(
     isAdmin ? undefined : userBranchId
@@ -61,9 +64,7 @@ export function ImportReceiptExcelModal({
   React.useEffect(() => {
     if (open) {
       handleReset();
-      if (!isAdmin && userBranchId) {
-        setSelectedBranchId(userBranchId);
-      }
+      setSelectedBranchId(userBranchId);
     }
   }, [open, isAdmin, userBranchId]);
 
@@ -81,29 +82,33 @@ export function ImportReceiptExcelModal({
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
 
-    const validTypes = [
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "text/csv",
-    ];
-
-    if (!validTypes.includes(selectedFile.type)) {
-      toast.error("Vui lòng chọn file Excel (.xlsx, .xls) hoặc CSV");
+    if (!/\.(xlsx|xls|csv)$/i.test(selectedFile.name) || selectedFile.size === 0 || selectedFile.size > 5 * 1024 * 1024) {
+      toast.error("Chọn file .xlsx, .xls hoặc .csv có dữ liệu, dung lượng tối đa 5 MB");
+      e.target.value = "";
       return;
     }
 
     setFile(selectedFile);
   };
 
+  const handleDownloadTemplate = async () => {
+    try {
+      exportService.downloadBlob(await exportService.downloadTemplate(), "mau-nhap-kho.xlsx");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể tải file mẫu");
+    }
+  };
+
   const handleImport = async () => {
-    if (!file) return;
+    if (!file || busyRef.current) return;
     
-    if (isAdmin && !selectedBranchId) {
+    if (!selectedBranchId) {
       toast.error("Vui lòng chọn chi nhánh nhập hàng");
       return;
     }
 
     try {
+      busyRef.current = true;
       setIsLoading(true);
       setStep("processing");
       
@@ -114,20 +119,25 @@ export function ImportReceiptExcelModal({
       
       setResult(response.data);
       setStep("result");
-      toast.success("Tạo phiếu nhập thành công!");
+      if (response.data?.stats?.warnings?.length || response.data?.stats?.errors?.length) {
+        toast.warning("Đã nhập kho với một số dòng lỗi. Vui lòng xem chi tiết.");
+      } else {
+        toast.success("Tạo phiếu nhập và cập nhật tồn kho thành công!");
+      }
       onSuccess?.();
     } catch (error: any) {
       console.error("Import error:", error);
       toast.error(error.message || "Lỗi khi import phiếu nhập");
       setStep("upload");
     } finally {
+      busyRef.current = false;
       setIsLoading(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!busyRef.current) onOpenChange(nextOpen); }}>
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" showCloseButton={!isLoading}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-green-700" />
@@ -170,7 +180,7 @@ export function ImportReceiptExcelModal({
                   <div className="border-2 border-dashed rounded-lg p-8 text-center hover:bg-muted/50 transition-colors">
                     <Input
                       ref={fileInputRef}
-                      id="file-upload"
+                      id={inputId}
                       type="file"
                       accept=".xlsx,.xls,.csv"
                       onChange={handleFileChange}
@@ -178,7 +188,7 @@ export function ImportReceiptExcelModal({
                       className="hidden"
                     />
                     <label
-                      htmlFor="file-upload"
+                      htmlFor={inputId}
                       className="cursor-pointer flex flex-col items-center gap-2"
                     >
                       <Upload className="h-10 w-10 text-muted-foreground" />
@@ -187,7 +197,7 @@ export function ImportReceiptExcelModal({
                           Nhấn để chọn file
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Hỗ trợ: .xlsx, .xls, .csv
+                          Hỗ trợ: .xlsx, .xls, .csv (tối đa 5 MB)
                         </p>
                       </div>
                     </label>
@@ -225,22 +235,23 @@ export function ImportReceiptExcelModal({
               {/* Guide Alert */}
               <Alert className="bg-blue-50 text-blue-900 border-blue-200">
                 <AlertCircle className="h-4 w-4 text-blue-600" />
-                <AlertDescription className="text-xs">
+                <AlertDescription className="block text-xs">
                   <strong>Quy tắc Import:</strong>
                   <ul className="list-disc list-inside mt-1 space-y-1">
-                    <li>File cần có các cột: <strong>Nhóm hàng</strong>, <strong>Tên hàng</strong>, <strong>Số lượng</strong>, <strong>Giá vốn</strong>.</li>
+                    <li>File cần có các cột: <strong>Nhóm hàng</strong>, <strong>Tên hàng</strong>, <strong>Tồn kho</strong> (hoặc Số lượng), <strong>Giá vốn</strong>.</li>
                     <li>Nếu có cột <strong>Mã vạch</strong>, hệ thống ưu tiên check trùng theo mã vạch.</li>
                     <li>Nếu chưa có sản phẩm, hệ thống sẽ <strong>tự động tạo mới</strong> (cần cột Giá bán, Hình ảnh nếu có).</li>
-                    <li>Phiếu nhập tạo ra sẽ ở trạng thái <strong>Chờ xử lý</strong>.</li>
+                    <li>Phiếu nhập tạo ra sẽ ở trạng thái <strong>Hoàn tất</strong>, tồn kho được cập nhật ngay.</li>
                   </ul>
                 </AlertDescription>
               </Alert>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
+                <Button variant="outline" onClick={handleDownloadTemplate}>Tải file mẫu</Button>
                 <Button variant="outline" onClick={() => onOpenChange(false)}>
                   Hủy
                 </Button>
-                <Button onClick={handleImport} disabled={!file || (isAdmin && !selectedBranchId)}>
+                <Button onClick={handleImport} disabled={isLoading || !file || !selectedBranchId}>
                   Tiến hành Import
                 </Button>
               </div>
@@ -287,16 +298,16 @@ export function ImportReceiptExcelModal({
                 </div>
                 <div className="border rounded-lg p-3 bg-orange-50 border-orange-100">
                   <p className="text-xs text-orange-700">Cảnh báo/Lỗi dòng</p>
-                  <p className="text-2xl font-bold text-orange-700">{result.stats?.warnings?.length || 0}</p>
+                  <p className="text-2xl font-bold text-orange-700">{(result.stats?.warnings?.length || 0) + (result.stats?.errors?.length || 0)}</p>
                 </div>
               </div>
 
               {/* Warning Details */}
-              {result.stats?.warnings?.length > 0 && (
+              {(result.stats?.warnings?.length > 0 || result.stats?.errors?.length > 0) && (
                 <div className="border rounded-lg p-4 bg-orange-50/50">
                   <h4 className="font-semibold text-orange-800 mb-2 text-sm">Chi tiết cảnh báo:</h4>
                   <ul className="max-h-32 overflow-y-auto list-disc list-inside text-xs text-orange-700 space-y-1">
-                    {result.stats.warnings.map((w: string, idx: number) => (
+                    {[...(result.stats?.warnings || []), ...(result.stats?.errors || [])].map((w: string, idx: number) => (
                       <li key={idx}>{w}</li>
                     ))}
                   </ul>

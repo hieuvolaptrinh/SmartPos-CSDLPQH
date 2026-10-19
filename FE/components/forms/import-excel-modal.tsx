@@ -58,6 +58,14 @@ export function ImportExcelModal({
   const [step, setStep] = React.useState<"upload" | "preview" | "importing" | "result">("upload");
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  const busyRef = React.useRef(false);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (busyRef.current) return;
+    if (!nextOpen) handleReset();
+    onOpenChange(nextOpen);
+  };
+
   const handleReset = () => {
     setFile(null);
     setPreview(null);
@@ -73,15 +81,10 @@ export function ImportExcelModal({
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
 
-    // Validate file type
-    const validTypes = [
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "text/csv",
-    ];
-
-    if (!validTypes.includes(selectedFile.type)) {
-      toast.error("Vui lòng chọn file Excel (.xlsx, .xls) hoặc CSV");
+    if (busyRef.current) return;
+    if (!/\.(xlsx|xls|csv)$/i.test(selectedFile.name) || selectedFile.size > 5 * 1024 * 1024 || selectedFile.size === 0) {
+      toast.error("Chọn file .xlsx, .xls hoặc .csv có dữ liệu, dung lượng tối đa 5 MB");
+      e.target.value = "";
       return;
     }
 
@@ -91,6 +94,7 @@ export function ImportExcelModal({
 
     // Auto preview
     try {
+      busyRef.current = true;
       setIsLoading(true);
       const result = await importService.previewExcel(selectedFile);
       setPreview(result);
@@ -100,14 +104,16 @@ export function ImportExcelModal({
       toast.error(error.message || "Lỗi khi preview file");
       handleReset();
     } finally {
+      busyRef.current = false;
       setIsLoading(false);
     }
   };
 
   const handleImport = async () => {
-    if (!file || !preview) return;
+    if (!file || !preview?.isValid || busyRef.current) return;
 
     try {
+      busyRef.current = true;
       setIsLoading(true);
       setStep("importing");
       setImportProgress(`Đang import ${preview.total} sản phẩm...`);
@@ -116,21 +122,24 @@ export function ImportExcelModal({
       setImportResult(result);
       setStep("result");
 
-      if (result.failed === 0) {
+      if (result.failed === 0 && result.skipped === 0) {
         toast.success(
           `Import thành công ${result.created} sản phẩm mới, cập nhật ${result.updated} sản phẩm`
         );
       } else {
         toast.warning(
-          `Import hoàn tất với ${result.failed} lỗi. Vui lòng xem chi tiết.`
+          `Import hoàn tất với ${result.failed + result.skipped} dòng lỗi hoặc bị bỏ qua. Vui lòng xem chi tiết.`
         );
       }
 
-      onSuccess?.();
+      if (result.created + result.updated > 0) onSuccess?.();
     } catch (error: any) {
       console.error("Import error:", error);
       toast.error(error.message || "Lỗi khi import sản phẩm");
+      setStep("preview");
+      setImportProgress("");
     } finally {
+      busyRef.current = false;
       setIsLoading(false);
     }
   };
@@ -173,8 +182,8 @@ export function ImportExcelModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto" showCloseButton={!isLoading}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-green-800" />
@@ -209,9 +218,9 @@ export function ImportExcelModal({
                 >
                   <Upload className="h-12 w-12 text-muted-foreground" />
                   <div>
-                    <p className="font-medium">Nhấn để chọn file</p>
+                    <p className="font-medium">{isLoading ? "Đang đọc file..." : "Nhấn để chọn file"}</p>
                     <p className="text-sm text-muted-foreground">
-                      Hỗ trợ: .xlsx, .xls, .csv
+                      Hỗ trợ: .xlsx, .xls, .csv (tối đa 5 MB)
                     </p>
                   </div>
                 </label>
@@ -219,11 +228,11 @@ export function ImportExcelModal({
 
               <Alert>
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
+                <AlertDescription className="block">
                   <strong>Lưu ý:</strong> File Excel cần có các cột:{" "}
                   <strong>Nhóm hàng</strong>, <strong>Mã vạch</strong>,{" "}
                   <strong>Tên hàng</strong>, <strong>Giá bán</strong>,{" "}
-                  <strong>Hình ảnh</strong> (URL, ngăn cách bằng dấu phẩy)
+                  <strong>Hình ảnh</strong> (URL, ngăn cách bằng dấu phẩy). Mã vạch và hình ảnh có thể để trống. Sản phẩm trùng mã vạch sẽ được cập nhật.
                 </AlertDescription>
               </Alert>
             </div>
@@ -268,7 +277,7 @@ export function ImportExcelModal({
               {preview.validationErrors.length > 0 && (
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>
+                  <AlertDescription className="block">
                     <strong>Lỗi validation:</strong>
                     <ul className="mt-2 list-disc list-inside text-sm">
                       {preview.validationErrors.slice(0, 5).map((err, idx) => (
@@ -339,7 +348,7 @@ export function ImportExcelModal({
               
               <Alert>
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
+                <AlertDescription className="block">
                   <strong>Lưu ý:</strong> Quá trình import có thể mất vài phút với file lớn. 
                   Vui lòng không đóng cửa sổ này.
                 </AlertDescription>
@@ -467,7 +476,12 @@ export function ImportExcelModal({
           {/* Actions */}
           <div className="flex justify-end gap-2 pt-4 border-t">
             {step === "upload" && (
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={handleDownloadTemplate} disabled={isLoading}>
+                <Download className="mr-2 h-4 w-4" />Tải file mẫu
+              </Button>
+            )}
+            {step === "upload" && (
+              <Button disabled={isLoading} variant="outline" onClick={() => handleOpenChange(false)}>
                 Hủy
               </Button>
             )}
@@ -492,7 +506,7 @@ export function ImportExcelModal({
                 <Button variant="outline" onClick={handleReset}>
                   Import tiếp
                 </Button>
-                <Button onClick={() => onOpenChange(false)}>Đóng</Button>
+                <Button onClick={() => handleOpenChange(false)}>Đóng</Button>
               </>
             )}
           </div>

@@ -50,7 +50,7 @@ import {
   Download,
   Loader2,
 } from "lucide-react";
-import { ImportExcelModal } from "@/components/forms/import-excel-modal";
+import { ImportReceiptExcelModal } from "@/components/forms/import-receipt-excel-modal";
 import exportService from "@/service/export.service";
 import { formatCurrency } from "@/utils/format.utils";
 import { StatsCard } from "@/components/common/stats-card";
@@ -984,7 +984,10 @@ export default function Page() {
       />
 
       {/* Import Excel Modal */}
-      <ImportExcelModal
+      <ImportReceiptExcelModal
+        branches={branches}
+        userBranchId={isAdmin ? (filterBranchId !== "all" ? filterBranchId : undefined) : user?.branchId}
+        isAdmin={isAdmin}
         open={isImportExcelOpen}
         onOpenChange={setIsImportExcelOpen}
         onSuccess={() => {

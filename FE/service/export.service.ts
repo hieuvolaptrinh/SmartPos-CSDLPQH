@@ -1,5 +1,22 @@
 import { APP_CONFIG } from "@/constants/config";
 
+async function readExportError(response: Response): Promise<string> {
+  const fallback = response.status === 401
+    ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    : response.status === 403
+      ? "Bạn không có quyền xuất dữ liệu này."
+      : "Không thể xuất Excel. Vui lòng thử lại sau.";
+  try {
+    const data: unknown = await response.json();
+    if (response.status < 500 && data && typeof data === "object" && "message" in data && typeof data.message === "string") {
+      return data.message;
+    }
+  } catch {
+    // HTML and plain text responses must never be displayed as raw server errors.
+  }
+  return fallback;
+}
+
 class ExportService {
   private readonly BASE_URL = "/export";
 
@@ -31,7 +48,7 @@ class ExportService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
+      const error = await readExportError(response);
       throw new Error(error || "Export failed");
     }
 
@@ -50,7 +67,7 @@ class ExportService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
+      const error = await readExportError(response);
       throw new Error(error || "Download template failed");
     }
 
@@ -69,7 +86,7 @@ class ExportService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
+      const error = await readExportError(response);
       throw new Error(error || "Export by category failed");
     }
 
@@ -100,7 +117,7 @@ class ExportService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
+      const error = await readExportError(response);
       throw new Error(error || "Export aggregated stock failed");
     }
 
@@ -131,7 +148,7 @@ class ExportService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
+      const error = await readExportError(response);
       throw new Error(error || "Export stock by branch failed");
     }
 
