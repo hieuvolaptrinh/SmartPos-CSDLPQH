@@ -344,3 +344,50 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
+
+
+/* Infinite Marquee Carousel */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Dynamic Flowing Arrows */
+@keyframes arrow-flow {
+  0% {
+    opacity: 0.25;
+    transform: translateX(-6px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(6px);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translateX(-6px);
+  }
+}
+
+.animate-arrow-flow {
+  animation: arrow-flow 1.2s ease-in-out infinite;
+}
+
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
