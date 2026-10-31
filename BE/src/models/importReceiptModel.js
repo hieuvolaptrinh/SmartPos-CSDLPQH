@@ -19,14 +19,19 @@ const importProductSchema = new mongoose.Schema(
     quantity: {
       type: Number,
       default: 0,
+      min: 1,
+      validate: Number.isInteger,
     },
     importPrice: {
       type: Number,
       required: true,
+      min: 0,
+      validate: Number.isFinite,
     },
     subtotal: {
       type: Number,
-      required: true
+      required: true,
+      validate: Number.isFinite,
     },
   },
   { _id: false }
@@ -74,12 +79,14 @@ const importReceiptSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [0, "Total amount cannot be negative"],
+      validate: Number.isFinite,
     },
     status: {
       type: String,
-      enum: ["pending", "completed", "cancelled"],
+      enum: ["pending", "processing", "completed", "cancelled"],
       default: "pending",
     },
+    completedAt: { type: Date, default: null },
     isError: {
       type: Boolean,
       default: false,
@@ -117,6 +124,14 @@ importReceiptSchema.index({ createdBy: 1 });
 importReceiptSchema.index({ status: 1 });
 importReceiptSchema.index({ createdAt: -1 });
 importReceiptSchema.index({ isError: 1 });
+
+// A receipt always retains the price of its own import; caller totals are ignored.
+importReceiptSchema.pre("validate", function () {
+  this.totalAmount = this.listProduct.reduce((sum, item) => {
+    item.subtotal = item.quantity * item.importPrice;
+    return sum + item.subtotal;
+  }, 0);
+});
 
 // Static methods
 importReceiptSchema.statics = {

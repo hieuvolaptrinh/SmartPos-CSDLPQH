@@ -29,12 +29,12 @@ const mapRowToReceiptItem = (row, rowIndex) => {
   
   // Specific fields for Import Receipt
   const quantity = getCellValue(row, ["Tồn kho", "Số lượng", "Quantity"]);
-  const importPrice = row["Giá vốn"] || "";
+  const importPrice = row["Giá vốn"];
 
   // Parse numeric values
   const parsedSalePrice = salePrice ? parseFloat(String(salePrice).replace(/[^\d.-]/g, "")) : 0;
   const parsedQuantity = quantity ? parseFloat(String(quantity).replace(/[^\d.-]/g, "")) : 0;
-  const parsedImportPrice = importPrice ? parseFloat(String(importPrice).replace(/[^\d.-]/g, "")) : 0;
+  const parsedImportPrice = importPrice !== undefined && String(importPrice).trim() !== "" ? parseFloat(String(importPrice).replace(/[^\d.-]/g, "")) : NaN;
 
   // Parse images - handle both comma and newline separators
   let parsedImages = [];
@@ -76,6 +76,8 @@ const validateItemData = (item, rowIndex) => {
   for (const [field, label] of [["importPrice", "Giá vốn"], ["salePrice", "Giá bán"], ["quantity", "Số lượng"]]) {
     if (!Number.isFinite(item[field]) || item[field] < 0) errors.push(`Dòng ${rowIndex + 2}: ${label} phải là số hợp lệ và không được âm`);
   }
+  if (!Number.isInteger(item.quantity) || item.quantity <= 0) errors.push(`Dòng ${rowIndex + 2}: Số lượng phải là số nguyên dương`);
+  if (!Number.isFinite(item.quantity * item.importPrice)) errors.push(`Dòng ${rowIndex + 2}: Thành tiền không hợp lệ`);
   return errors;
 };
 
@@ -334,9 +336,7 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
       throw new ApiError(400, "Không thể tạo phiếu nhập: Không có sản phẩm hợp lệ");
     }
 
-    // Create Logic Import Receipt
-    // Status MUST be 'completed' for direct import
-    // Inventory IS updated here directly.
+    // Save a pending receipt before applying its lots to inventory.
     const importReceiptData = {
       branchId,
       createdBy: userId,
@@ -344,14 +344,12 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
       totalAmount,
       supplierName: "Nhập từ Excel", // Default placeholder
       note: `Imported from Excel file. ${validationErrors.length} validation warnings.`,
-      status: "completed", 
+      status: "pending",
       isError: false,
     };
 
-    // Update stock immediately
-    await BranchProduct.bulkIncreaseStock(branchId, receiptProducts);
-
-    const newReceipt = await ImportReceipt.createImportReceipt(importReceiptData);
+    const pendingReceipt = await ImportReceipt.createImportReceipt(importReceiptData);
+    const newReceipt = await confirm(pendingReceipt._id);
 
     // Count unique products in receipt
     const uniqueProductIds = new Set(receiptProducts.map(p => p.productId.toString()));
@@ -410,7 +408,7 @@ const getErrorStats = async (branchId) => {
 const create = async (data, user) => {
   // Validate user - should always exist due to authMiddleware
   // JWT payload contains userId, not _id
-  const userId = user._id || user.userId;
+  const userId = user?._id || user?.userId;
   if (!user || !userId) {
     throw new ApiError(400, "Thông tin người dùng không hợp lệ. Vui lòng đăng nhập lại.");
   }
@@ -436,8 +434,9 @@ const create = async (data, user) => {
       throw new ApiError(400, `Sản phẩm không tồn tại: ${item.productId}`);
     }
 
-    // Auto-calculate subtotal if not provided
-    const subtotal = item.subtotal || (item.quantity * item.importPrice);
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.importPrice) || item.importPrice < 0) throw new ApiError(400, "Số lượng hoặc giá nhập không hợp lệ");
+    const subtotal = item.quantity * item.importPrice;
+    if (!Number.isFinite(subtotal)) throw new ApiError(400, "Thành tiền không hợp lệ");
     calculatedTotal += subtotal;
 
     return {
@@ -450,8 +449,8 @@ const create = async (data, user) => {
     };
   });
 
-  // Use calculated total if not provided
-  const totalAmount = data.totalAmount || calculatedTotal;
+  // Ignore caller totals: each receipt uses its own import prices.
+  const totalAmount = calculatedTotal;
   
   // Create receipt
   return await ImportReceipt.createImportReceipt({
@@ -459,71 +458,64 @@ const create = async (data, user) => {
     listProduct: enrichedProducts,
     totalAmount: totalAmount,
     branchId: data.branchId,
-    createdBy: userId
+    createdBy: userId,
+    status: "pending",
+    isError: false,
   });
 };
 
 const confirm = async (id, user) => {
   const receipt = await ImportReceipt.findById(id);
   if (!receipt) throw new ApiError(404, "Receipt not found");
-  
-  // Validate branch access
-  if (user) {
-    validateBranchAccess(user, receipt.branchId, "confirm import receipt");
+  if (user) validateBranchAccess(user, receipt.branchId, "confirm import receipt");
+  if (receipt.status !== "pending" || receipt.isError) throw new ApiError(409, "Phiếu nhập không ở trạng thái chờ xác nhận");
+  const claimed = await ImportReceipt.findOneAndUpdate(
+    { _id: id, status: "pending", isError: { $ne: true } }, { $set: { status: "processing" } },
+  );
+  if (!claimed) throw new ApiError(409, "Phiếu nhập đang được xử lý");
+  let applied = false;
+  const completedAt = new Date();
+  try {
+    await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, completedAt);
+    applied = true;
+    return await ImportReceipt.findByIdAndUpdate(id, { $set: { status: "completed", completedAt } }, { new: true, runValidators: true });
+  } catch (error) {
+    // If lots have already been sold, rollback must fail visibly rather than
+    // silently removing another receipt's stock. The receipt stays processing.
+    if (applied) await BranchProduct.bulkDecreaseStock(receipt.branchId, receipt.listProduct, receipt._id);
+    await ImportReceipt.updateStatus(id, "pending");
+    throw error;
   }
-
-  if (receipt.status === "completed") {
-    throw new ApiError(400, "Receipt already completed");
-  }
-  
-  // Bulk increase stock
-  await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct);
-  
-  // Update status
-  return await ImportReceipt.updateStatus(id, "completed");
 };
 
-const cancel = async (id, user) => {
+const reverseImport = async (id, user, errorNote, markError = false) => {
   const receipt = await ImportReceipt.findById(id);
   if (!receipt) throw new ApiError(404, "Receipt not found");
-  
-  // Validate branch access
-  if (user) {
-    validateBranchAccess(user, receipt.branchId, "cancel import receipt");
+  validateBranchAccess(user, receipt.branchId, "reverse import receipt");
+  if (!["pending", "completed"].includes(receipt.status) || receipt.isError) throw new ApiError(409, "Không thể hoàn tác phiếu nhập ở trạng thái hiện tại");
+  const claimed = await ImportReceipt.findOneAndUpdate(
+    { _id: id, status: receipt.status, isError: { $ne: true } }, { $set: { status: "processing" } },
+  );
+  if (!claimed) throw new ApiError(409, "Phiếu nhập đang được xử lý");
+  let removed = false;
+  try {
+    if (receipt.status === "completed") {
+      await BranchProduct.bulkDecreaseStock(receipt.branchId, receipt.listProduct, receipt._id);
+      removed = true;
+    }
+    const changes = markError
+      ? { status: receipt.status, isError: true, errorNote: errorNote || "", errorMarkedAt: new Date(), errorMarkedBy: user.userId || user._id }
+      : { status: "cancelled" };
+    return await ImportReceipt.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
+  } catch (error) {
+    if (removed) await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, receipt.completedAt || receipt.createdAt);
+    await ImportReceipt.updateStatus(id, receipt.status);
+    throw error;
   }
-
-  if (receipt.status === "cancelled") {
-    throw new ApiError(400, "Receipt already cancelled");
-  }
-  
-  if (receipt.status === "completed") {
-    // Revert stock using bulk decrease
-    await BranchProduct.bulkDecreaseStock(receipt.branchId, receipt.listProduct);
-  }
-  
-  return await ImportReceipt.updateStatus(id, "cancelled");
 };
 
-const markAsError = async (id, errorNote, user) => {
-  const receipt = await ImportReceipt.findById(id);
-  if (!receipt) throw new ApiError(404, "Receipt not found");
-
-  // Validate branch access
-  if (user) {
-     validateBranchAccess(user, receipt.branchId, "mark error receipt");
-  }
-  
-  if (receipt.isError) {
-      throw new ApiError(400, "Receipt already marked as error");
-  }
-
-  // If was completed, revert stock using bulk decrease
-  if (receipt.status === "completed") {
-    await BranchProduct.bulkDecreaseStock(receipt.branchId, receipt.listProduct);
-  }
-  
-  return await ImportReceipt.markAsError(id, errorNote, user.userId || user._id);
-};
+const cancel = (id, user) => reverseImport(id, user);
+const markAsError = (id, errorNote, user) => reverseImport(id, user, errorNote, true);
 
 const getAllErrorReceiptsPaginated = async (options, user) => {
   // Defense logic can be enhanced here if needed

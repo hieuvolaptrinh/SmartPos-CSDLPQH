@@ -60,40 +60,16 @@ const populateReceipt = async (receiptId) => {
     .lean();
 };
 
-// Group duplicate lines before reserving. Each stock decrement is conditional;
-// if any line cannot be reserved, put the previous lines back.
-const reserveReceiptStock = async (branchId, items) => {
-  const quantities = new Map();
-  for (const item of items) {
-    const id = String(item.productId);
-    quantities.set(id, (quantities.get(id) || 0) + item.quantity);
-  }
-
-  const reserved = [];
-  try {
-    for (const [productId, quantity] of quantities) {
-      await BranchProduct.decreaseStockIfAvailable(branchId, productId, quantity);
-      reserved.push({ productId, quantity });
-    }
-  } catch (error) {
-    for (const item of reserved.reverse()) {
-      await BranchProduct.restoreReceiptStock(branchId, item.productId, item.quantity);
-    }
-    throw error;
-  }
-  return reserved;
-};
-
-const restoreReceiptStock = async (branchId, items) => {
-  for (const item of items) {
-    await BranchProduct.restoreReceiptStock(branchId, item.productId, item.quantity);
-  }
-};
+// One atomic stock update reserves FIFO lots for all lines, including duplicates.
+const reserveReceiptStock = (branchId, items) => BranchProduct.reserveReceiptItems(branchId, items);
+const restoreReceiptStock = (branchId, items) => BranchProduct.restoreReceiptItems(branchId, items);
+const totalCost = items => items.some(item => item.costOfGoodsSold == null)
+  ? null : items.reduce((sum, item) => sum + item.costOfGoodsSold, 0);
 
 const completePaidReceipt = async (receipt) => {
   const branchId = receipt.branchId._id || receipt.branchId;
   const claimed = await Receipt.findOneAndUpdate(
-    { _id: receipt._id, status: { $in: ["draft", "pending"] } },
+    { _id: receipt._id, status: { $in: ["draft", "pending"] }, isError: { $ne: true } },
     { $set: { status: "processing", "paymentInfo.status": "paid" } },
     { new: true }
   );
@@ -102,7 +78,7 @@ const completePaidReceipt = async (receipt) => {
   let reserved = [];
   try {
     reserved = await reserveReceiptStock(branchId, receipt.listProduct);
-    await Receipt.findByIdAndUpdate(receipt._id, { $set: { status: "completed" } });
+    await Receipt.findByIdAndUpdate(receipt._id, { $set: { status: "completed", listProduct: reserved, totalCostOfGoodsSold: totalCost(reserved) } });
   } catch (error) {
     if (reserved.length) await restoreReceiptStock(branchId, reserved);
     await Receipt.findByIdAndUpdate(receipt._id, {
@@ -528,7 +504,8 @@ const create = async (data, user) => {
         receipt = await Receipt.createReceipt({
           branchId: data.branchId,
           createdBy: user.userId,
-          listProduct,
+          listProduct: reserved,
+          totalCostOfGoodsSold: totalCost(reserved),
           totalAmount,
           customerPaid,
           paymentMethod: "cash",
@@ -595,6 +572,7 @@ const create = async (data, user) => {
 
     throw new ApiError(400, "Invalid payment method");
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -603,8 +581,8 @@ const cancel = async (id, user) => {
   try {
     const receipt = await Receipt.findReceiptById(id);
 
-    if (receipt.status === "cancelled") {
-      throw new ApiError(400, "Receipt already cancelled");
+    if (!["completed", "pending", "draft"].includes(receipt.status) || receipt.isError) {
+      throw new ApiError(409, "Receipt cannot be cancelled in its current state");
     }
 
     const branchId = receipt.branchId._id || receipt.branchId;
@@ -623,7 +601,7 @@ const cancel = async (id, user) => {
 
     if (receipt.status === "completed") {
       try {
-        await restoreReceiptStock(branchId, receipt.listProduct);
+        await restoreReceiptStock(branchId, cancelled.listProduct);
       } catch (error) {
         await Receipt.findByIdAndUpdate(id, { $set: { status: "stock_error" } });
         throw error;
@@ -649,6 +627,7 @@ const cancel = async (id, user) => {
 
     return cancelled;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -957,86 +936,38 @@ const checkPaymentStatus = async (orderCode) => {
 // ============================================================================
 
 const update = async (id, data, user) => {
+  const receipt = await Receipt.findReceiptById(id);
+  if (!receipt) throw new ApiError(404, "Receipt not found");
+  const branchId = receipt.branchId._id || receipt.branchId;
+  validateBranchAccess(user, branchId, "update receipt for");
+  if (receipt.status !== "completed" || receipt.isError) throw new ApiError(409, "Chỉ có thể sửa hóa đơn đã hoàn tất và chưa đánh dấu lỗi");
+  if (!Array.isArray(data.listProduct) || !data.listProduct.length) throw new ApiError(400, "Danh sách sản phẩm không được rỗng");
+  const items = [];
+  for (const item of data.listProduct) {
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.salePrice) || item.salePrice < 0) throw new ApiError(400, "Số lượng hoặc giá bán không hợp lệ");
+    const product = await Product.findProductById(item.productId);
+    items.push({ productId: product._id, productName: product.name, quantity: item.quantity, salePrice: item.salePrice });
+  }
+  const claimed = await Receipt.findOneAndUpdate(
+    { _id: id, status: "completed", isError: false },
+    { $set: { status: "processing" } }, { new: true },
+  );
+  if (!claimed) throw new ApiError(409, "Receipt was already changed");
+  let replacement;
   try {
-    const receipt = await Receipt.findReceiptById(id);
-
-    if (!receipt) {
-      throw new ApiError(404, "Receipt not found");
-    }
-
-    if (receipt.status === "cancelled") {
-      throw new ApiError(400, "Cannot update cancelled receipt");
-    }
-
-    const branchId = receipt.branchId._id || receipt.branchId;
-
-    if (user) {
-      validateBranchAccess(user, branchId, "update receipt for");
-    }
-
-    // If updating products, handle stock adjustments
-    if (data.listProduct && receipt.status === "completed") {
-      const oldProducts = new Map(
-        receipt.listProduct.map((p) => [p.productId.toString(), p.quantity])
-      );
-
-      // Validate stock for increased quantities
-      for (const item of data.listProduct) {
-        const product = await Product.findProductById(item.productId);
-        const oldQty = oldProducts.get(item.productId.toString()) || 0;
-        const qtyDiff = item.quantity - oldQty;
-
-        if (qtyDiff > 0) {
-          const stock = await BranchProduct.getStock(branchId, item.productId);
-          if (stock < qtyDiff) {
-            throw new ApiError(
-              400,
-              `Insufficient stock for ${product.name}. Available: ${stock}, Additional needed: ${qtyDiff}`
-            );
-          }
-        }
-      }
-
-      // Restore old stock
-      for (const item of receipt.listProduct) {
-        await BranchProduct.increaseStock(
-          branchId,
-          item.productId,
-          item.quantity
-        );
-      }
-
-      // Decrease new stock
-      for (const item of data.listProduct) {
-        await BranchProduct.decreaseStock(
-          branchId,
-          item.productId,
-          item.quantity
-        );
-      }
-    }
-
-    const updatedReceipt = await Receipt.findByIdAndUpdate(
-      id,
-      {
-        listProduct: data.listProduct,
-        totalAmount: data.totalAmount,
-      },
-      { new: true, runValidators: true }
-    )
-      .populate("branchId", "branchName address")
-      .populate("createdBy", "userName name")
-      .lean();
-
-    return updatedReceipt;
+    replacement = await BranchProduct.replaceReceiptItems(branchId, claimed.listProduct, items);
+    return await Receipt.findByIdAndUpdate(id, { $set: {
+      status: "completed", listProduct: replacement,
+      totalAmount: items.reduce((sum, item) => sum + item.quantity * item.salePrice, 0),
+      totalCostOfGoodsSold: totalCost(replacement),
+    } }, { new: true, runValidators: true });
   } catch (error) {
-    throw new Error(error.message || error);
+    if (replacement) await BranchProduct.replaceReceiptItems(branchId, replacement, claimed.listProduct);
+    await Receipt.findByIdAndUpdate(id, { $set: { status: "completed" } });
+    throw error;
   }
 };
 
-/**
- * Mark receipt as error and return products to stock
- */
 const markAsError = async (receiptId, userId, user, errorReason = null) => {
   try {
     const receipt = await Receipt.findById(receiptId);
@@ -1047,8 +978,8 @@ const markAsError = async (receiptId, userId, user, errorReason = null) => {
     const branchId = receipt.branchId._id || receipt.branchId;
     validateBranchAccess(user, branchId, "mark error for");
 
-    if (receipt.status === "cancelled") {
-      throw new ApiError(400, "Không thể đánh dấu lỗi cho hóa đơn đã hủy");
+    if (!["completed", "pending", "draft"].includes(receipt.status)) {
+      throw new ApiError(409, "Không thể đánh dấu lỗi cho hóa đơn ở trạng thái hiện tại");
     }
 
     if (receipt.isError) {
@@ -1069,7 +1000,7 @@ const markAsError = async (receiptId, userId, user, errorReason = null) => {
 
     if (receipt.status === "completed") {
       try {
-        await restoreReceiptStock(branchId, receipt.listProduct);
+        await restoreReceiptStock(branchId, updated.listProduct);
       } catch (error) {
         await Receipt.findByIdAndUpdate(receiptId, { $set: { status: "stock_error" } });
         throw error;

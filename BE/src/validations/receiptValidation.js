@@ -43,7 +43,7 @@ const createReceipt = async (req, res, next) => {
 
 const createImportReceipt = async (req, res, next) => {
   try {
-    await createImportReceiptSchema.validateAsync(req.body, {
+    req.body = await createImportReceiptSchema.validateAsync(req.body, {
       abortEarly: false,
     });
     next();

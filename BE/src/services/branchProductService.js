@@ -2,6 +2,7 @@ import { BranchProduct } from "../models/branchProductModel.js";
 import { Branch } from "../models/branchModel.js";
 import { Product } from "../models/productModel.js";
 import ApiError from "../utils/apiError.js";
+import { inventoryValue } from "../utils/fifoInventory.js";
 import {
   validateBranchAccess,
   buildSecureFilter,
@@ -230,24 +231,16 @@ const createProductWithStock = async (data, user = null) => {
     // Calculate initial stock (ensure it's a non-negative number)
     const initialStock = Math.max(0, parseInt(stock) || 0);
 
-    // Now add to branch stock with the specified details
-    let branchDoc = await BranchProduct.findOne({ branchId });
-    if (!branchDoc) {
-      branchDoc = new BranchProduct({ branchId, products: [] });
-    }
-
-    // Add the new product to this branch
-    branchDoc.products.push({
-      productId: product._id,
-      productCode: productCode || "",
-      stock: initialStock,
-      minStock: minStock,
-      salePrice: salePrice || currentSalePrice || 0,
-      lastImportPrice: importPrice || 0,
-      note: note || desc || null,
-    });
-
-    await branchDoc.save();
+    // Initialize stock through the same FIFO path as later stock adjustments.
+    await BranchProduct.bulkUpdateStock(branchId, [{ productId: product._id,
+      stock: initialStock, minStock, importPrice }]);
+    const branchDoc = await BranchProduct.findOneAndUpdate(
+      { branchId, "products.productId": product._id },
+      { $set: { "products.$.productCode": productCode || "", "products.$.salePrice": salePrice || currentSalePrice || 0,
+        "products.$.lastImportPrice": importPrice || 0, "products.$.note": note || desc || null } },
+      { new: true, runValidators: true },
+    );
+    const branchItem = branchDoc.products.find(item => String(item.productId) === String(product._id));
 
     return {
       product,
@@ -259,10 +252,14 @@ const createProductWithStock = async (data, user = null) => {
         minStock,
         salePrice: salePrice || currentSalePrice || 0,
         lastImportPrice: importPrice || 0,
+        stockLots: branchItem.stockLots,
+        inventoryValue: inventoryValue(branchItem.stockLots),
+        costingMethod: "FIFO",
         note: note || desc || null,
       },
     };
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -280,7 +277,17 @@ const update = async (id, data, user = null) => {
 
     // Prepare update fields
     const updateFields = {};
-    if (data.stock !== undefined) updateFields["products.$.stock"] = data.stock;
+    if (data.stock !== undefined && data.openingLots !== undefined) {
+      throw new ApiError(400, "Vui lòng điều chỉnh số lượng và đối soát lô đầu kỳ bằng hai yêu cầu riêng");
+    }
+    if (data.stock !== undefined) {
+      const item = branchProduct.products.id(id);
+      await BranchProduct.adjustStock(branchProduct.branchId, item.productId, data.stock, data.lastImportPrice);
+    }
+    if (data.openingLots !== undefined) {
+      const item = branchProduct.products.id(id);
+      await BranchProduct.reconcileOpeningLots(branchProduct.branchId, item.productId, data.openingLots);
+    }
     if (data.minStock !== undefined)
       updateFields["products.$.minStock"] = data.minStock;
     if (data.salePrice !== undefined)
@@ -295,10 +302,11 @@ const update = async (id, data, user = null) => {
     const result = await BranchProduct.findOneAndUpdate(
       { "products._id": id },
       { $set: updateFields },
-      { new: true },
+      { new: true, runValidators: true },
     );
     return result;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };

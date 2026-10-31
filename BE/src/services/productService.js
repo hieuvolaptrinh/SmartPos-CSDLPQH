@@ -138,6 +138,9 @@ const getById = async (id, branchId = null) => {
         salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
         stock: branchProductInfo.stock || 0,
         lastImportPrice: branchProductInfo.lastImportPrice || 0,
+        stockLots: branchProductInfo.stockLots || [],
+        inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
+        costingMethod: "FIFO",
         // Override with branch-specific status
         status: branchProductInfo.status || product.status || "active",
       };
@@ -171,6 +174,9 @@ const getByBarcode = async (barcode, branchId = null) => {
         salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
         stock: branchProductInfo.stock || 0,
         lastImportPrice: branchProductInfo.lastImportPrice || 0,
+        stockLots: branchProductInfo.stockLots || [],
+        inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
+        costingMethod: "FIFO",
         // Override with branch-specific status
         status: branchProductInfo.status || product.status || "active",
       };
@@ -203,6 +209,9 @@ const getByName = async (name, branchId = null) => {
             salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
             stock: branchProductInfo.stock || 0,
             lastImportPrice: branchProductInfo.lastImportPrice || 0,
+            stockLots: branchProductInfo.stockLots || [],
+            inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
+            costingMethod: "FIFO",
             // Override with branch-specific status
             status: branchProductInfo.status || product.status || "active",
           };

@@ -1,4 +1,7 @@
 import mongoose, { Schema } from "mongoose";
+import { stockLotSchema } from "./stockLotSchema.js";
+import { makeLot, initializeLots, consumeLots, restoreLots, removeImportLots, inventoryValue, allocationCost, reconcileOpeningLots } from "../utils/fifoInventory.js";
+import ApiError from "../utils/apiError.js";
 
 const branchProductSchema = new mongoose.Schema(
   {
@@ -17,6 +20,7 @@ const branchProductSchema = new mongoose.Schema(
         },
         productCode: { type: String, default: "" },
         stock: { type: Number, default: 0 },
+        stockLots: { type: [stockLotSchema], default: undefined },
         minStock: {
           type: Number,
           default: 5,
@@ -48,29 +52,44 @@ branchProductSchema.index({ "products.productId": 1 });
 
 // ============ HELPER FUNCTIONS ============
 
-// Get product's salePrice from Product model, throw if not found
-async function getProductSalePrice(productId) {
-  const { Product } = await import("./productModel.js");
-  const product = await Product.findById(productId).select("currentSalePrice");
-  if (!product) {
-    throw new Error(
-      "Product not found - cannot adjust stock for deleted product",
+// Compare the exact snapshot in MongoDB so concurrent sales/imports/stock edits
+// cannot overwrite one another. Works on standalone MongoDB as well as replicas.
+async function mutateInventory(model, branchId, mutate, create = false) {
+  if (create) {
+    await model.updateOne({ branchId }, { $setOnInsert: { branchId, products: [] } }, { upsert: true });
+  }
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const snapshot = await model.findOne({ branchId }).lean();
+    if (!snapshot) throw new ApiError(404, "Stock record not found");
+    const products = snapshot.products.map(p => ({ ...p,
+      stockLots: p.stockLots?.map(lot => ({ ...lot })),
+    }));
+    const result = await mutate(products);
+    const validated = new BranchProduct({ ...snapshot, products });
+    await validated.validate();
+    // The native collection preserves the literal BSON snapshot. Mongoose's
+    // query casting would add subdocument defaults to the comparison itself.
+    const doc = await model.collection.findOneAndUpdate(
+      { _id: snapshot._id, $expr: { $eq: ["$products", { $literal: snapshot.products }] } },
+      { $set: { products: validated.toObject().products, updatedAt: new Date() } },
+      { returnDocument: "after", includeResultMetadata: false },
     );
+    if (doc) return { doc: BranchProduct.hydrate(doc), result };
   }
-  return product.currentSalePrice || 0;
+  throw new ApiError(409, "Tồn kho đang thay đổi, vui lòng thử lại");
 }
 
-// Find or create BranchProduct document
-async function findOrCreateBranchDoc(model, branchId, session = null) {
-  let doc = session
-    ? await model.findOne({ branchId }).session(session)
-    : await model.findOne({ branchId });
+const findInventoryProduct = (products, productId) => {
+  const product = products.find(p => String(p.productId) === String(productId));
+  if (!product) throw new ApiError(404, "Stock record not found for product");
+  return product;
+};
 
-  if (!doc) {
-    doc = new model({ branchId, products: [] });
-  }
-  return doc;
-}
+const costInfo = (product) => ({
+  stockLots: product.stockLots || [],
+  inventoryValue: product.stock === 0 ? 0 : inventoryValue(product.stockLots),
+  costingMethod: "FIFO",
+});
 
 // ============ STATIC METHODS ============
 
@@ -136,6 +155,19 @@ branchProductSchema.statics = {
         $group: {
           _id: "$products.productId",
           totalStock: { $sum: "$products.stock" },
+          totalInventoryValue: {
+            $sum: { $reduce: {
+              input: { $ifNull: ["$products.stockLots", []] }, initialValue: 0,
+              in: { $add: ["$$value", { $multiply: ["$$this.remainingQuantity", { $ifNull: ["$$this.importPrice", 0] }] }] },
+            } },
+          },
+          unknownCost: { $max: { $cond: [{ $or: [
+            { $and: [{ $ne: ["$products.stock", 0] }, { $eq: [{ $ifNull: ["$products.stockLots", null] }, null] }] },
+            { $anyElementTrue: [{ $map: {
+              input: { $ifNull: ["$products.stockLots", []] }, as: "lot",
+              in: { $and: [{ $gt: ["$$lot.remainingQuantity", 0] }, { $eq: [{ $ifNull: ["$$lot.importPrice", null] }, null] }] },
+            } }] },
+          ] }, 1, 0] } },
           totalMinStock: { $sum: "$products.minStock" },
           branchCount: { $sum: 1 },
           latestUpdate: { $max: "$updatedAt" },
@@ -195,6 +227,8 @@ branchProductSchema.statics = {
         _id: "$_id",
         productId: "$product",
         stock: "$totalStock",
+        inventoryValue: { $cond: [{ $eq: ["$unknownCost", 1] }, null, "$totalInventoryValue"] },
+        costingMethod: { $literal: "FIFO" },
         minStock: {
           $round: [{ $divide: ["$totalMinStock", "$branchCount"] }, 0],
         },
@@ -300,6 +334,7 @@ branchProductSchema.statics = {
         minStock: "$products.minStock",
         salePrice: "$products.salePrice",
         lastImportPrice: "$products.lastImportPrice",
+        stockLots: "$products.stockLots",
         status: "$products.status",
         note: "$products.note",
         updatedAt: "$updatedAt",
@@ -315,7 +350,7 @@ branchProductSchema.statics = {
     const total = countResult[0]?.total || 0;
 
     pipeline.push({ $skip: (page - 1) * limit }, { $limit: limit });
-    const data = await this.aggregate(pipeline);
+    const data = (await this.aggregate(pipeline)).map(p => ({ ...p, ...costInfo(p) }));
 
     return {
       data,
@@ -420,6 +455,7 @@ branchProductSchema.statics = {
           minStock: "$products.minStock",
           salePrice: "$products.salePrice",
           lastImportPrice: "$products.lastImportPrice",
+          stockLots: "$products.stockLots",
           status: "$products.status",
           note: "$products.note",
           updatedAt: "$updatedAt",
@@ -442,7 +478,7 @@ branchProductSchema.statics = {
       { $limit: limit },
     ];
 
-    const data = await this.aggregate(dataPipeline);
+    const data = (await this.aggregate(dataPipeline)).map(p => ({ ...p, ...costInfo(p) }));
 
     return {
       data,
@@ -491,6 +527,7 @@ branchProductSchema.statics = {
           salePrice: product.salePrice || 0,
           minStock: product.minStock || 10,
           lastImportPrice: product.lastImportPrice || 0,
+          ...costInfo(product),
           status: product.status || "active",
         };
       }
@@ -538,6 +575,7 @@ branchProductSchema.statics = {
       minStock: branchProduct.minStock,
       salePrice: branchProduct.salePrice || product.currentSalePrice || 0,
       lastImportPrice: branchProduct.lastImportPrice || 0,
+      ...costInfo(branchProduct),
       status: branchProduct.status || "active",
       note: branchProduct.note || null,
       updatedAt: doc.updatedAt,
@@ -546,78 +584,79 @@ branchProductSchema.statics = {
 
   // ============ STOCK OPERATIONS ============
 
-  // Increase stock (import receipt confirm, receipt error mark)
-  async increaseStock(branchId, productId, quantity, session = null) {
-    const doc = await findOrCreateBranchDoc(this, branchId, session);
-    let product = doc.products.find(
-      (p) => p.productId.toString() === productId.toString(),
-    );
-
-    if (product) {
-      product.stock += quantity;
-    } else {
-      const salePrice = await getProductSalePrice(productId);
-      doc.products.push({
-        productId,
-        stock: quantity,
-        minStock: 10,
-        salePrice,
-      });
-    }
-
-    await doc.save(session ? { session } : {});
-    return doc;
+  async increaseStock(branchId, productId, quantity) {
+    return this.restoreReceiptStock(branchId, productId, quantity);
   },
 
-  // Decrease stock (receipt confirm, import receipt error mark) - allows negative
   async decreaseStock(branchId, productId, quantity) {
-    const doc = await findOrCreateBranchDoc(this, branchId);
-    let product = doc.products.find(
-      (p) => p.productId.toString() === productId.toString(),
-    );
-
-    if (product) {
-      product.stock -= quantity;
-    } else {
-      const salePrice = await getProductSalePrice(productId);
-      doc.products.push({
-        productId,
-        stock: -quantity,
-        minStock: 10,
-        salePrice,
-      });
-    }
-
-    await doc.save();
+    const { doc } = await this.decreaseStockIfAvailable(branchId, productId, quantity);
     return doc;
   },
 
-  // Cashier sales must never create negative stock. The predicate and decrement
-  // run in one MongoDB update, so simultaneous cashiers cannot spend one item twice.
   async decreaseStockIfAvailable(branchId, productId, quantity) {
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      throw new Error("Quantity must be a positive integer");
-    }
+    return mutateInventory(this, branchId, products => {
+      const stockAllocations = consumeLots(findInventoryProduct(products, productId), quantity);
+      return { stockAllocations, costOfGoodsSold: allocationCost(stockAllocations) };
+    });
+  },
 
-    const doc = await this.findOneAndUpdate(
-      { branchId, products: { $elemMatch: { productId, stock: { $gte: quantity } } } },
-      { $inc: { "products.$.stock": -quantity } },
-      { new: true },
-    );
-    if (!doc) throw new Error("Insufficient stock for this sale");
+  async reserveReceiptItems(branchId, items) {
+    const { result } = await mutateInventory(this, branchId, products => items.map(rawItem => {
+      const item = rawItem.toObject ? rawItem.toObject() : rawItem;
+      const stockAllocations = consumeLots(findInventoryProduct(products, item.productId), item.quantity);
+      return { ...item, stockAllocations, costOfGoodsSold: allocationCost(stockAllocations) };
+    }));
+    return result;
+  },
+
+  async replaceReceiptItems(branchId, oldItems, newItems) {
+    const { result } = await mutateInventory(this, branchId, products => {
+      for (const item of oldItems) restoreLots(findInventoryProduct(products, item.productId), item.quantity, item.stockAllocations);
+      return newItems.map(rawItem => {
+        const item = rawItem.toObject ? rawItem.toObject() : rawItem;
+        const product = findInventoryProduct(products, item.productId);
+        let stockAllocations;
+        if (item.stockAllocations?.length) {
+          // Internal rollback restores exactly the original allocation.
+          stockAllocations = item.stockAllocations;
+          for (const allocation of stockAllocations) {
+            const lot = product.stockLots.find(l => l.lotId === allocation.lotId);
+            if (!lot || lot.remainingQuantity < allocation.quantity) throw new ApiError(409, "Lô gốc không còn đủ hàng để hoàn tác");
+            lot.remainingQuantity -= allocation.quantity;
+            product.stock -= allocation.quantity;
+          }
+        } else stockAllocations = consumeLots(product, item.quantity);
+        return { ...item, stockAllocations, costOfGoodsSold: allocationCost(stockAllocations) };
+      });
+    });
+    return result;
+  },
+
+  async restoreReceiptStock(branchId, productId, quantity, allocations) {
+    const { doc } = await mutateInventory(this, branchId, products => {
+      restoreLots(findInventoryProduct(products, productId), quantity, allocations);
+    });
     return doc;
   },
 
-  async restoreReceiptStock(branchId, productId, quantity) {
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      throw new Error("Quantity must be a positive integer");
-    }
-    const doc = await this.findOneAndUpdate(
-      { branchId, "products.productId": productId },
-      { $inc: { "products.$.stock": quantity } },
-      { new: true },
-    );
-    if (!doc) throw new Error("Stock record not found for receipt rollback");
+  // Restore all lines in one atomic update when cancelling or rolling back a sale.
+  async restoreReceiptItems(branchId, items) {
+    const { doc } = await mutateInventory(this, branchId, products => {
+      for (const item of items) {
+        restoreLots(findInventoryProduct(products, item.productId), item.quantity, item.stockAllocations);
+      }
+    });
+    return doc;
+  },
+
+  async adjustStock(branchId, productId, stock, importPrice) {
+    return this.bulkUpdateStock(branchId, [{ productId, stock, importPrice }]);
+  },
+
+  async reconcileOpeningLots(branchId, productId, openingLots) {
+    const { doc } = await mutateInventory(this, branchId, products => {
+      reconcileOpeningLots(findInventoryProduct(products, productId), openingLots);
+    });
     return doc;
   },
 
@@ -673,26 +712,25 @@ branchProductSchema.statics = {
   },
 
   async bulkUpdateStock(branchId, items) {
-    let doc = await this.findOne({ branchId });
-    if (!doc) doc = new this({ branchId, products: [] });
-
-    for (const item of items) {
-      const existing = doc.products.find(
-        (p) => p.productId.toString() === item.productId,
-      );
-      if (existing) {
-        if (item.stock !== undefined) existing.stock = item.stock;
-        if (item.minStock !== undefined) existing.minStock = item.minStock;
-      } else {
-        doc.products.push({
-          productId: item.productId,
-          stock: item.stock || 0,
-          minStock: item.minStock || 10,
-        });
+    const { doc } = await mutateInventory(this, branchId, products => {
+      for (const item of items) {
+        let product = products.find(p => String(p.productId) === String(item.productId));
+        if (!product) {
+          product = { productId: item.productId, stock: 0, minStock: 10, stockLots: [] };
+          products.push(product);
+        }
+        if (item.minStock !== undefined) product.minStock = item.minStock;
+        if (item.stock === undefined) continue;
+        if (!Number.isInteger(item.stock) || item.stock < 0) throw new ApiError(400, "Tồn kho phải là số nguyên không âm");
+        if (product.stock < 0) { product.stock = 0; product.stockLots = []; }
+        initializeLots(product);
+        const difference = item.stock - product.stock;
+        if (difference > 0) {
+          product.stockLots.push(makeLot(difference, item.importPrice ?? null));
+          product.stock = item.stock;
+        } else if (difference < 0) consumeLots(product, -difference);
       }
-    }
-
-    await doc.save();
+    }, true);
     return doc;
   },
 
@@ -761,156 +799,45 @@ branchProductSchema.statics = {
 
   // ============ BULK OPERATIONS ============
 
-  async bulkIncreaseStock(branchId, items) {
-    let doc = await this.findOne({ branchId });
-    if (!doc) doc = new this({ branchId, products: [] });
-
-    // 1. Aggregate input items by ProductId in memory first
-    // This handles duplicates in the input array securely
-    const aggregatedItems = new Map(); // ProductId -> { quantity, productCode, importPrice }
-    items.forEach((item) => {
-      const pid = item.productId.toString();
-      const existing = aggregatedItems.get(pid);
-      if (existing) {
-        existing.quantity += item.quantity;
-        // Keep productCode if provided
-        if (item.productCode) existing.productCode = item.productCode;
-        // Keep latest importPrice if provided
-        if (item.importPrice !== undefined)
-          existing.importPrice = item.importPrice;
-      } else {
-        aggregatedItems.set(pid, {
-          quantity: item.quantity,
-          productCode: item.productCode || "",
-          importPrice: item.importPrice,
-        });
+  async bulkIncreaseStock(branchId, items, receiptId, receivedAt = new Date()) {
+    if (!receiptId) throw new ApiError(400, "Phiếu nhập là bắt buộc để tạo lô FIFO");
+    const { Product } = await import("./productModel.js");
+    const prices = await Product.find({ _id: { $in: items.map(i => i.productId) } }).select("currentSalePrice");
+    const priceMap = new Map(prices.map(p => [String(p._id), p.currentSalePrice || 0]));
+    const { doc } = await mutateInventory(this, branchId, products => {
+      if (products.some(p => p.stockLots?.some(l => String(l.importReceiptId) === String(receiptId)))) {
+        throw new ApiError(409, "Phiếu nhập đã được cập nhật vào kho");
       }
-    });
-
-    // 2. Map existing products for O(1) lookup
-    const existingProductMap = new Map();
-    doc.products.forEach((p) =>
-      existingProductMap.set(p.productId.toString(), p),
-    );
-
-    // 3. Identify missing products to fetch prices
-    const missingProductIds = [];
-    for (const [pid] of aggregatedItems) {
-      if (!existingProductMap.has(pid)) {
-        missingProductIds.push(pid);
-      }
-    }
-
-    let priceMap = new Map();
-    if (missingProductIds.length > 0) {
-      const { Product } = await import("./productModel.js");
-      const products = await Product.find({
-        _id: { $in: missingProductIds },
-      }).select("currentSalePrice");
-      products.forEach((p) =>
-        priceMap.set(p._id.toString(), p.currentSalePrice || 0),
-      );
-    }
-
-    // 4. Apply Updates
-    const newProductsToPush = [];
-
-    for (const [pid, data] of aggregatedItems) {
-      if (existingProductMap.has(pid)) {
-        // Update existing
-        const product = existingProductMap.get(pid);
-        product.stock += data.quantity;
-        // Update productCode if provided
-        if (data.productCode) {
-          product.productCode = data.productCode;
+      items.forEach((item, index) => {
+        if (!Number.isInteger(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.importPrice) || item.importPrice < 0) {
+          throw new ApiError(400, "Số lượng hoặc giá nhập không hợp lệ");
         }
-        // Update lastImportPrice if provided
-        if (data.importPrice !== undefined) {
-          product.lastImportPrice = data.importPrice;
+        let product = products.find(p => String(p.productId) === String(item.productId));
+        if (!product) {
+          product = { productId: item.productId, stock: 0, stockLots: [], minStock: 10,
+            salePrice: priceMap.get(String(item.productId)) || 0 };
+          products.push(product);
         }
-      } else {
-        // Prepare new
-        const salePrice = priceMap.get(pid) || 0;
-        newProductsToPush.push({
-          productId: pid,
-          productCode: data.productCode,
-          stock: data.quantity,
-          minStock: 10,
-          salePrice: salePrice,
-          lastImportPrice: data.importPrice || 0,
-        });
-      }
-    }
-
-    // 5. Push all new products at once
-    if (newProductsToPush.length > 0) {
-      doc.products.push(...newProductsToPush);
-    }
-
-    await doc.save();
+        initializeLots(product);
+        product.stockLots.push(makeLot(item.quantity, item.importPrice, {
+          lotId: String(receiptId) + ":" + index, importReceiptId: receiptId, receivedAt, source: "import",
+        }));
+        product.stock += item.quantity;
+        product.lastImportPrice = item.importPrice;
+        if (item.productCode) product.productCode = item.productCode;
+      });
+    }, true);
     return doc;
   },
 
-  async bulkDecreaseStock(branchId, items) {
-    let doc = await this.findOne({ branchId });
-    if (!doc) doc = new this({ branchId, products: [] });
-
-    // 1. Aggregate input items
-    const aggregatedItems = new Map();
-    items.forEach((item) => {
-      const pid = item.productId.toString();
-      const currentQty = aggregatedItems.get(pid) || 0;
-      aggregatedItems.set(pid, currentQty + item.quantity);
+  // Import cancellation removes its own unconsumed lots, never another lot.
+  async bulkDecreaseStock(branchId, items, receiptId) {
+    if (!receiptId) throw new ApiError(400, "Thiếu phiếu nhập để hoàn tác lô FIFO");
+    const { doc } = await mutateInventory(this, branchId, products => {
+      for (const productId of new Set(items.map(i => String(i.productId)))) {
+        removeImportLots(findInventoryProduct(products, productId), receiptId);
+      }
     });
-
-    // 2. Map existing
-    const existingProductMap = new Map();
-    doc.products.forEach((p) =>
-      existingProductMap.set(p.productId.toString(), p),
-    );
-
-    // 3. Missing IDs (for price if we need to create neg stock)
-    const missingProductIds = [];
-    for (const [pid] of aggregatedItems) {
-      if (!existingProductMap.has(pid)) {
-        missingProductIds.push(pid);
-      }
-    }
-
-    let priceMap = new Map();
-    if (missingProductIds.length > 0) {
-      const { Product } = await import("./productModel.js");
-      const products = await Product.find({
-        _id: { $in: missingProductIds },
-      }).select("currentSalePrice");
-      products.forEach((p) =>
-        priceMap.set(p._id.toString(), p.currentSalePrice || 0),
-      );
-    }
-
-    // 4. Update
-    const newProductsToPush = [];
-
-    for (const [pid, quantity] of aggregatedItems) {
-      if (existingProductMap.has(pid)) {
-        const product = existingProductMap.get(pid);
-        product.stock -= quantity;
-      } else {
-        const salePrice = priceMap.get(pid) || 0;
-        newProductsToPush.push({
-          productId: pid,
-          stock: -quantity,
-          minStock: 10,
-          salePrice: salePrice,
-        });
-      }
-    }
-
-    if (newProductsToPush.length > 0) {
-      doc.products.push(...newProductsToPush);
-    }
-
-    await doc.save();
     return doc;
   },
 };

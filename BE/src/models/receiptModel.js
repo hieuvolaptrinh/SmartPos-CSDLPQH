@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { buildDateFilter } from "../utils/dateUtils.js";
+import { stockAllocationSchema } from "./stockLotSchema.js";
 
 const receiptProductSchema = new mongoose.Schema(
   {
@@ -22,6 +23,8 @@ const receiptProductSchema = new mongoose.Schema(
       required: true,
       min: [0, "Sale price cannot be negative"],
     },
+    stockAllocations: { type: [stockAllocationSchema], default: undefined },
+    costOfGoodsSold: { type: Number, default: null, min: 0 },
   },
   { _id: false }
 );
@@ -53,6 +56,7 @@ const receiptSchema = new mongoose.Schema(
         message: "At least one product is required",
       },
     },
+    totalCostOfGoodsSold: { type: Number, default: null, min: 0 },
     totalAmount: {
       type: Number,
       required: true,
