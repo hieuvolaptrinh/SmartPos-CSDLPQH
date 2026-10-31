@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { Banknote, CreditCard, Smartphone } from "lucide-react";
 import { PaymentMethodStats } from "@/service/dashboard.service";
+import { formatSmartCurrency } from "@/utils/number.utils";
 
 interface ChartPaymentMethodsProps {
   data: PaymentMethodStats[];
@@ -92,22 +93,22 @@ export function ChartPaymentMethods({ data, loading }: ChartPaymentMethodsProps)
   }
 
   return (
-    <Card className="transition-all hover:shadow-sm">
+    <Card className="flex flex-col h-full transition-all hover:shadow-sm">
       <CardHeader>
         <CardTitle className="text-primary">Phương thức thanh toán</CardTitle>
         <CardDescription>
           Tỷ trọng doanh thu theo hình thức thanh toán (Tiền mặt, Chuyển khoản, Thẻ)
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 flex flex-col justify-center">
         {chartData.length === 0 ? (
           <div className="flex items-center justify-center h-[180px] text-muted-foreground">
             Chưa có số liệu thanh toán trong kỳ này
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Donut Chart */}
-            <div className="md:col-span-5 h-[190px] relative flex items-center justify-center">
+            <div className="lg:col-span-4 h-[200px] relative flex items-center justify-center">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Tooltip
@@ -131,16 +132,16 @@ export function ChartPaymentMethods({ data, loading }: ChartPaymentMethodsProps)
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
-              <div className="absolute flex flex-col items-center pointer-events-none">
-                <span className="text-xs text-muted-foreground">Tổng thu</span>
-                <span className="text-sm font-bold truncate max-w-[100px]">
-                  {new Intl.NumberFormat("vi-VN", { notation: "compact", currency: "VND", style: "currency" }).format(totalAmount)}
+              <div className="absolute flex flex-col items-center pointer-events-none text-center">
+                <span className="text-xs text-muted-foreground font-medium">Tổng thu</span>
+                <span className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
+                  {formatSmartCurrency(totalAmount)}
                 </span>
               </div>
             </div>
 
             {/* Method Breakdown Cards */}
-            <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {["cash", "transfer", "card"].map((key) => {
                 const config = METHOD_CONFIG[key];
                 const stat = data.find((d) => d._id === key) || { totalAmount: 0, count: 0 };
@@ -150,21 +151,27 @@ export function ChartPaymentMethods({ data, loading }: ChartPaymentMethodsProps)
                 return (
                   <div
                     key={key}
-                    className={`p-3 rounded-xl border ${config.borderColor} ${config.bgColor} flex flex-col justify-between`}
+                    className={`p-3.5 sm:p-4 rounded-xl border ${config.borderColor} ${config.bgColor} flex flex-col justify-between gap-3 transition-shadow hover:shadow-xs`}
                   >
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="p-1.5 rounded-lg bg-background shadow-xs text-foreground">
-                        <Icon className="h-4 w-4" style={{ color: config.color }} />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="p-1.5 rounded-lg bg-background shadow-xs text-foreground shrink-0">
+                          <Icon className="h-4 w-4" style={{ color: config.color }} />
+                        </div>
+                        <span className="text-xs sm:text-sm font-semibold truncate">{config.label}</span>
                       </div>
-                      <span className="text-xs font-semibold">{config.label}</span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-background/80 shadow-xs shrink-0" style={{ color: config.color }}>
+                        {percentage}
+                      </span>
                     </div>
-                    <div>
-                      <div className="text-sm font-bold" style={{ color: config.color }}>
+
+                    <div className="space-y-1">
+                      <div className="text-base sm:text-lg font-semibold tracking-tight tabular-nums" style={{ color: config.color }}>
                         {formatCurrency(stat.totalAmount)}
                       </div>
-                      <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                        <span>{stat.count} đơn</span>
-                        <span>{percentage}%</span>
+                      <div className="text-xs text-muted-foreground flex items-center justify-between">
+                        <span>Số lượng</span>
+                        <span className="font-medium text-foreground">{stat.count.toLocaleString("vi-VN")} đơn</span>
                       </div>
                     </div>
                   </div>

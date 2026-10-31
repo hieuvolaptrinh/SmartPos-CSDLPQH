@@ -27,13 +27,12 @@ import { useEnterFlow } from "@/hooks/useEnterFlow";
 import { useReceiptPrint } from "@/hooks/useReceiptPrint";
 import { optimisticPrint, instantPrintReceipt } from "@/utils/optimistic-print";
 import { playSuccessSound, speakPaymentSuccess } from "@/utils/audio";
-import { getReceiptPaperSize, setReceiptPaperSize } from "@/utils/printer-config";
 
 export default function CreateReceiptPage() {
   const router = useRouter();
   const { user } = useAuthContext();
   const isAdmin = user?.role === "admin";
-  const barcodeInputRef = React.useRef<HTMLInputElement>(null);
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   // === Cart Hook ===
   const {
@@ -51,7 +50,7 @@ export default function CreateReceiptPage() {
     useBranches({ defaultBranchId: user?.branchId, loadAllOnMount: isAdmin });
 
   // === Product Search Hook ===
-  const { searchProducts, getProductByBarcode } = useProductSearch({
+  const { searchProducts } = useProductSearch({
     branchId: selectedBranch,
     isAdmin,
   });
@@ -78,9 +77,6 @@ export default function CreateReceiptPage() {
   );
   const [customerPaid, setCustomerPaid] = React.useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [paperSize, setPaperSize] = React.useState<"58mm" | "80mm">("80mm");
-
-  React.useEffect(() => setPaperSize(getReceiptPaperSize()), []);
 
   // === Load from error receipt ===
   useErrorReceiptLoader({ setCartItems, setPaymentMethod });
@@ -212,11 +208,11 @@ export default function CreateReceiptPage() {
         clearCart();
         setCustomerPaid(null);
 
-        // Auto focus lại input để quét đơn tiếp
+        // Auto focus lại input để tạo đơn tiếp
         setTimeout(() => {
           const hasOpenDialog = document.querySelector('[role="dialog"]');
           if (!hasOpenDialog) {
-            barcodeInputRef.current?.focus();
+            searchInputRef.current?.focus();
           }
         }, 200);
       } else {
@@ -298,7 +294,7 @@ export default function CreateReceiptPage() {
     
     // Auto focus input để sẵn sàng cho đơn tiếp theo
     setTimeout(() => {
-      barcodeInputRef.current?.focus();
+      searchInputRef.current?.focus();
     }, 100);
   }, [resetAfterSuccess, clearCart]);
 
@@ -368,23 +364,10 @@ export default function CreateReceiptPage() {
         <div className="flex-1">
           <h1 className="text-xl font-semibold">Tạo hóa đơn mới</h1>
           <p className="text-sm text-muted-foreground">
-            Quét barcode hoặc tìm kiếm sản phẩm để thêm vào giỏ hàng
+            Tìm kiếm sản phẩm để thêm vào giỏ hàng
           </p>
         </div>
         {/* Print Queue Status Indicator */}
-        <select
-          aria-label="Khổ giấy in hóa đơn"
-          value={paperSize}
-          onChange={(event) => {
-            const next = event.target.value as "58mm" | "80mm";
-            setPaperSize(next);
-            setReceiptPaperSize(next);
-          }}
-          className="rounded-md border bg-background px-2 py-1 text-sm"
-        >
-          <option value="80mm">K80</option>
-          <option value="58mm">K57/K58</option>
-        </select>
         <PrintQueueStatus
           isProcessing={isPrintProcessing}
           pendingCount={pendingJobsCount}
@@ -402,10 +385,9 @@ export default function CreateReceiptPage() {
             <SmartProductInput
               onProductSelect={addProduct}
               searchFn={searchProducts}
-              getByBarcodeFn={getProductByBarcode}
-              placeholder="Quét mã barcode hoặc nhập tên sản phẩm..."
+              placeholder="Tìm kiếm theo tên hoặc mã sản phẩm..."
               autoFocus
-              inputRef={barcodeInputRef}
+              inputRef={searchInputRef}
             />
           </div>
 

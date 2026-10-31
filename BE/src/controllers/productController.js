@@ -66,7 +66,7 @@ const getStats = async (req, res, next) => {
 
 const getCategoryStats = async (req, res, next) => {
   try {
-    const stats = await productService.getCategoryStats();
+    const stats = await productService.getCategoryStats(req.query.branchId);
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Get category stats successfully",

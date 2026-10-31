@@ -118,13 +118,13 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, index) => (
-            <Card key={index} className="@container/card">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <Card key={index} className="@container/card py-3.5 px-4 gap-1.5">
+              <CardHeader className="flex flex-row items-center justify-between p-0 pb-1">
                 <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-9 w-9 rounded-lg" />
+                <Skeleton className="h-7 w-7 rounded-lg" />
               </CardHeader>
-              <CardContent>
-                <Skeleton className="h-8 w-32 mb-2" />
+              <CardContent className="p-0">
+                <Skeleton className="h-7 w-32 mb-1" />
                 <Skeleton className="h-3 w-24" />
               </CardContent>
             </Card>
@@ -147,22 +147,22 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
           const isOpen = openTooltips[index] || false;
           
           const valueDisplay = (
-            <div className="text-2xl font-bold tabular-nums">
+            <div className="text-2xl font-semibold tabular-nums">
               {card.value}
             </div>
           );
 
           return (
-            <Card key={index} className="@container/card transition-all hover:shadow-md">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+            <Card key={index} className="@container/card transition-all hover:shadow-md py-3.5 px-4 gap-1.5">
+              <CardHeader className="flex flex-row items-center justify-between p-0 pb-1">
+                <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
                   {card.title}
                 </CardTitle>
-                <div className={`p-2 rounded-lg ${card.iconBg}`}>
-                  <card.icon className={`h-5 w-5 ${card.iconColor}`} />
+                <div className={`p-1.5 rounded-lg ${card.iconBg} flex items-center justify-center shrink-0`}>
+                  <card.icon className={`h-4 w-4 ${card.iconColor}`} />
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-0">
                 {shouldShowTooltip ? (
                   <TooltipProvider>
                     <Tooltip open={isOpen} onOpenChange={(open) => setOpenTooltips(prev => ({ ...prev, [index]: open }))}>
@@ -184,7 +184,7 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
                 ) : (
                   valueDisplay
                 )}
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-[11px] sm:text-xs text-muted-foreground mt-1">
                   {card.subtitle}
                 </p>
               </CardContent>

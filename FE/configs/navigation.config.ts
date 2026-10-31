@@ -17,7 +17,7 @@ export const navItems = {
   },
   navMain: [
     {
-      title: "Dashboard",
+      title: "Trang quản lý",
       url: ROUTES.DASHBOARD,
       icon: IconDashboard,
     },

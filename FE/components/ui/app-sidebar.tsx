@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/sidebar";
 import Image from "next/image";
 import { navItems } from "@/configs/navigation.config";
+import { ROUTES } from "@/configs/routes.config";
 import { useAuth } from "@/hooks/useAuth";
 import { useMemo, ComponentProps } from "react";
 
@@ -30,16 +31,15 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     // Manager: xem tất cả trừ quản lý chi nhánh
     if (user?.role === "manager") {
       return navItems.navMain.filter(
-        (item) => item.title !== "Quản lý chi nhánh"
+        (item) => item.url !== ROUTES.BRANCHES
       );
     }
     
-    // Staff: không xem Dashboard, quản lý user và chi nhánh
+    // Staff: xem Trang quản lý (Dashboard theo chi nhánh), loại sản phẩm, sản phẩm, nhập hàng, hóa đơn; không xem quản lý user và chi nhánh
     return navItems.navMain.filter(
       (item) =>
-        item.title !== "Dashboard" &&
-        item.title !== "Quản lý user" && 
-        item.title !== "Quản lý chi nhánh"
+        item.url !== ROUTES.USERS && 
+        item.url !== ROUTES.BRANCHES
     );
   }, [user]);
 
@@ -59,9 +59,9 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                 <Image
                   src="/logo/smartpos-logo.png"
                   alt="SmartPOS Logo"
-                  width={240}
-                  height={80}
-                  className="h-20 w-auto object-contain"
+                  width={150}
+                  height={44}
+                  className="h-11 w-auto object-contain"
                 />
               </a>
             </SidebarMenuButton>

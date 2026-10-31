@@ -14,21 +14,61 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { categoryService } from "@/service";
+import { categoryService, productService, branchService } from "@/service";
+import type { Branch } from "@/service";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { StatsCard } from "@/components/common/stats-card";
-import { LayoutGrid } from "lucide-react";
+import { LayoutGrid, Layers, FolderOpen, Package } from "lucide-react";
 import { useTableData } from "@/hooks/useTableData";
 import { useStats } from "@/hooks/useStats";
 
 export default function Page() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const canManageCategory = isAdmin || user?.role === "manager";
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [filterBranchId, setFilterBranchId] = useState<string>("");
+
+  React.useEffect(() => {
+    if (isAdmin) {
+      branchService.getAll().then((data) => {
+        const branchList = data.data || [];
+        setBranches(branchList);
+        if (branchList.length > 0 && !filterBranchId) {
+          setFilterBranchId(branchList[0]._id);
+        }
+      }).catch(console.error);
+    }
+  }, [isAdmin]);
+
+  const effectiveBranchId = isAdmin
+    ? (filterBranchId || undefined)
+    : user?.branchId;
+
   // Use custom hooks
   const { data, loading, searchTerm, pagination, handlePageChange, handleSearch, refetch } = 
     useTableData<Category>({
-      fetchFn: categoryService.getAll,
+      fetchFn: (params) => categoryService.getAll({ ...params, branchId: effectiveBranchId }),
+      dependencies: [effectiveBranchId],
     });
 
-  const { stats } = useStats<{ total: number }>({
-    fetchFn: categoryService.getStats,
+  const { stats, refetch: refetchStats } = useStats<{ total: number }>({
+    fetchFn: () => categoryService.getStats(effectiveBranchId),
+    dependencies: [effectiveBranchId],
+  });
+
+  const { stats: categoryProductStats, refetch: refetchCatProductStats } = useStats<
+    Array<{ categoryId: string; categoryName: string; count: number }>
+  >({
+    fetchFn: () => productService.getCategoryStats(effectiveBranchId),
+    dependencies: [effectiveBranchId],
   });
   
   const [selectedItem, setSelectedItem] = useState<Category | null>(null)
@@ -81,7 +121,9 @@ export default function Page() {
             toast.success(`Đã xóa ${selectedItems.length} danh mục thành công`)
             setSelectedItems([])
         }
-        refetch()
+        refetch();
+        refetchStats();
+        refetchCatProductStats();
     } catch (error) {
         toast.error("Xóa danh mục thất bại")
         console.error(error)
@@ -108,6 +150,8 @@ export default function Page() {
       }
       setIsDetailOpen(false);
       refetch();
+      refetchStats();
+      refetchCatProductStats();
     } catch (error: any) {
       toast.error(error?.message || "Có lỗi xảy ra");
     }
@@ -164,33 +208,61 @@ export default function Page() {
         cell: ({ row, table }) => {
           const isAnyRowSelected = table.getFilteredSelectedRowModel().rows.length > 0;
           return (
-          <RowActions
-            onView={() => handleView(row.original)}
-            onEdit={() => handleEdit(row.original)}
-            onDelete={() => handleDelete(row.original)}
-            disabled={isAnyRowSelected}
-          />
-        )},
+            <RowActions
+              onView={() => handleView(row.original)}
+              onEdit={canManageCategory ? () => handleEdit(row.original) : undefined}
+              onDelete={canManageCategory ? () => handleDelete(row.original) : undefined}
+              disabled={isAnyRowSelected}
+            />
+          );
+        },
       },
     ],
-    []
+    [canManageCategory]
   );
+
+  const totalCategories = stats?.total ?? pagination?.total ?? data.length;
+  const categoriesWithProducts = categoryProductStats?.filter((c) => c.count > 0).length || 0;
+  const categoriesEmpty = Math.max(0, totalCategories - categoriesWithProducts);
+  const totalProducts = categoryProductStats?.reduce((sum, c) => sum + (c.count || 0), 0) || 0;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold tracking-tight text-primary">Quản lý loại sản phẩm</h1>
-            <div className="flex gap-2">
-                <Button onClick={handleCreate}>+ Thêm mới</Button>
-            </div>
+        <h1 className="text-2xl font-bold tracking-tight text-primary">Quản lý loại sản phẩm</h1>
+        {canManageCategory && (
+          <div className="flex gap-2">
+            <Button onClick={handleCreate}>+ Thêm mới</Button>
+          </div>
+        )}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Tổng danh mục"
-          value={stats?.total || 0}
+          value={totalCategories}
           icon={LayoutGrid}
-          description="Số lượng danh mục sản phẩm"
+          description="Tổng số danh mục sản phẩm"
+        />
+        <StatsCard
+          title="Có sản phẩm"
+          value={categoriesWithProducts}
+          icon={Layers}
+          description="Danh mục đang gắn sản phẩm"
+          trend={categoriesWithProducts > 0 ? "positive" : undefined}
+        />
+        <StatsCard
+          title="Chưa có sản phẩm"
+          value={categoriesEmpty}
+          icon={FolderOpen}
+          description="Danh mục chưa có sản phẩm"
+          trend={categoriesEmpty > 0 ? "neutral" : undefined}
+        />
+        <StatsCard
+          title="Tổng sản phẩm"
+          value={totalProducts}
+          icon={Package}
+          description="Sản phẩm thuộc các danh mục"
         />
       </div>
 
@@ -199,13 +271,29 @@ export default function Page() {
         data={data} 
         filterCol="name" 
         filterPlaceholder="Tìm loại sản phẩm..." 
-        onBulkAction={handleDeleteMany}
-        bulkActionLabel="Xóa đã chọn"
+        onBulkAction={canManageCategory ? handleDeleteMany : undefined}
+        bulkActionLabel={canManageCategory ? "Xóa đã chọn" : undefined}
         bulkActionIcon="trash"
         serverPagination={pagination}
         onPageChange={handlePageChange}
         onSearch={handleSearch}
         searchValue={searchTerm}
+        toolbarActions={
+          isAdmin && (
+            <Select value={filterBranchId} onValueChange={setFilterBranchId}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Chọn chi nhánh" />
+              </SelectTrigger>
+              <SelectContent>
+                {branches.map((branch) => (
+                  <SelectItem key={branch._id} value={branch._id}>
+                    {branch.branchName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )
+        }
       />
       
        <ConfirmDeleteDialog 
@@ -226,7 +314,7 @@ export default function Page() {
               : "Thêm mới danh mục"
             : "Chi tiết danh mục"
         }
-        onEdit={!isEdit ? () => setIsEdit(true) : undefined}
+        onEdit={!isEdit && canManageCategory ? () => setIsEdit(true) : undefined}
         footer={
           isEdit ? (
             <div className="flex justify-end gap-2">

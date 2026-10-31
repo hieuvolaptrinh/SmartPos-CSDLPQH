@@ -150,13 +150,17 @@ export function useEnterFlow({
       // === IDLE: Check cooldown và input value ===
       if (refs.current.isOnCooldown) return;
 
-      // Bỏ qua nếu đang nhập text trong input
+      // Bỏ qua nếu đang focus trong bất kỳ input, textarea hoặc contentEditable nào
+      const activeEl = document.activeElement;
       if (
         target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement
+        target instanceof HTMLTextAreaElement ||
+        target.isContentEditable ||
+        activeEl instanceof HTMLInputElement ||
+        activeEl instanceof HTMLTextAreaElement ||
+        (activeEl as HTMLElement)?.isContentEditable
       ) {
-        const inputValue = target.value?.trim() || "";
-        if (inputValue.length > 0) return;
+        return;
       }
 
       if (state === "IDLE") {
