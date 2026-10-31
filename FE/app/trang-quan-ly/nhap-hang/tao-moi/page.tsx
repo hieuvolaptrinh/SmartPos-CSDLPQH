@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { toast } from "sonner";
 import productService, {
   Product,
@@ -45,6 +45,7 @@ export default function CreateImportReceiptPage() {
   const searchParams = useSearchParams();
   const { user } = useAuthContext();
   const isAdmin = user?.role === "admin";
+  const canCreateProduct = isAdmin || user?.role === "manager";
 
   const [branches, setBranches] = React.useState<Branch[]>([]);
   const [selectedBranch, setSelectedBranch] = React.useState<string>("");
@@ -54,9 +55,7 @@ export default function CreateImportReceiptPage() {
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  // States for product not found flow
-  const [notFoundBarcode, setNotFoundBarcode] = React.useState<string>("");
-  const [showNotFoundDialog, setShowNotFoundDialog] = React.useState(false);
+  // States for product form modal
   const [showProductFormModal, setShowProductFormModal] = React.useState(false);
   const [categories, setCategories] = React.useState<Category[]>([]);
   const [isCreatingProduct, setIsCreatingProduct] = React.useState(false);
@@ -173,7 +172,6 @@ export default function CreateImportReceiptPage() {
 
 
   const handleCreateNewProduct = () => {
-    setShowNotFoundDialog(false);
     setShowProductFormModal(true);
   };
 
@@ -191,6 +189,7 @@ export default function CreateImportReceiptPage() {
       const inventoryData = data as InventoryProductFormData;
       if (isAdmin && inventoryData.branchId) {
         // Create product + stock
+        const noteVal = inventoryData.note || inventoryData.desc;
         await stockService.createProductWithStock({
           name: inventoryData.name,
           barcode: inventoryData.barcode,
@@ -198,7 +197,8 @@ export default function CreateImportReceiptPage() {
           unit: inventoryData.unit,
           currentSalePrice: inventoryData.currentSalePrice,
           status: inventoryData.status,
-          desc: inventoryData.desc,
+          desc: noteVal,
+          note: noteVal,
           images: inventoryData.images,
           branchId: inventoryData.branchId,
           productCode: inventoryData.productCode,
@@ -244,7 +244,7 @@ export default function CreateImportReceiptPage() {
           {
             productId: createdProduct!._id,
             productName: createdProduct!.name,
-            barcode: createdProduct!.barcode || notFoundBarcode,
+            barcode: createdProduct!.barcode || "",
             quantity: 1,
             // If inventory mode, use the import price entered
             importPrice: (data as InventoryProductFormData).importPrice || 0,
@@ -255,12 +255,10 @@ export default function CreateImportReceiptPage() {
         ]);
 
         setShowProductFormModal(false);
-        setNotFoundBarcode("");
       } else {
         // Fallback success message but maybe failed to Auto add
         toast.success("Tạo sản phẩm thành công!");
         setShowProductFormModal(false);
-        setNotFoundBarcode("");
       }
     } catch (error) {
       toast.error((error as Error).message || "Lỗi tạo sản phẩm");
@@ -291,31 +289,6 @@ export default function CreateImportReceiptPage() {
     },
     [isAdmin, selectedBranch],
   );
-
-  const getProductByBarcode = React.useCallback(
-    async (barcode: string): Promise<Product | null> => {
-      if (!barcode?.trim()) return null;
-
-      try {
-        // Admin: dùng selectedBranch để lấy lastImportPrice
-        // Staff/Manager: undefined (middleware tự inject branchId)
-        const branchId = isAdmin && selectedBranch ? selectedBranch : undefined;
-        const response = await productService.getByBarcode(barcode, branchId);
-
-        return response.success && response.data ? response.data : null;
-      } catch (error) {
-        console.error("Get by barcode error:", error);
-        return null;
-      }
-    },
-    [isAdmin, selectedBranch],
-  );
-
-  // Handle barcode not found - show dialog to create new product
-  const handleBarcodeNotFound = React.useCallback((barcode: string) => {
-    setNotFoundBarcode(barcode);
-    setShowNotFoundDialog(true);
-  }, []);
 
   const handleProductSelect = React.useCallback(
     (product: Product) => {
@@ -510,12 +483,24 @@ export default function CreateImportReceiptPage() {
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl font-semibold">Tạo phiếu nhập hàng</h1>
           <p className="text-sm text-muted-foreground">
-            Quét barcode hoặc tìm kiếm sản phẩm để thêm vào phiếu
+            Tìm kiếm sản phẩm để thêm vào phiếu nhập
           </p>
         </div>
+        {canCreateProduct && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCreateNewProduct}
+            type="button"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            <span className="hidden sm:inline">Thêm sản phẩm mới</span>
+            <span className="sm:hidden">Thêm SP</span>
+          </Button>
+        )}
       </div>
 
       {/* Main Content */}
@@ -527,11 +512,8 @@ export default function CreateImportReceiptPage() {
             <SmartProductInput
               onProductSelect={handleProductSelect}
               searchFn={handleSearch}
-              getByBarcodeFn={getProductByBarcode}
-              onBarcodeNotFound={handleBarcodeNotFound}
-              placeholder="Quét mã barcode hoặc nhập tên sản phẩm..."
+              placeholder="Tìm kiếm theo tên hoặc mã sản phẩm..."
               autoFocus
-              disableAutoRefocus={true}
             />
           </div>
 
@@ -572,38 +554,11 @@ export default function CreateImportReceiptPage() {
         isSubmitting={isSubmitting}
       />
 
-      {/* Dialog for product not found */}
-      <AlertDialog
-        open={showNotFoundDialog}
-        onOpenChange={setShowNotFoundDialog}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Không tìm thấy sản phẩm</AlertDialogTitle>
-            <AlertDialogDescription>
-              Mã barcode{" "}
-              <span className="font-mono font-bold text-foreground">
-                {notFoundBarcode}
-              </span>{" "}
-              chưa có trong hệ thống.
-              <br />
-              Bạn có muốn tạo sản phẩm mới với mã này không?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Hủy</AlertDialogCancel>
-            <AlertDialogAction onClick={handleCreateNewProduct}>
-              Tạo sản phẩm mới
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
       {/* Product form modal for creating new product */}
       <ProductFormModal
         open={showProductFormModal}
         onOpenChange={setShowProductFormModal}
-        product={{ barcode: notFoundBarcode } as Product}
+        product={null}
         categories={categories}
         onSubmit={handleProductFormSubmit}
         isSubmitting={isCreatingProduct}

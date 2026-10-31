@@ -291,7 +291,6 @@ export function ProductFormModal({
       // If there are new image files selected, upload them first
       if (selectedImageFiles.length > 0) {
         setIsUploadingImage(true);
-        toast.info(`Đang tải lên ${selectedImageFiles.length} ảnh...`);
 
         const uploadPromises = selectedImageFiles.map((file) =>
           uploadService.uploadImage(file),
@@ -308,7 +307,6 @@ export function ProductFormModal({
             (url) => !url.startsWith("blob:") && url.trim() !== "",
           );
           imageUrls = [...existingUploadedUrls, ...newImageUrls];
-          toast.success(`Đã tải lên ${newImageUrls.length} ảnh mới!`);
         } else {
           throw new Error("Upload ảnh thất bại");
         }

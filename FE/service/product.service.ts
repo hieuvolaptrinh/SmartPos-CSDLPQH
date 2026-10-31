@@ -13,6 +13,7 @@ export interface Product {
   lastImportPrice?: number; // Giá nhập gần nhất (từ BranchProduct nếu có branchId)
   status: "active" | "inactive";
   desc?: string;
+  note?: string;
   images?: string[];
   createdAt: string;
   updatedAt: string;
@@ -26,6 +27,7 @@ export interface CreateProductRequest {
   currentSalePrice: number;
   status?: "active" | "inactive";
   desc?: string;
+  note?: string;
   images?: string[];
 }
 
@@ -37,6 +39,7 @@ export interface UpdateProductRequest {
   currentSalePrice?: number;
   status?: "active" | "inactive";
   desc?: string;
+  note?: string;
   images?: string[];
 }
 
@@ -84,12 +87,13 @@ const productService = {
    * Lấy thống kê theo danh mục
    * GET /api/v1/product/stats/category
    */
-  getCategoryStats: async (): Promise<ApiResponse<Array<{
+  getCategoryStats: async (branchId?: string): Promise<ApiResponse<Array<{
     categoryId: string;
     categoryName: string;
     count: number;
   }>>> => {
-    return apiGet("/product/stats/category");
+    const query = branchId ? `?branchId=${branchId}` : "";
+    return apiGet(`/product/stats/category${query}`);
   },
 
   /**

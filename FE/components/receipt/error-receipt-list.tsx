@@ -285,7 +285,9 @@ export function ErrorReceiptList({
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 text-destructive" />
           <h3 className="text-lg font-semibold">Danh sách hóa đơn lỗi</h3>
-          <Badge variant="destructive">{pagination.total}</Badge>
+          {pagination.total > 0 && (
+            <Badge variant="destructive">{pagination.total}</Badge>
+          )}
         </div>
       </div>
 

@@ -16,12 +16,15 @@ export function useErrorReceiptLoader({
   setCartItems,
   setPaymentMethod,
 }: UseErrorReceiptLoaderOptions) {
+  const hasLoadedRef = React.useRef(false);
+
   React.useEffect(() => {
     const loadFromError = async () => {
       const params = new URLSearchParams(window.location.search);
       const errorCode = params.get("fromError");
 
-      if (!errorCode) return;
+      if (!errorCode || hasLoadedRef.current) return;
+      hasLoadedRef.current = true;
 
       try {
         const response = await receiptService.getByCode(errorCode);
@@ -30,7 +33,9 @@ export function useErrorReceiptLoader({
         const errorReceipt = response.data;
 
         if (!errorReceipt.isError) {
-          toast.error("Hóa đơn này không phải hóa đơn lỗi");
+          toast.error("Hóa đơn này không phải hóa đơn lỗi", {
+            id: `err-${errorCode}`,
+          });
           return;
         }
 
@@ -77,6 +82,7 @@ export function useErrorReceiptLoader({
             {
               description: "Vui lòng kiểm tra và chỉnh sửa nếu cần",
               duration: 5000,
+              id: `load-error-${errorCode}`,
             }
           );
         } else if (items.length > 0 && deletedProducts.length > 0) {
@@ -84,17 +90,19 @@ export function useErrorReceiptLoader({
             `Đã tải ${items.length} sản phẩm. ${
               deletedProducts.length
             } sản phẩm đã bị xóa: ${deletedProducts.join(", ")}`,
-            { duration: 7000 }
+            { duration: 7000, id: `load-error-${errorCode}` }
           );
         } else if (items.length === 0 && deletedProducts.length > 0) {
           toast.error(
             `Không thể tải sản phẩm. Tất cả ${deletedProducts.length} sản phẩm trong hóa đơn đã bị xóa khỏi hệ thống.`,
-            { duration: 5000 }
+            { duration: 5000, id: `load-error-${errorCode}` }
           );
         }
       } catch (error) {
         console.error("Failed to load error receipt:", error);
-        toast.error("Không thể tải hóa đơn lỗi");
+        toast.error("Không thể tải hóa đơn lỗi", {
+          id: `load-error-fail-${errorCode}`,
+        });
       }
     };
 

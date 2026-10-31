@@ -15,56 +15,63 @@ interface UseCartReturn {
 
 export function useCart(): UseCartReturn {
   const [cartItems, setCartItems] = React.useState<CartItem[]>([]);
+  const cartItemsRef = React.useRef(cartItems);
+
+  React.useEffect(() => {
+    cartItemsRef.current = cartItems;
+  }, [cartItems]);
 
   const addProduct = React.useCallback((product: Product) => {
     // CRITICAL: Block inactive products from being added to cart
     if (product.status === "inactive") {
       toast.error(`Không thể thêm: ${product.name}`, {
         description: "Sản phẩm này đang ngừng bán tại chi nhánh",
+        id: `inactive-${product._id}`,
       });
       return;
     }
 
-    setCartItems((prev) => {
-      const existingItem = prev.find((item) => item.productId === product._id);
+    const existingItem = cartItemsRef.current.find(
+      (item) => item.productId === product._id
+    );
 
-      if (existingItem) {
-        // Toast outside setState to avoid side effects during render
-        setTimeout(() => toast.success(`+1 ${product.name}`), 0);
-        return prev.map((item) =>
+    if (existingItem) {
+      toast.success(`+1 ${product.name}`, {
+        id: `cart-${product._id}`,
+      });
+      setCartItems((prev) =>
+        prev.map((item) =>
           item.productId === product._id
             ? { ...item, quantity: item.quantity + 1 }
             : item
-        );
+        )
+      );
+    } else {
+      if (!product.stock || product.stock <= 0) {
+        toast.warning(`Đã thêm: ${product.name}`, {
+          description: "⚠️ Sản phẩm này chưa có trong kho chi nhánh",
+          id: `cart-${product._id}`,
+        });
       } else {
-        const price = product.salePrice ?? product.currentSalePrice;
-
-        // Toast outside setState to avoid side effects during render
-        setTimeout(() => {
-          if (!product.stock || product.stock <= 0) {
-            toast.warning(`Đã thêm: ${product.name}`, {
-              description: "⚠️ Sản phẩm này chưa có trong kho chi nhánh",
-            });
-          } else {
-            toast.success(`Đã thêm: ${product.name}`);
-          }
-        }, 0);
-
-        return [
-          ...prev,
-          {
-            productId: product._id,
-            productName: product.name,
-            barcode: product.barcode || "",
-            quantity: 1,
-            salePrice: price,
-            unit: product.unit,
-            image: product.images?.[0],
-          },
-        ];
+        toast.success(`Đã thêm: ${product.name}`, {
+          id: `cart-${product._id}`,
+        });
       }
-    });
-  }, []); // No dependencies needed - uses functional update
+
+      const price = product.salePrice ?? product.currentSalePrice;
+      const newItem: CartItem = {
+        productId: product._id,
+        productName: product.name,
+        barcode: product.barcode || "",
+        quantity: 1,
+        salePrice: price,
+        unit: product.unit,
+        image: product.images?.[0],
+      };
+
+      setCartItems((prev) => [...prev, newItem]);
+    }
+  }, []);
 
   const updateQuantity = React.useCallback(
     (productId: string, newQuantity: number) => {

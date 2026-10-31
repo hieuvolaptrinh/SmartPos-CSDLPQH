@@ -43,15 +43,7 @@ export default function ReceiptDetailPage() {
     onPaymentSuccess: (data) => {
       // Only refresh if this receipt was paid
       if (receipt && data.receiptCode === receipt.code) {
-        toast.success(
-          `Hóa đơn ${
-            data.receiptCode
-          } đã thanh toán thành công: ${formatCurrency(data.amount)}`,
-          {
-            duration: 5000,
-            position: "top-right",
-          }
-        );
+        // Toast handled globally
         // Refresh receipt data
         const fetchReceipt = async () => {
           try {
