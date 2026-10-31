@@ -55,7 +55,7 @@ export function TableTopProducts({
   }
 
   return (
-    <Card className="transition-all hover:shadow-sm">
+    <Card className="flex flex-col h-full transition-all hover:shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <div>
           <CardTitle className="text-lg font-semibold flex items-center gap-2 text-primary">
@@ -67,20 +67,20 @@ export function TableTopProducts({
           </CardDescription>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 pb-4">
         {data.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground text-sm">
+          <div className="flex items-center justify-center h-[240px] text-muted-foreground text-sm">
             Chưa có số liệu bán hàng trong kỳ này
           </div>
         ) : (
-          <div className="rounded-md border overflow-x-auto">
+          <div className="rounded-lg border overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/50">
-                  <TableHead className="w-16 text-center">Hạng</TableHead>
-                  <TableHead>Tên sản phẩm</TableHead>
-                  <TableHead className="text-right">Số lượng bán</TableHead>
-                  <TableHead className="text-right">Doanh thu đóng góp</TableHead>
+                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableHead className="w-20 text-center font-semibold">Hạng</TableHead>
+                  <TableHead className="min-w-[240px] font-semibold">Tên sản phẩm</TableHead>
+                  <TableHead className="text-right w-40 font-semibold">Số lượng đã bán</TableHead>
+                  <TableHead className="text-right w-52 font-semibold">Doanh thu đóng góp</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -114,15 +114,15 @@ export function TableTopProducts({
                   }
 
                   return (
-                    <TableRow key={product._id || index} className="hover:bg-muted/30">
+                    <TableRow key={product._id || index} className="hover:bg-muted/30 transition-colors">
                       <TableCell className="text-center">{rankBadge}</TableCell>
                       <TableCell className="font-medium text-foreground">
                         {product.productName}
                       </TableCell>
-                      <TableCell className="text-right font-semibold">
+                      <TableCell className="text-right font-medium tabular-nums">
                         {formatNumber(product.totalQuantity)}
                       </TableCell>
-                      <TableCell className="text-right font-bold text-primary">
+                      <TableCell className="text-right font-semibold text-primary tabular-nums">
                         {formatCurrency(product.totalRevenue)}
                       </TableCell>
                     </TableRow>

@@ -346,7 +346,7 @@ export function SmartProductInputMobile({
 
       {/* Hint text */}
       <p className="text-xs text-muted-foreground mt-2 px-1">
-        💡 Quét barcode hoặc nhập tên sản phẩm để tìm kiếm
+         Quét barcode hoặc nhập tên sản phẩm để tìm kiếm
       </p>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Input } from "@/components/ui/input";
-import { ScanLine, Package, Loader2, X, AlertCircle } from "lucide-react";
+import { Search, Package, Loader2, X, AlertCircle } from "lucide-react";
 import { Product } from "@/service/product.service";
 import { formatCurrency } from "@/utils/format.utils";
 import { cn } from "@/lib/utils";
@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
 interface SmartProductInputProps {
   onProductSelect: (product: Product) => void;
   searchFn: (term: string) => Promise<Product[]>;
-  getByBarcodeFn: (barcode: string) => Promise<Product | null>;
+  getByBarcodeFn?: (barcode: string) => Promise<Product | null>;
   placeholder?: string;
   autoFocus?: boolean;
-  /** Callback when barcode not found - if provided, error message won't be shown */
+  /** Callback when barcode not found */
   onBarcodeNotFound?: (barcode: string) => void;
-  /** If true, disables auto-refocus behavior (useful when editing prices/quantities) */
+  /** If true, disables auto-refocus behavior */
   disableAutoRefocus?: boolean;
   /** Expose focus method to parent */
   inputRef?: React.RefObject<HTMLInputElement | null>;
@@ -25,7 +25,7 @@ export function SmartProductInput({
   onProductSelect,
   searchFn,
   getByBarcodeFn,
-  placeholder = "Quét mã barcode, nhập tên hoặc mã hàng...",
+  placeholder = "Tìm kiếm theo tên hoặc mã sản phẩm...",
   autoFocus = true,
   onBarcodeNotFound,
   disableAutoRefocus = false,
@@ -40,106 +40,17 @@ export function SmartProductInput({
 
   const internalInputRef = React.useRef<HTMLInputElement>(null);
   const inputRef = externalInputRef || internalInputRef;
-  const keystrokeTimesRef = React.useRef<number[]>([]);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
-  const justProcessedBarcodeRef = React.useRef(false);
-  const lastProcessTimeRef = React.useRef(0);
-  const SCANNER_ENTER_BLOCK_TIME = 500;
 
   React.useEffect(() => {
-    if (!autoFocus) return;
-
-    setTimeout(() => inputRef.current?.focus(), 50);
-
-    if (!disableAutoRefocus) {
-      const handleWindowFocus = () => {
-        setTimeout(() => inputRef.current?.focus(), 50);
-      };
-      window.addEventListener("focus", handleWindowFocus);
-
-      const interval = setInterval(() => {
-        const activeElement = document.activeElement;
-        
-        // CHỈ block khi user đang tương tác với input/textarea/select khác hoặc có dialog
-        const shouldNotFocus = 
-          (activeElement?.tagName === "INPUT" && activeElement !== inputRef.current) || 
-          activeElement?.tagName === "TEXTAREA" ||
-          activeElement?.tagName === "SELECT" ||
-          activeElement?.closest("[role='dialog']") ||
-          showDropdown;
-        
-        if (!shouldNotFocus && activeElement !== inputRef.current) {
-          inputRef.current?.focus();
-        }
-      }, 1000);
-
-      return () => {
-        window.removeEventListener("focus", handleWindowFocus);
-        clearInterval(interval);
-      };
+    if (autoFocus) {
+      setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [autoFocus, disableAutoRefocus, showDropdown]);
-
-  const looksLikeBarcode = React.useCallback((value: string) => {
-    return /^\d{8,}$/.test(value.trim());
-  }, []);
-
-  const isFromScanner = React.useCallback(() => {
-    const times = keystrokeTimesRef.current;
-    if (times.length < 3) return false;
-    const avgInterval = (times[times.length - 1] - times[0]) / (times.length - 1);
-    return avgInterval < 50;
-  }, []);
-
-  const processBarcode = React.useCallback(
-    async (barcode: string) => {
-      if (!barcode.trim()) return;
-
-      // SET FLAGS TRƯỚC KHI BẮT ĐẦU - Quan trọng để chặn Enter ngay lập tức
-      justProcessedBarcodeRef.current = true;
-      lastProcessTimeRef.current = Date.now();
-
-      setIsSearching(true);
-      setErrorMessage(null);
-      setShowDropdown(false);
-
-      try {
-        const product = await getByBarcodeFn(barcode.trim());
-        if (product) {
-          onProductSelect(product);
-          setInputValue("");
-        } else {
-          if (onBarcodeNotFound) {
-            onBarcodeNotFound(barcode.trim());
-            setInputValue("");
-          } else {
-            setErrorMessage(`Sản phẩm với mã "${barcode}" chưa có trong hệ thống`);
-            setTimeout(() => setErrorMessage(null), 3000);
-          }
-        }
-      } catch {
-        if (onBarcodeNotFound) {
-          onBarcodeNotFound(barcode.trim());
-          setInputValue("");
-        } else {
-          setErrorMessage(`Sản phẩm với mã "${barcode}" chưa có trong hệ thống`);
-          setTimeout(() => setErrorMessage(null), 3000);
-        }
-      } finally {
-        setIsSearching(false);
-        inputRef.current?.focus();
-        // Giữ block lâu hơn để chắc chắn
-        setTimeout(() => {
-          justProcessedBarcodeRef.current = false;
-        }, SCANNER_ENTER_BLOCK_TIME);
-      }
-    },
-    [getByBarcodeFn, onProductSelect, onBarcodeNotFound, SCANNER_ENTER_BLOCK_TIME]
-  );
+  }, [autoFocus, inputRef]);
 
   const searchProducts = React.useCallback(
     async (term: string) => {
-      if (!term.trim() || term.length < 2) {
+      if (!term.trim()) {
         setSearchResults([]);
         setShowDropdown(false);
         return;
@@ -150,7 +61,7 @@ export function SmartProductInput({
         const results = await searchFn(term);
         setSearchResults(results);
         setShowDropdown(results.length > 0);
-        setSelectedIndex(-1);
+        setSelectedIndex(results.length > 0 ? 0 : -1);
       } catch {
         setSearchResults([]);
         setShowDropdown(false);
@@ -168,46 +79,23 @@ export function SmartProductInput({
       return;
     }
 
-    if (inputValue.trim().length >= 5) {
-      const timer = setTimeout(async () => {
-        try {
-          const product = await getByBarcodeFn(inputValue.trim());
-          if (product) {
-            onProductSelect(product);
-            setInputValue("");
-            setSearchResults([]);
-            setShowDropdown(false);
-            return;
-          }
-        } catch {}
+    const timer = setTimeout(() => {
+      searchProducts(inputValue);
+    }, 250);
 
-        if (!looksLikeBarcode(inputValue)) {
-          searchProducts(inputValue);
-        }
-      }, 400);
+    return () => clearTimeout(timer);
+  }, [inputValue, searchProducts]);
 
-      return () => clearTimeout(timer);
-    }
-
-    if (!looksLikeBarcode(inputValue)) {
-      const timer = setTimeout(() => {
-        searchProducts(inputValue);
-      }, 300);
-
-      return () => clearTimeout(timer);
-    }
-  }, [inputValue, searchProducts, looksLikeBarcode, getByBarcodeFn, onProductSelect]);
+  const handleSelectProduct = (product: Product) => {
+    onProductSelect(product);
+    setInputValue("");
+    setSearchResults([]);
+    setShowDropdown(false);
+    setSelectedIndex(-1);
+    inputRef.current?.focus();
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    const now = Date.now();
-
-    if (e.key.length === 1) {
-      keystrokeTimesRef.current.push(now);
-      if (keystrokeTimesRef.current.length > 5) {
-        keystrokeTimesRef.current.shift();
-      }
-    }
-
     if (showDropdown && searchResults.length > 0) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -227,75 +115,25 @@ export function SmartProductInput({
     }
 
     if (e.key === "Enter") {
-      const timeSinceLastProcess = now - lastProcessTimeRef.current;
-      
-      // BLOCK ENTER ngay lập tức nếu vừa xử lý barcode
-      if (justProcessedBarcodeRef.current || timeSinceLastProcess < SCANNER_ENTER_BLOCK_TIME) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.nativeEvent.stopImmediatePropagation();
-        return;
+      e.preventDefault();
+      e.stopPropagation();
+      if ((e as any).nativeEvent?.stopImmediatePropagation) {
+        (e as any).nativeEvent.stopImmediatePropagation();
       }
-      
-      const hasValue = inputValue.trim().length > 0;
-      
-      if (hasValue) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.nativeEvent.stopImmediatePropagation();
 
+      const hasValue = inputValue.trim().length > 0;
+      if (hasValue) {
         if (showDropdown && selectedIndex >= 0 && searchResults[selectedIndex]) {
           handleSelectProduct(searchResults[selectedIndex]);
           return;
         }
-
-        if (looksLikeBarcode(inputValue)) {
-          processBarcode(inputValue);
-          return;
-        }
-
-        if (isFromScanner()) {
-          processBarcode(inputValue);
-          return;
-        }
-
-        if (showDropdown && searchResults.length > 0) {
+        if (searchResults.length > 0) {
           handleSelectProduct(searchResults[0]);
+          return;
         }
       }
+      return;
     }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setInputValue(value);
-    setErrorMessage(null);
-
-    if (isFromScanner() && value.length >= 8 && looksLikeBarcode(value)) {
-      setTimeout(() => {
-        if (inputRef.current?.value === value) {
-          processBarcode(value);
-        }
-      }, 100);
-    }
-  };
-
-  const handleSelectProduct = (product: Product) => {
-    // SET FLAGS TRƯỚC - Quan trọng để chặn Enter ngay
-    justProcessedBarcodeRef.current = true;
-    lastProcessTimeRef.current = Date.now();
-    
-    onProductSelect(product);
-    setInputValue("");
-    setSearchResults([]);
-    setShowDropdown(false);
-    setSelectedIndex(-1);
-    
-    setTimeout(() => {
-      justProcessedBarcodeRef.current = false;
-    }, SCANNER_ENTER_BLOCK_TIME);
-    
-    inputRef.current?.focus();
   };
 
   const handleClear = () => {
@@ -303,15 +141,18 @@ export function SmartProductInput({
     setSearchResults([]);
     setShowDropdown(false);
     setErrorMessage(null);
+    setSelectedIndex(-1);
     inputRef.current?.focus();
   };
 
+  // Close dropdown when clicking outside
   React.useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
         dropdownRef.current &&
         !dropdownRef.current.contains(e.target as Node) &&
-        !inputRef.current?.contains(e.target as Node)
+        inputRef.current &&
+        !inputRef.current.contains(e.target as Node)
       ) {
         setShowDropdown(false);
       }
@@ -319,29 +160,25 @@ export function SmartProductInput({
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [inputRef]);
 
   return (
-    <div className="relative">
+    <div className="relative w-full">
       <div className="relative">
-        <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <Input
           ref={inputRef}
+          type="text"
           value={inputValue}
-          onChange={handleInputChange}
+          onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => {
-            if (searchResults.length > 0 && inputValue.trim()) {
+            if (searchResults.length > 0) {
               setShowDropdown(true);
             }
           }}
           placeholder={placeholder}
-          className={cn(
-            "pl-10 pr-10 h-12 bg-background text-base",
-            errorMessage && "border-destructive focus-visible:ring-destructive"
-          )}
-          autoComplete="off"
-          autoFocus={autoFocus}
+          className="pl-9 pr-10 h-10 w-full bg-background"
         />
         {isSearching ? (
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
@@ -411,10 +248,7 @@ export function SmartProductInput({
 
       {/* Hint text */}
       <p className="text-xs text-muted-foreground mt-2">
-        💡 Nhập từ 5 ký tự để tìm kiếm. Nếu trùng khớp barcode sẽ tự động thêm.
-        Nhấn{" "}
-        <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">Enter</kbd> để
-        xác nhận.
+        Nhập tên hoặc mã sản phẩm để tìm kiếm. Sử dụng phím mũi tên và <kbd className="px-1 py-0.5 bg-muted rounded text-[10px]">Enter</kbd> để chọn nhanh.
       </p>
     </div>
   );

@@ -124,6 +124,7 @@ const stockService = {
     currentSalePrice?: number;
     status?: "active" | "inactive";
     desc?: string;
+    note?: string;
     images?: string[];
     // Branch stock fields
     branchId: string;

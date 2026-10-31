@@ -40,7 +40,19 @@ categorySchema.statics = {
     return category;
   },
 
-  async getCategoryStats() {
+  async getCategoryStats(branchId = null) {
+    if (branchId) {
+      const { BranchProduct } = await import("./branchProductModel.js");
+      const { Product } = await import("./productModel.js");
+      const branchDoc = await BranchProduct.findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) }).lean();
+      if (branchDoc && branchDoc.products && branchDoc.products.length > 0) {
+        const productIds = branchDoc.products.map(p => p.productId);
+        const products = await Product.find({ _id: { $in: productIds } }).select("categoryId").lean();
+        const categoryIds = [...new Set(products.map(p => p.categoryId?.toString()).filter(Boolean))];
+        return { total: categoryIds.length };
+      }
+      return { total: 0 };
+    }
     const total = await this.countDocuments({});
     return { total };
   },
@@ -52,9 +64,23 @@ categorySchema.statics = {
   },
 
   async findAllCategoriesPaginated(options = {}) {
-    const { search, page = 1, limit = 20 } = options;
+    const { search, page = 1, limit = 20, branchId } = options;
     
     const query = {};
+
+    if (branchId) {
+      const { BranchProduct } = await import("./branchProductModel.js");
+      const { Product } = await import("./productModel.js");
+      const branchDoc = await BranchProduct.findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) }).lean();
+      if (branchDoc && branchDoc.products && branchDoc.products.length > 0) {
+        const productIds = branchDoc.products.map(p => p.productId);
+        const products = await Product.find({ _id: { $in: productIds } }).select("categoryId").lean();
+        const categoryIds = [...new Set(products.map(p => p.categoryId?.toString()).filter(Boolean))];
+        query._id = { $in: categoryIds.map(id => new mongoose.Types.ObjectId(id)) };
+      } else {
+        query._id = { $in: [] };
+      }
+    }
     
     // Search by name
     if (search && search.trim()) {

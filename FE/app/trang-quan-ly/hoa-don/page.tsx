@@ -176,17 +176,8 @@ export default function Page() {
 
   // Real-time payment notifications via WebSocket
   useSocket({
-    onPaymentSuccess: (data) => {
-      toast.success(
-        `Đơn hàng ${
-          data.receiptCode
-        } đã thanh toán thành công: ${formatCurrency(data.amount)}`,
-        {
-          duration: 5000,
-          position: "top-right",
-        }
-      );
-      // Refresh data to show updated status
+    onPaymentSuccess: () => {
+      // Refresh data to show updated status (toast handled by GlobalSocketListener)
       refetch();
     },
     enabled: true,
@@ -646,7 +637,7 @@ export default function Page() {
   };
 
   const toolbarActions = (
-    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto flex-wrap">
       {isAdmin && (
         <Select
           value={filters.branchId || "all"}
@@ -797,7 +788,9 @@ export default function Page() {
             <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Hóa đơn lỗi</span>
             <span className="sm:hidden">Lỗi</span>
-            <Badge variant="destructive">{errorPagination.total}</Badge>
+            {errorPagination.total > 0 && (
+              <Badge variant="destructive">{errorPagination.total}</Badge>
+            )}
           </TabsTrigger>
         </TabsList>
 

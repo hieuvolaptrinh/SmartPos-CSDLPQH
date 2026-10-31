@@ -12,35 +12,29 @@ export function formatCompactNumber(value: number, detailed: boolean = false): s
   
   // >= 1 tỷ
   if (absValue >= 1_000_000_000) {
-    const billions = Math.floor(absValue / 1_000_000_000);
-    const millions = Math.floor((absValue % 1_000_000_000) / 1_000_000);
-    
-    if (detailed && millions > 0) {
-      return `${sign}${billions} tỷ ${millions} triệu`;
-    }
-    return `${sign}${billions} tỷ`;
+    const formatted = (absValue / 1_000_000_000).toLocaleString("vi-VN", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `${sign}${formatted} tỷ`;
   }
   
   // >= 1 triệu
   if (absValue >= 1_000_000) {
-    const millions = Math.floor(absValue / 1_000_000);
-    const thousands = Math.floor((absValue % 1_000_000) / 1_000);
-    
-    if (detailed && thousands > 0) {
-      return `${sign}${millions} triệu ${thousands} nghìn`;
-    }
-    return `${sign}${millions} triệu`;
+    const formatted = (absValue / 1_000_000).toLocaleString("vi-VN", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `${sign}${formatted} triệu`;
   }
   
   // >= 1 nghìn
   if (absValue >= 1_000) {
-    const thousands = Math.floor(absValue / 1_000);
-    const hundreds = Math.floor((absValue % 1_000) / 100);
-    
-    if (detailed && hundreds > 0) {
-      return `${sign}${thousands} nghìn ${hundreds} trăm`;
-    }
-    return `${sign}${thousands} nghìn`;
+    const formatted = (absValue / 1_000).toLocaleString("vi-VN", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `${sign}${formatted} nghìn`;
   }
   
   return `${sign}${absValue}`;
@@ -56,32 +50,46 @@ export function formatDetailedNumber(value: number): string {
 }
 
 /**
- * Format tiền tệ thông minh - rút gọn nếu quá dài
+ * Format tiền tệ thông minh - rút gọn 1 chữ số thập phân (ví dụ: 188,6 triệu ₫)
  * @param value - Số tiền
- * @param compact - Có rút gọn không (mặc định: true nếu >= 10M)
- * @returns Chuỗi tiền tệ đã format
+ * @returns Chuỗi tiền tệ đã format gọn gàng
  */
-export function formatSmartCurrency(value: number, compact: boolean = value >= 10_000_000): string {
-  if (compact) {
-    // Luôn hiển thị chi tiết (detailed = true)
-    const compactNum = formatCompactNumber(value, true);
-    return compactNum === "0" ? "0 đ" : `${compactNum} đ`;
-  }
+export function formatSmartCurrency(value: number): string {
+  if (!value || isNaN(value)) return "0 ₫";
   
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  }).format(value);
+  const absValue = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  // >= 1 tỷ
+  if (absValue >= 1_000_000_000) {
+    const formatted = (absValue / 1_000_000_000).toLocaleString("vi-VN", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `${sign}${formatted} tỷ ₫`;
+  }
+
+  // >= 1 triệu
+  if (absValue >= 1_000_000) {
+    const formatted = (absValue / 1_000_000).toLocaleString("vi-VN", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    });
+    return `${sign}${formatted} triệu ₫`;
+  }
+
+  // < 1 triệu (ví dụ 850.000 ₫)
+  return `${sign}${new Intl.NumberFormat("vi-VN").format(absValue)} ₫`;
 }
 
 /**
- * Format tiền tệ chi tiết với đơn vị Việt Nam
+ * Format tiền tệ chi tiết hiển thị đầy đủ từng chữ số (ví dụ: 188.603.000 ₫)
  * @param value - Số tiền
- * @returns Chuỗi tiền tệ đã format chi tiết
+ * @returns Chuỗi tiền tệ đầy đủ
  */
 export function formatDetailedCurrency(value: number): string {
-  const detailed = formatCompactNumber(value, true);
-  return detailed === "0" ? "0 đ" : `${detailed} đ`;
+  if (!value || isNaN(value)) return "0 ₫";
+  return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 }
 
 /**

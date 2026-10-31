@@ -421,17 +421,22 @@ export default function Page() {
       <Tabs
         value={viewMode}
         onValueChange={(v) => setViewMode(v as "active" | "deleted")}
+        className="w-full"
       >
-        <TabsList className="w-full sm:w-auto">
+        <TabsList className="w-full sm:w-fit">
           <TabsTrigger value="active" className="gap-2 flex-1 sm:flex-none text-xs sm:text-sm">
             <LayoutGrid className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">Đang hoạt động ({stats?.total || 0})</span>
-            <span className="sm:hidden">Hoạt động ({stats?.total || 0})</span>
+            <span className="hidden sm:inline">Đang hoạt động</span>
+            <span className="sm:hidden">Hoạt động</span>
+            <Badge variant="secondary">{stats?.total || 0}</Badge>
           </TabsTrigger>
           <TabsTrigger value="deleted" className="gap-2 flex-1 sm:flex-none text-xs sm:text-sm">
             <Archive className="h-3 w-3 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">Đã ngưng ({deletedCount})</span>
-            <span className="sm:hidden">Ngưng ({deletedCount})</span>
+            <span className="hidden sm:inline">Đã ngưng</span>
+            <span className="sm:hidden">Ngưng</span>
+            {deletedCount > 0 && (
+              <Badge variant="secondary">{deletedCount}</Badge>
+            )}
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -480,7 +485,7 @@ export default function Page() {
             : "Các chi nhánh đã chọn sẽ được chuyển sang trạng thái ngưng hoạt động. Dữ liệu lịch sử vẫn được giữ nguyên và có thể khôi phục."
         }
         confirmLabel="Ngưng hoạt động"
-        variant="default"
+        variant="destructive"
       />
 
       {/* Restore Confirmation Dialog */}

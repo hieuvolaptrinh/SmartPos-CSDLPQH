@@ -16,14 +16,15 @@ const create = async (req, res, next) => {
 
 const getAll = async (req, res, next) => {
   try {
-    const { search, page, limit } = req.query;
+    const { search, page, limit, branchId } = req.query;
     
-    // Nếu có params phân trang thì dùng paginated
-    if (page || limit || search) {
+    // Nếu có params phân trang hoặc branchId thì dùng paginated
+    if (page || limit || search || branchId) {
       const options = {
         search,
         page: parseInt(page) || 1,
         limit: parseInt(limit) || 20,
+        branchId,
       };
       const result = await categoryService.getAllPaginated(options);
       return res.status(StatusCodes.OK).json({
@@ -49,7 +50,7 @@ const getAll = async (req, res, next) => {
 
 const getStats = async (req, res, next) => {
   try {
-    const stats = await categoryService.getStats();
+    const stats = await categoryService.getStats(req.query.branchId);
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Get category stats successfully",

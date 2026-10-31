@@ -84,7 +84,7 @@ export default function Page() {
     initialFilters: { role: undefined, status: undefined },
   });
 
-  const { stats } = useStats<{
+  const { stats, refetch: refetchStats } = useStats<{
     total: number;
     active: number;
     inactive: number;
@@ -158,6 +158,7 @@ export default function Page() {
       const response = await userService.toggleStatus(item._id);
       if (response.data) {
         refetch();
+        refetchStats();
         const action = response.data.status === "active" ? "mở khóa" : "khóa";
         toast.success(`Đã ${action} người dùng thành công`);
       }
@@ -186,6 +187,7 @@ export default function Page() {
       setIsSubmitting(true);
       await userService.delete(itemToDelete._id);
       refetch();
+      refetchStats();
       toast.success("Xóa người dùng thành công");
     } catch (error) {
       console.error("Delete error:", error);
@@ -217,6 +219,7 @@ export default function Page() {
       await userService.bulkToggleStatus(ids, "inactive");
 
       refetch();
+      refetchStats();
       toast.success(`Đã khóa ${itemsToLock.length} người dùng thành công`);
     } catch (error) {
       console.error("Bulk lock error:", error);
@@ -245,6 +248,7 @@ export default function Page() {
         toast.success("Tạo người dùng thành công");
       }
       refetch();
+      refetchStats();
       setIsFormOpen(false);
       setSelectedItem(null);
     } catch (error: unknown) {
@@ -372,7 +376,7 @@ export default function Page() {
 
   // Custom toolbar actions (Filters)
   const toolbarActions = (
-    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto flex-wrap">
       <Select
         value={filters.role || "ALL"}
         onValueChange={(value) =>

@@ -62,10 +62,23 @@ const getStats = async () => {
   }
 };
 
-const getCategoryStats = async () => {
+const getCategoryStats = async (branchId = null) => {
   try {
-    // Aggregate products by category
-    const stats = await Product.aggregate([
+    let matchProductIds = null;
+    if (branchId) {
+      const { default: mongoose } = await import("mongoose");
+      const branchDoc = await BranchProduct.findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) }).lean();
+      matchProductIds = branchDoc?.products?.map((p) => p.productId) || [];
+    }
+
+    const pipeline = [];
+    if (matchProductIds) {
+      pipeline.push({
+        $match: { _id: { $in: matchProductIds } },
+      });
+    }
+
+    pipeline.push(
       {
         $group: {
           _id: "$categoryId",
@@ -94,8 +107,9 @@ const getCategoryStats = async () => {
       {
         $sort: { count: -1 },
       },
-    ]);
+    );
 
+    const stats = await Product.aggregate(pipeline);
     return stats;
   } catch (error) {
     throw new Error(error.message || error);

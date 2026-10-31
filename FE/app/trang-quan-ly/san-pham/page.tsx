@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RowActions } from "@/components/common/row-actions";
 import { ConfirmDeleteDialog } from "@/components/common/confirm-delete-dialog";
-import { ProductDetailModal, ProductNoteModal } from "@/components/product";
+import { ProductDetailModal } from "@/components/product";
 import {
   ProductFormModal,
   InventoryProductFormData,
@@ -42,7 +42,6 @@ import {
   AlertTriangle,
   LayoutGrid,
   Boxes,
-  FileEdit,
   FileSpreadsheet,
   ChartBar,
   Plus,
@@ -50,7 +49,6 @@ import {
   Download,
   Loader2,
 } from "lucide-react";
-import { ImportReceiptExcelModal } from "@/components/forms/import-receipt-excel-modal";
 import exportService from "@/service/export.service";
 import { formatCurrency } from "@/utils/format.utils";
 import { StatsCard } from "@/components/common/stats-card";
@@ -78,7 +76,7 @@ export default function Page() {
   });
 
   // Filter state
-  const [filterBranchId, setFilterBranchId] = React.useState<string>("all");
+  const [filterBranchId, setFilterBranchId] = React.useState<string>("");
   const [filterLowStock, setFilterLowStock] = React.useState<string>("all");
   const [searchTerm, setSearchTerm] = React.useState("");
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
@@ -101,7 +99,6 @@ export default function Page() {
   );
   const [isDetailOpen, setIsDetailOpen] = React.useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
-  const [isNoteModalOpen, setIsNoteModalOpen] = React.useState(false);
   const [isProductFormOpen, setIsProductFormOpen] = React.useState(false);
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(
     null,
@@ -111,8 +108,7 @@ export default function Page() {
   >(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  // Excel import / export state
-  const [isImportExcelOpen, setIsImportExcelOpen] = React.useState(false);
+  // Excel export state
   const [isExporting, setIsExporting] = React.useState(false);
 
   // Column visibility state
@@ -146,10 +142,13 @@ export default function Page() {
       setLoading(true);
 
       const effectiveBranchId = isAdmin
-        ? filterBranchId !== "all"
-          ? filterBranchId
-          : undefined
+        ? filterBranchId || undefined
         : user.branchId;
+
+      if (isAdmin && !effectiveBranchId) {
+        setLoading(false);
+        return;
+      }
 
       const params = {
         search: debouncedSearch || undefined,
@@ -158,12 +157,9 @@ export default function Page() {
         lowStockOnly: filterLowStock === "low",
       };
 
-      const stockPromise =
-        isAdmin && filterBranchId === "all"
-          ? stockService.getAggregatedByProduct(params)
-          : effectiveBranchId
-            ? stockService.getByBranch(effectiveBranchId, params)
-            : stockService.getAll(params);
+      const stockPromise = effectiveBranchId
+        ? stockService.getByBranch(effectiveBranchId, params)
+        : stockService.getAll(params);
 
       const [res, statsRes] = await Promise.all([
         stockPromise,
@@ -204,7 +200,13 @@ export default function Page() {
           isAdmin ? branchService.getAll() : Promise.resolve({ data: [] }),
         ]);
         if (categoriesRes.data) setCategories(categoriesRes.data);
-        if (branchesRes.data) setBranches(branchesRes.data);
+        if (branchesRes.data) {
+          const branchList = branchesRes.data;
+          setBranches(branchList);
+          if (isAdmin && branchList.length > 0) {
+            setFilterBranchId((prev) => prev || branchList[0]._id);
+          }
+        }
       } catch (error) {
         console.error("Failed to fetch initial data", error);
       }
@@ -222,48 +224,6 @@ export default function Page() {
     setIsDetailOpen(true);
   };
 
-  const handleEditNote = (item: IBranchProduct) => {
-    setSelectedItem(item);
-    setIsNoteModalOpen(true);
-  };
-
-  const handleSaveNote = async (note: string) => {
-    if (!selectedItem) return;
-
-    try {
-      setIsSubmitting(true);
-
-      // Determine branchId based on context
-      let branchId: string | undefined;
-
-      if (isAdmin) {
-        // Admin: use filter branchId if specific branch selected, otherwise extract from item
-        if (filterBranchId !== "all") {
-          branchId = filterBranchId;
-        } else if (selectedItem.branchId) {
-          // Extract branchId from populated or string format
-          branchId =
-            typeof selectedItem.branchId === "string"
-              ? selectedItem.branchId
-              : selectedItem.branchId._id;
-        }
-      }
-      // Staff/Manager: branchId will be injected by middleware, no need to send
-
-      await stockService.updateNote(selectedItem._id, note, branchId);
-      toast.success("Đã cập nhật ghi chú");
-      setIsNoteModalOpen(false);
-      setSelectedItem(null);
-      fetchData();
-      eventBus.emit(Events.DATA_CHANGED);
-    } catch (error) {
-      console.error("Update note error:", error);
-      toast.error("Không thể cập nhật ghi chú");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleCreateProduct = () => {
     setEditingProduct(null);
     setEditingBranchProductId(null);
@@ -273,15 +233,12 @@ export default function Page() {
   const handleExportExcel = async () => {
     try {
       setIsExporting(true);
-      toast.info("Đang tạo file Excel...");
       let blob: Blob;
       const timestamp = format(new Date(), "yyyyMMdd-HHmm");
       let filename = `danh-sach-san-pham-${timestamp}.xlsx`;
 
       const effectiveBranchId = isAdmin
-        ? filterBranchId !== "all"
-          ? filterBranchId
-          : undefined
+        ? filterBranchId || undefined
         : user?.branchId;
 
       const exportFilters = {
@@ -289,10 +246,7 @@ export default function Page() {
         lowStockOnly: filterLowStock === "low",
       };
 
-      if (isAdmin && filterBranchId === "all") {
-        blob = await exportService.exportAggregatedStock(exportFilters);
-        filename = `danh-sach-san-pham-tong-hop-${timestamp}.xlsx`;
-      } else if (effectiveBranchId) {
+      if (effectiveBranchId) {
         blob = await exportService.exportStockByBranch(effectiveBranchId, exportFilters);
         const branchObj = branches.find((b) => b._id === effectiveBranchId);
         const branchName = branchObj ? branchObj.branchName.toLowerCase().replace(/\s+/g, "-") : "chi-nhanh";
@@ -331,6 +285,8 @@ export default function Page() {
       lastImportPrice: isAggregated ? 0 : item.lastImportPrice || 0,
       productCode: isAggregated ? "" : item.productCode || "",
       branchId: isAggregated ? "" : extractedBranchId,
+      note: item.note || "",
+      desc: item.note || item.productId?.desc || "",
       // CRITICAL: Status logic
       // - Aggregated mode: use Product.status (global status) - CANNOT EDIT
       // - Branch mode: use BranchProduct.status (branch-specific status) - CAN EDIT
@@ -384,10 +340,13 @@ export default function Page() {
         if (editingBranchProductId) {
           // BRANCH-SPECIFIC UPDATE
           const invData = formData as InventoryProductFormData;
+          const noteVal =
+            invData.note !== undefined ? invData.note : invData.desc;
           const updateData: any = {
             salePrice: invData.currentSalePrice,
             lastImportPrice: invData.importPrice,
             productCode: invData.productCode,
+            note: noteVal,
           };
 
           // Include stock (quantity) if provided
@@ -424,6 +383,10 @@ export default function Page() {
       } else {
         // CREATE MODE
         const inventoryData = formData as InventoryProductFormData;
+        const noteVal =
+          inventoryData.note !== undefined
+            ? inventoryData.note
+            : inventoryData.desc;
         if (isAdmin && inventoryData.branchId) {
           await stockService.createProductWithStock({
             name: inventoryData.name,
@@ -432,7 +395,8 @@ export default function Page() {
             unit: inventoryData.unit,
             currentSalePrice: inventoryData.currentSalePrice,
             status: inventoryData.status,
-            desc: inventoryData.desc,
+            desc: noteVal,
+            note: noteVal,
             images: inventoryData.images,
             branchId: inventoryData.branchId,
             productCode: inventoryData.productCode,
@@ -442,7 +406,11 @@ export default function Page() {
           });
           toast.success("Thêm sản phẩm vào kho chi nhánh thành công!");
         } else {
-          await productService.create(formData as CreateProductRequest);
+          await productService.create({
+            ...(formData as CreateProductRequest),
+            desc: noteVal,
+            note: noteVal,
+          });
           toast.success("Thêm sản phẩm thành công!");
         }
       }
@@ -482,7 +450,7 @@ export default function Page() {
     }
   };
 
-  const showBranchCountColumn = isAdmin && filterBranchId === "all";
+  const showBranchCountColumn = false;
 
   const columns = React.useMemo<ColumnDef<IBranchProduct>[]>(
     () => [
@@ -779,17 +747,6 @@ export default function Page() {
                   : undefined
               }
               editLabel="Chỉnh sửa"
-              customActions={
-                !isAggregated
-                  ? [
-                      {
-                        label: "Cập nhật ghi chú",
-                        icon: <FileEdit className="h-4 w-4" />,
-                        onClick: () => handleEditNote(row.original),
-                      },
-                    ]
-                  : undefined
-              }
               disabled={isAnyRowSelected}
             />
           );
@@ -805,10 +762,9 @@ export default function Page() {
         {isAdmin && (
           <Select value={filterBranchId} onValueChange={setFilterBranchId}>
             <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Tất cả chi nhánh" />
+              <SelectValue placeholder="Chọn chi nhánh" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tất cả chi nhánh</SelectItem>
               {branches.map((branch) => (
                 <SelectItem key={branch._id} value={branch._id}>
                   {branch.branchName}
@@ -849,18 +805,6 @@ export default function Page() {
             <span className="hidden sm:inline">{showStats ? "Ẩn thống kê" : "Hiện thống kê"}</span>
             <span className="sm:hidden">{showStats ? "Ẩn" : "Hiện"}</span>
           </Button>
-          {canEditProduct && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsImportExcelOpen(true)}
-              className="flex-shrink-0"
-            >
-              <Upload className="mr-2 h-4 w-4" />
-              <span className="hidden sm:inline">Nhập Excel</span>
-              <span className="sm:hidden">Nhập</span>
-            </Button>
-          )}
           <Button
             variant="outline"
             size="sm"
@@ -876,15 +820,17 @@ export default function Page() {
             <span className="hidden sm:inline">Xuất Excel</span>
             <span className="sm:hidden">Xuất</span>
           </Button>
-          <Button 
-            size="sm"
-            onClick={handleCreateProduct}
-            className="flex-shrink-0"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Thêm sản phẩm</span>
-            <span className="sm:hidden">Thêm</span>
-          </Button>
+          {canEditProduct && (
+            <Button 
+              size="sm"
+              onClick={handleCreateProduct}
+              className="flex-shrink-0"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Thêm sản phẩm</span>
+              <span className="sm:hidden">Thêm</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -958,14 +904,6 @@ export default function Page() {
         product={selectedItem}
       />
 
-      <ProductNoteModal
-        open={isNoteModalOpen}
-        onOpenChange={setIsNoteModalOpen}
-        product={selectedItem}
-        onSave={handleSaveNote}
-        isSubmitting={isSubmitting}
-      />
-
       {/* Product Form Modal - Thêm sản phẩm mới */}
       <ProductFormModal
         open={isProductFormOpen}
@@ -982,20 +920,6 @@ export default function Page() {
         // Aggregated edit mode: chỉ cho sửa thông tin chung, không cho sửa giá
         isAggregatedEdit={!!editingProduct && !editingBranchProductId}
       />
-
-      {/* Import Excel Modal */}
-      <ImportReceiptExcelModal
-        branches={branches}
-        userBranchId={isAdmin ? (filterBranchId !== "all" ? filterBranchId : undefined) : user?.branchId}
-        isAdmin={isAdmin}
-        open={isImportExcelOpen}
-        onOpenChange={setIsImportExcelOpen}
-        onSuccess={() => {
-          fetchData();
-          eventBus.emit(Events.DATA_CHANGED);
-        }}
-      />
-
     </div>
   );
 }

@@ -184,6 +184,7 @@ const createProductWithStock = async (data, user = null) => {
       currentSalePrice,
       status,
       desc,
+      note,
       images,
       // Branch stock fields
       branchId,
@@ -220,7 +221,7 @@ const createProductWithStock = async (data, user = null) => {
       unit,
       currentSalePrice: currentSalePrice || salePrice || 0,
       status: status || "active",
-      desc,
+      desc: desc || note || "",
       images,
     };
 
@@ -243,6 +244,7 @@ const createProductWithStock = async (data, user = null) => {
       minStock: minStock,
       salePrice: salePrice || currentSalePrice || 0,
       lastImportPrice: importPrice || 0,
+      note: note || desc || null,
     });
 
     await branchDoc.save();
@@ -257,6 +259,7 @@ const createProductWithStock = async (data, user = null) => {
         minStock,
         salePrice: salePrice || currentSalePrice || 0,
         lastImportPrice: importPrice || 0,
+        note: note || desc || null,
       },
     };
   } catch (error) {

@@ -16,27 +16,27 @@ Router.get("/:id", categoryController.getById);
 
 Router.post(
   "/",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   categoryValidation.create,
   categoryController.create
 );
 
 Router.put(
   "/:id",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   categoryValidation.update,
   categoryController.update
 );
 
 Router.delete(
   "/:id",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   categoryController.remove
 );
 
 Router.post(
   "/delete-many",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   categoryController.deleteMany
 );
 

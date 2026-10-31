@@ -17,13 +17,14 @@ import { DetailModal } from "@/components/common/detail-modal";
 import { ConfirmDeleteDialog } from "@/components/common/confirm-delete-dialog";
 import { ImportReceiptFormModal } from "@/components/forms/import-receipt-form-modal";
 import { toast } from "sonner";
-import { Loader2, Plus, Check, X, FileText, CheckCircle, Clock, DollarSign, AlertTriangle } from "lucide-react";
+import { Loader2, Plus, Upload, Check, X, FileText, CheckCircle, Clock, DollarSign, AlertTriangle } from "lucide-react";
 import { formatCurrency } from "@/utils/format.utils";
 import { formatSmartCurrency } from "@/utils/number.utils";
 import { useAuth } from "@/hooks/useAuth";
 import importReceiptService, { CreateImportReceiptRequest } from "@/service/import-receipt.service";
 import branchService, { Branch } from "@/service/branch.service";
 import { ImportReceiptDetailTable } from "@/components/import-receipt/import-receipt-detail-table";
+import { ImportReceiptExcelModal } from "@/components/forms/import-receipt-excel-modal";
 import { StatsCard } from "@/components/common/stats-card";
 import {
   Select,
@@ -95,7 +96,7 @@ export default function Page() {
     initialFilters: { branchId: undefined, status: undefined, period: undefined, startDate: undefined, endDate: undefined },
   });
 
-  const { stats } = useStats<ImportReceiptStats>({
+  const { stats, refetch: refetchStats } = useStats<ImportReceiptStats>({
     fetchFn: () => importReceiptService.getStats(
       isAdmin ? filters.branchId : user?.branchId, 
       filters.period, 
@@ -119,6 +120,7 @@ export default function Page() {
   const [errorNote, setErrorNote] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState("normal");
+  const [isImportExcelOpen, setIsImportExcelOpen] = React.useState(false);
 
   // Fetch branches for admin filter dropdown
   React.useEffect(() => {
@@ -397,7 +399,7 @@ export default function Page() {
   };
 
   const toolbarActions = (
-    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto flex-wrap">
       {isAdmin && (
         <Select 
           value={filters.branchId || "all"} 
@@ -446,11 +448,22 @@ export default function Page() {
     <div className="flex flex-1 flex-col gap-4 p-2 sm:p-4 pt-0">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">Quản lý nhập hàng</h1>
-        <Button onClick={handleCreate} className="w-full sm:w-auto">
-          <Plus className="mr-2 h-4 w-4" />
-          <span className="hidden sm:inline">Tạo phiếu nhập</span>
-          <span className="sm:hidden">Tạo phiếu</span>
-        </Button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Button
+            variant="outline"
+            onClick={() => setIsImportExcelOpen(true)}
+            className="flex-1 sm:flex-none"
+          >
+            <Upload className="mr-2 h-4 w-4" />
+            <span className="hidden sm:inline">Nhập Excel</span>
+            <span className="sm:hidden">Nhập</span>
+          </Button>
+          <Button onClick={handleCreate} className="flex-1 sm:flex-none">
+            <Plus className="mr-2 h-4 w-4" />
+            <span className="hidden sm:inline">Tạo phiếu nhập</span>
+            <span className="sm:hidden">Tạo phiếu</span>
+          </Button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -763,6 +776,19 @@ export default function Page() {
           </div>
         )}
       </DetailModal>
+
+      {/* Import Excel Modal */}
+      <ImportReceiptExcelModal
+        branches={branches}
+        userBranchId={user?.branchId}
+        isAdmin={isAdmin}
+        open={isImportExcelOpen}
+        onOpenChange={setIsImportExcelOpen}
+        onSuccess={() => {
+          refetch();
+          refetchStats();
+        }}
+      />
     </div>
   );
 }

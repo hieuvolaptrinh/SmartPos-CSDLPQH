@@ -248,21 +248,21 @@ export function CommonTable<TData, TValue>({
       )}
 
       {(filterCol || toolbarActions) && (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-wrap flex-1 min-w-0">
+            {filterCol && (
+              <Input
+                placeholder={filterPlaceholder}
+                value={currentSearchValue}
+                onChange={(event) => handleSearchChange(event.target.value)}
+                className="w-full sm:w-64 md:w-72 shrink-0"
+              />
+            )}
             {toolbarActions}
           </div>
-          {filterCol && (
-            <Input
-              placeholder={filterPlaceholder}
-              value={currentSearchValue}
-              onChange={(event) => handleSearchChange(event.target.value)}
-              className="w-full sm:max-w-sm"
-            />
-          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="w-full sm:w-auto sm:ml-auto">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto shrink-0 sm:ml-auto">
                 <Settings2 className="mr-2 h-4 w-4" />
                 Cột hiển thị
               </Button>

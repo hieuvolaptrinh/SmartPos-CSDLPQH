@@ -43,6 +43,7 @@ export interface PaginationParams {
   page?: number;
   limit?: number;
   search?: string;
+  branchId?: string;
 }
 
 const categoryService = {
@@ -55,6 +56,7 @@ const categoryService = {
     if (params?.page) queryParams.append("page", String(params.page));
     if (params?.limit) queryParams.append("limit", String(params.limit));
     if (params?.search) queryParams.append("search", params.search);
+    if (params?.branchId) queryParams.append("branchId", params.branchId);
     
     const query = queryParams.toString();
     return apiGet<Category[]>(`/category${query ? `?${query}` : ""}`);
@@ -64,8 +66,9 @@ const categoryService = {
    * Lấy thống kê loại sản phẩm
    * GET /api/v1/category/stats
    */
-  getStats: async (): Promise<ApiResponse<CategoryStats>> => {
-    return apiGet<CategoryStats>("/category/stats");
+  getStats: async (branchId?: string): Promise<ApiResponse<CategoryStats>> => {
+    const query = branchId ? `?branchId=${branchId}` : "";
+    return apiGet<CategoryStats>(`/category/stats${query}`);
   },
 
   /**

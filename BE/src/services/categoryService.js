@@ -9,9 +9,9 @@ const create = async (data) => {
   }
 };
 
-const getStats = async () => {
+const getStats = async (branchId = null) => {
   try {
-    return await Category.getCategoryStats();
+    return await Category.getCategoryStats(branchId);
   } catch (error) {
     throw new Error(error.message || error);
   }
