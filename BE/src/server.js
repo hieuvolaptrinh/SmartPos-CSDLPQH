@@ -12,6 +12,9 @@ import { CONNECT_DB } from "./config/mongodb.js";
 import { socketService } from "./services/socketService.js";
 
 const app = express();
+// Nginx reaches the API through the local Docker network.
+app.set("trust proxy", ["loopback", "uniquelocal"]);
+
 const httpServer = createServer(app);
 const port = process.env.APP_PORT;
 const host = process.env.APP_HOST;
