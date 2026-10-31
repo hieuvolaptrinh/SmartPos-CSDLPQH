@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   # Backend Service
   backend:
@@ -29,7 +27,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "require('http').get('http://localhost:8081/v1/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})",
+          "require('http').get('http://localhost:8081/v1/status', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})",
         ]
       interval: 30s
       timeout: 10s
@@ -50,12 +48,16 @@ services:
       context: ./FE
       dockerfile: Dockerfile
       args:
-        - NEXT_PUBLIC_API_URL=https://api-smartpos.vndtech.vn
+        - NEXT_PUBLIC_API_URL=https://api-smartpos.vndtech.vn/v1
+        - NEXT_PUBLIC_SOCKET_URL=https://api-smartpos.vndtech.vn
+        - NEXT_PUBLIC_APP_URL=https://smartpos.vndtech.vn
     container_name: smartpos-frontend
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL=https://api-smartpos.vndtech.vn
+      - NEXT_PUBLIC_API_URL=https://api-smartpos.vndtech.vn/v1
+      - NEXT_PUBLIC_SOCKET_URL=https://api-smartpos.vndtech.vn
+      - NEXT_PUBLIC_APP_URL=https://smartpos.vndtech.vn
     ports:
       - "3000:3000"
     expose:
@@ -132,4 +134,5 @@ volumes:
 
 networks:
   smartpos-network:
-    driver: bridge
+    name: smartpos-network
+    external: true

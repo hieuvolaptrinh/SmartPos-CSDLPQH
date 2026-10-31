@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "cross-env NODE_ENV=dev nodemon ./src/server",
-    "start": "cross-env NODE_ENV=prod node ./src/server",
+    "start": "cross-env NODE_ENV=production node ./src/server.js",
     "seed:demo": "node ./src/scripts/seedFullDemo.js",
     "seed:orders": "node ./src/scripts/seedOrders.js",
     "test": "echo \"Error: no test specified\" && exit 1"

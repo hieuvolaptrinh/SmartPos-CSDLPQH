@@ -1,5 +1,7 @@
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081",
+  BASE_URL: (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081")
+    .replace(/\/+$/, "")
+    .replace(/\/v1$/, ""),
   API_VERSION: "v1",
   TIMEOUT: 30000,
 };

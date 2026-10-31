@@ -21,7 +21,7 @@ jobs:
           script: |
             set -e  # Dừng script ngay nếu có lỗi
 
-            cd /root/SmartPOS
+            cd /root/SmartPos-CSDLPQH
 
             # Lưu commit hiện tại để rollback nếu cần
             PREVIOUS_COMMIT=$(git rev-parse HEAD)
@@ -32,7 +32,7 @@ jobs:
               echo "🔄 ========== BẮT ĐẦU ROLLBACK =========="
               echo "⏪ Đang rollback về commit: $PREVIOUS_COMMIT"
               
-              cd /root/SmartPOS
+              cd /root/SmartPos-CSDLPQH
               git reset --hard $PREVIOUS_COMMIT
               
               # Rebuild và restart với code cũ
@@ -95,7 +95,7 @@ jobs:
 
             # Kiểm tra backend API
             echo "🔍 Kiểm tra Backend API..."
-            curl -sf http://localhost:8081/v1/health || echo "⚠️ Backend health endpoint không có, bỏ qua..."
+            curl -sf http://localhost:8081/v1/status > /dev/null
             echo "✅ Backend health check OK!"
 
             # Kiểm tra frontend
