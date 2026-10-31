@@ -89,8 +89,9 @@ services:
           cpus: "0.5"
           memory: 256M
 
-  # Nginx Reverse Proxy
+  # Optional dedicated proxy. Production uses the separate nginx-proxy stack.
   nginx:
+    profiles: [standalone-proxy]
     image: nginx:alpine
     container_name: smartpos-nginx
     restart: unless-stopped

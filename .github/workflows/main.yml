@@ -36,14 +36,13 @@ jobs:
               git reset --hard $PREVIOUS_COMMIT
               
               # Rebuild và restart với code cũ
-              docker compose stop frontend backend nginx || true
-              docker compose rm -f frontend backend nginx || true
+              docker compose stop frontend backend || true
+              docker compose rm -f frontend backend || true
               docker compose build backend frontend
               docker compose up -d backend
               sleep 5
               docker compose up -d frontend
               sleep 5
-              docker compose up -d nginx
               
               echo "✅ Rollback hoàn tất!"
               echo "🔄 ========== ROLLBACK XONG =========="
@@ -66,8 +65,8 @@ jobs:
 
             # Dừng và xóa container cũ
             echo "🛑 Đang dừng containers cũ..."
-            docker compose stop frontend backend nginx || true
-            docker compose rm -f frontend backend nginx || true
+            docker compose stop frontend backend || true
+            docker compose rm -f frontend backend || true
             echo "✅ Đã dọn dẹp containers cũ!"
 
             # Dọn images cũ và build lại
@@ -84,10 +83,6 @@ jobs:
             echo "🌐 Đang khởi động Frontend..."
             docker compose up -d frontend
             sleep 5
-
-            echo "🔒 Đang khởi động Nginx..."
-            docker compose up -d nginx
-            sleep 3
 
             # Health check - nếu fail sẽ trigger rollback
             echo "🏥 Đang kiểm tra health..."
