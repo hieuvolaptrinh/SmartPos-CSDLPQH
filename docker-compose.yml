@@ -7,12 +7,12 @@ services:
     container_name: smartpos-backend
     restart: unless-stopped
     env_file:
-      - ./BE/.env
+      - ./.env
     environment:
       - NODE_ENV=production
       - APP_HOST=0.0.0.0
       - APP_PORT=8081
-      - CLIENT_URL=https://smartpos.vndtech.vn
+      - CLIENT_URL=${CLIENT_URL:-https://smartpos.vndtech.vn}
     ports:
       - "8081:8081"
     expose:
@@ -48,16 +48,16 @@ services:
       context: ./FE
       dockerfile: Dockerfile
       args:
-        - NEXT_PUBLIC_API_URL=https://api-smartpos.vndtech.vn/v1
-        - NEXT_PUBLIC_SOCKET_URL=https://api-smartpos.vndtech.vn
-        - NEXT_PUBLIC_APP_URL=https://smartpos.vndtech.vn
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api-smartpos.vndtech.vn/v1}
+        - NEXT_PUBLIC_SOCKET_URL=${NEXT_PUBLIC_SOCKET_URL:-https://api-smartpos.vndtech.vn}
+        - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://smartpos.vndtech.vn}
     container_name: smartpos-frontend
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL=https://api-smartpos.vndtech.vn/v1
-      - NEXT_PUBLIC_SOCKET_URL=https://api-smartpos.vndtech.vn
-      - NEXT_PUBLIC_APP_URL=https://smartpos.vndtech.vn
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api-smartpos.vndtech.vn/v1}
+      - NEXT_PUBLIC_SOCKET_URL=${NEXT_PUBLIC_SOCKET_URL:-https://api-smartpos.vndtech.vn}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://smartpos.vndtech.vn}
     ports:
       - "3000:3000"
     expose:
