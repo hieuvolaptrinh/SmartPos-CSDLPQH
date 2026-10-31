@@ -18,8 +18,7 @@ const host = process.env.APP_HOST;
 
 const allowedOrigins = [
   "http://localhost:3000",
-  "https://noibo.lanchuyenhangsale.com",
-  "https://www.noibo.lanchuyenhangsale.com",
+  "https://smartpos.vndtech.vn",
   process.env.CLIENT_URL,
 ].filter(Boolean);
 

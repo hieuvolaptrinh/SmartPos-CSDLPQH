@@ -16,7 +16,7 @@ const connectedClients = new Map(); // Map of socket.id -> { socketId, userId, u
 export const initializeSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_URL || "https://noibo.lanchuyenhangsale.com",
+      origin: process.env.CLIENT_URL || "https://smartpos.vndtech.vn",
       credentials: true,
       methods: ["GET", "POST"],
     },
