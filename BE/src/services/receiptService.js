@@ -10,6 +10,7 @@ import {
   buildSecureFilter,
   validateRecordAccess,
 } from "../utils/branchSecurity.js";
+import { getDateRange } from "../utils/dateUtils.js";
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -99,44 +100,6 @@ const completePaidReceipt = async (receipt) => {
   return true;
 };
 
-// Helper: Get date range for period
-const getDateRange = (period) => {
-  const now = new Date();
-  let startDate, endDate;
-
-  switch (period) {
-    case "today":
-      startDate = new Date(now.setHours(0, 0, 0, 0));
-      endDate = new Date();
-      break;
-    case "week":
-      startDate = new Date(now.setDate(now.getDate() - 7));
-      endDate = new Date();
-      break;
-    case "month":
-      startDate = new Date(now.setMonth(now.getMonth() - 1));
-      endDate = new Date();
-      break;
-    case "3month":
-      startDate = new Date(now.setMonth(now.getMonth() - 3));
-      endDate = new Date();
-      break;
-    case "6month":
-      startDate = new Date(now.setMonth(now.getMonth() - 6));
-      endDate = new Date();
-      break;
-    case "year":
-      startDate = new Date(now.setFullYear(now.getFullYear() - 1));
-      endDate = new Date();
-      break;
-    default:
-      startDate = new Date(now.setMonth(now.getMonth() - 1));
-      endDate = new Date();
-  }
-
-  return { startDate, endDate };
-};
-
 // ============================================================================
 // QR PREVIEW FUNCTIONS (NEW FLOW - Creates draft receipt)
 // ============================================================================
@@ -173,16 +136,17 @@ const createQRPreview = async (data, user) => {
       throw new ApiError(400, "Danh sách sản phẩm không được trống");
     }
 
-    // 5. Prepare product list and calculate total
+    // 5. Prepare product list, verify stock availability, and calculate total
     const listProduct = [];
     let totalAmount = 0;
+    const requestedQuantities = new Map();
 
     for (const item of data.listProduct) {
       if (!item.productId) {
         throw new ApiError(400, "productId không được trống");
       }
-      if (!item.quantity || item.quantity <= 0) {
-        throw new ApiError(400, "Số lượng sản phẩm phải lớn hơn 0");
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        throw new ApiError(400, "Số lượng sản phẩm phải là số nguyên lớn hơn 0");
       }
       if (
         item.salePrice === undefined ||
@@ -192,8 +156,34 @@ const createQRPreview = async (data, user) => {
         throw new ApiError(400, "Giá sản phẩm không hợp lệ");
       }
 
-      // Validate product exists
+      // Validate product exists and is active
       const product = await Product.findProductById(item.productId);
+      if (product.status === "inactive") {
+        throw new ApiError(400, `Sản phẩm "${product.name}" đã ngừng kinh doanh`);
+      }
+
+      // Check branch stock availability before generating QR code
+      const productInfo = await BranchProduct.getProductInfo(
+        branchId,
+        item.productId
+      );
+      if (productInfo.status === "inactive") {
+        throw new ApiError(
+          400,
+          `Sản phẩm "${product.name}" đã ngừng bán tại chi nhánh này`
+        );
+      }
+
+      const key = String(product._id);
+      const nextTotalQty = (requestedQuantities.get(key) || 0) + item.quantity;
+      requestedQuantities.set(key, nextTotalQty);
+
+      if ((productInfo.stock ?? 0) < nextTotalQty) {
+        throw new ApiError(
+          400,
+          `Sản phẩm "${product.name}" không đủ tồn kho (Tồn hiện tại: ${productInfo.stock ?? 0}, yêu cầu: ${nextTotalQty})`
+        );
+      }
 
       listProduct.push({
         productId: product._id,
@@ -461,16 +451,41 @@ const create = async (data, user) => {
 
     const listProduct = [];
     let totalAmount = 0;
+    const requestedQuantities = new Map();
 
     // Validate and prepare product list
     for (const item of data.listProduct) {
-      const product = await Product.findProductById(item.productId);
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        throw new ApiError(400, "Số lượng sản phẩm phải là số nguyên lớn hơn 0");
+      }
 
-      // Get price from BranchProduct or Product
+      const product = await Product.findProductById(item.productId);
+      if (product.status === "inactive") {
+        throw new ApiError(400, `Sản phẩm "${product.name}" đã ngừng kinh doanh`);
+      }
+
+      // Get price & stock from BranchProduct or Product
       const productInfo = await BranchProduct.getProductInfo(
         data.branchId,
         item.productId
       );
+      if (productInfo.status === "inactive") {
+        throw new ApiError(
+          400,
+          `Sản phẩm "${product.name}" đã ngừng bán tại chi nhánh này`
+        );
+      }
+
+      const key = String(product._id);
+      const nextTotalQty = (requestedQuantities.get(key) || 0) + item.quantity;
+      requestedQuantities.set(key, nextTotalQty);
+
+      if ((productInfo.stock ?? 0) < nextTotalQty) {
+        throw new ApiError(
+          400,
+          `Sản phẩm "${product.name}" không đủ tồn kho (Tồn hiện tại: ${productInfo.stock ?? 0}, yêu cầu: ${nextTotalQty})`
+        );
+      }
 
       const salePrice =
         item.salePrice ??

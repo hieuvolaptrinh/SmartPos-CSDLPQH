@@ -3,6 +3,8 @@ import { stockLotSchema } from "./stockLotSchema.js";
 import { makeLot, initializeLots, consumeLots, restoreLots, removeImportLots, inventoryValue, allocationCost, reconcileOpeningLots } from "../utils/fifoInventory.js";
 import ApiError from "../utils/apiError.js";
 
+const DEFAULT_MIN_STOCK = 10;
+
 const branchProductSchema = new mongoose.Schema(
   {
     branchId: {
@@ -19,11 +21,19 @@ const branchProductSchema = new mongoose.Schema(
           required: true,
         },
         productCode: { type: String, default: "" },
-        stock: { type: Number, default: 0 },
+        stock: {
+          type: Number,
+          default: 0,
+          min: [0, "Stock cannot be negative"],
+          validate: {
+            validator: Number.isInteger,
+            message: "Stock must be an integer",
+          },
+        },
         stockLots: { type: [stockLotSchema], default: undefined },
         minStock: {
           type: Number,
-          default: 5,
+          default: DEFAULT_MIN_STOCK,
           min: [0, "Min stock cannot be negative"],
         },
         salePrice: {
@@ -226,6 +236,7 @@ branchProductSchema.statics = {
       $project: {
         _id: "$_id",
         productId: "$product",
+        productCode: "$product.barcode",
         stock: "$totalStock",
         inventoryValue: { $cond: [{ $eq: ["$unknownCost", 1] }, null, "$totalInventoryValue"] },
         costingMethod: { $literal: "FIFO" },
@@ -284,7 +295,7 @@ branchProductSchema.statics = {
         },
       },
       { $unwind: { path: "$branch", preserveNullAndEmptyArrays: true } },
-      { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
+      { $unwind: "$product" },
       {
         $lookup: {
           from: "categories",
@@ -329,7 +340,13 @@ branchProductSchema.statics = {
         _id: "$products._id",
         branchId: "$branch",
         productId: "$product",
-        productCode: "$products.productCode",
+        productCode: {
+          $cond: [
+            { $gt: [{ $strLenCP: { $ifNull: ["$products.productCode", ""] } }, 0] },
+            "$products.productCode",
+            "$product.barcode",
+          ],
+        },
         stock: "$products.stock",
         minStock: "$products.minStock",
         salePrice: "$products.salePrice",
@@ -387,7 +404,7 @@ branchProductSchema.statics = {
           as: "productDetails",
         },
       },
-      { $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true } },
+      { $unwind: "$productDetails" },
       
       // Lookup category
       {
@@ -450,7 +467,13 @@ branchProductSchema.statics = {
               name: "$categoryDetails.name",
             },
           },
-          productCode: "$products.productCode",
+          productCode: {
+            $cond: [
+              { $gt: [{ $strLenCP: { $ifNull: ["$products.productCode", ""] } }, 0] },
+              "$products.productCode",
+              "$productDetails.barcode",
+            ],
+          },
           stock: "$products.stock",
           minStock: "$products.minStock",
           salePrice: "$products.salePrice",
@@ -493,6 +516,65 @@ branchProductSchema.statics = {
 
   // ============ SINGLE ITEM GETTERS ============
 
+  async findByProduct(productId) {
+    const docs = await this.find({ "products.productId": productId })
+      .populate("branchId", "branchName address phone")
+      .populate({
+        path: "products.productId",
+        select: "name barcode unit images categoryId currentSalePrice status",
+        populate: { path: "categoryId", select: "name" },
+      })
+      .lean();
+
+    return docs
+      .map((doc) => {
+        const item = doc.products.find(
+          (p) => p.productId && String(p.productId._id || p.productId) === String(productId),
+        );
+        if (!item) return null;
+        return {
+          _id: item._id,
+          branchId: doc.branchId,
+          productId: item.productId,
+          productCode: item.productCode || item.productId?.barcode || "",
+          stock: item.stock ?? 0,
+          minStock: item.minStock ?? DEFAULT_MIN_STOCK,
+          salePrice: item.salePrice || item.productId?.currentSalePrice || 0,
+          lastImportPrice: item.lastImportPrice || 0,
+          ...costInfo(item),
+          status: item.status || "active",
+          note: item.note || null,
+          updatedAt: doc.updatedAt,
+        };
+      })
+      .filter(Boolean);
+  },
+
+  async setMinStock(branchId, productId, minStock) {
+    if (minStock < 0) {
+      throw new ApiError(400, "Định mức tồn kho tối thiểu không được âm");
+    }
+    const result = await this.findOneAndUpdate(
+      { branchId, "products.productId": productId },
+      {
+        $set: { "products.$.minStock": minStock },
+        $currentDate: { updatedAt: true },
+      },
+      { new: true, runValidators: true },
+    );
+    if (!result) throw new ApiError(404, "Không tìm thấy bản ghi tồn kho tại chi nhánh");
+    return result;
+  },
+
+  async getLowStockByBranch(branchId) {
+    const result = await this.findByBranch(branchId, {
+      lowStockOnly: true,
+      page: 1,
+      limit: 1000,
+    });
+    return result.data;
+  },
+
   async getStock(branchId, productId) {
     const doc = await this.findOne(
       { branchId, "products.productId": productId },
@@ -511,7 +593,7 @@ branchProductSchema.statics = {
 
   async getProductInfo(branchId, productId) {
     if (!branchId || !productId) {
-      return { stock: 0, salePrice: 0, minStock: 10, lastImportPrice: 0, status: "active" };
+      return { stock: 0, salePrice: 0, minStock: DEFAULT_MIN_STOCK, lastImportPrice: 0, status: "active" };
     }
 
     try {
@@ -523,19 +605,19 @@ branchProductSchema.statics = {
       if (doc?.products?.[0]) {
         const product = doc.products[0];
         return {
-          stock: product.stock || 0,
-          salePrice: product.salePrice || 0,
-          minStock: product.minStock || 10,
-          lastImportPrice: product.lastImportPrice || 0,
+          stock: product.stock ?? 0,
+          salePrice: product.salePrice ?? 0,
+          minStock: product.minStock ?? DEFAULT_MIN_STOCK,
+          lastImportPrice: product.lastImportPrice ?? 0,
           ...costInfo(product),
           status: product.status || "active",
         };
       }
 
-      return { stock: 0, salePrice: 0, minStock: 10, lastImportPrice: 0, status: "active" };
+      return { stock: 0, salePrice: 0, minStock: DEFAULT_MIN_STOCK, lastImportPrice: 0, status: "active" };
     } catch (error) {
       console.error("Error getting product info:", error);
-      return { stock: 0, salePrice: 0, minStock: 10, lastImportPrice: 0, status: "active" };
+      return { stock: 0, salePrice: 0, minStock: DEFAULT_MIN_STOCK, lastImportPrice: 0, status: "active" };
     }
   },
 
@@ -570,9 +652,9 @@ branchProductSchema.statics = {
         unit: product.unit,
         images: product.images,
       },
-      productCode: branchProduct.productCode || "",
+      productCode: branchProduct.productCode || product.barcode || "",
       stock: branchProduct.stock,
-      minStock: branchProduct.minStock,
+      minStock: branchProduct.minStock ?? DEFAULT_MIN_STOCK,
       salePrice: branchProduct.salePrice || product.currentSalePrice || 0,
       lastImportPrice: branchProduct.lastImportPrice || 0,
       ...costInfo(branchProduct),
@@ -716,13 +798,15 @@ branchProductSchema.statics = {
       for (const item of items) {
         let product = products.find(p => String(p.productId) === String(item.productId));
         if (!product) {
-          product = { productId: item.productId, stock: 0, minStock: 10, stockLots: [] };
+          product = { productId: item.productId, stock: 0, minStock: DEFAULT_MIN_STOCK, stockLots: [] };
           products.push(product);
         }
-        if (item.minStock !== undefined) product.minStock = item.minStock;
+        if (item.minStock !== undefined) {
+          if (item.minStock < 0) throw new ApiError(400, "Định mức tồn kho tối thiểu không được âm");
+          product.minStock = item.minStock;
+        }
         if (item.stock === undefined) continue;
         if (!Number.isInteger(item.stock) || item.stock < 0) throw new ApiError(400, "Tồn kho phải là số nguyên không âm");
-        if (product.stock < 0) { product.stock = 0; product.stockLots = []; }
         initializeLots(product);
         const difference = item.stock - product.stock;
         if (difference > 0) {
@@ -737,7 +821,7 @@ branchProductSchema.statics = {
   // ============ PRODUCT/BRANCH SYNC ============
 
   // Add new product to all branches (called when creating product)
-  async addProductToAllBranches(productId, salePrice = 0) {
+  async addProductToAllBranches(productId, salePrice = 0, productCode = "") {
     const { Branch } = await import("./branchModel.js");
     const allBranches = await Branch.find({}, "_id");
 
@@ -757,7 +841,7 @@ branchProductSchema.statics = {
     // Add product to all branches (only if not exists)
     await this.updateMany(
       { "products.productId": { $ne: productId } },
-      { $push: { products: { productId, stock: 0, minStock: 10, salePrice } } },
+      { $push: { products: { productId, productCode: productCode || "", stock: 0, minStock: DEFAULT_MIN_STOCK, salePrice } } },
     );
   },
 
@@ -767,14 +851,15 @@ branchProductSchema.statics = {
     if (existing) return existing;
 
     const { Product } = await import("./productModel.js");
-    const allProducts = await Product.find({}, "_id currentSalePrice");
+    const allProducts = await Product.find({}, "_id barcode currentSalePrice");
 
     const branchProduct = new this({
       branchId,
       products: allProducts.map((p) => ({
         productId: p._id,
+        productCode: p.barcode || "",
         stock: 0,
-        minStock: 10,
+        minStock: DEFAULT_MIN_STOCK,
         salePrice: p.currentSalePrice || 0,
       })),
     });
@@ -802,8 +887,9 @@ branchProductSchema.statics = {
   async bulkIncreaseStock(branchId, items, receiptId, receivedAt = new Date()) {
     if (!receiptId) throw new ApiError(400, "Phiếu nhập là bắt buộc để tạo lô FIFO");
     const { Product } = await import("./productModel.js");
-    const prices = await Product.find({ _id: { $in: items.map(i => i.productId) } }).select("currentSalePrice");
-    const priceMap = new Map(prices.map(p => [String(p._id), p.currentSalePrice || 0]));
+    const productDocs = await Product.find({ _id: { $in: items.map(i => i.productId) } }).select("currentSalePrice barcode");
+    const priceMap = new Map(productDocs.map(p => [String(p._id), p.currentSalePrice || 0]));
+    const barcodeMap = new Map(productDocs.map(p => [String(p._id), p.barcode || ""]));
     const { doc } = await mutateInventory(this, branchId, products => {
       if (products.some(p => p.stockLots?.some(l => String(l.importReceiptId) === String(receiptId)))) {
         throw new ApiError(409, "Phiếu nhập đã được cập nhật vào kho");
@@ -812,9 +898,10 @@ branchProductSchema.statics = {
         if (!Number.isInteger(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.importPrice) || item.importPrice < 0) {
           throw new ApiError(400, "Số lượng hoặc giá nhập không hợp lệ");
         }
+        const defaultCode = barcodeMap.get(String(item.productId)) || "";
         let product = products.find(p => String(p.productId) === String(item.productId));
         if (!product) {
-          product = { productId: item.productId, stock: 0, stockLots: [], minStock: 10,
+          product = { productId: item.productId, productCode: item.productCode || defaultCode, stock: 0, stockLots: [], minStock: DEFAULT_MIN_STOCK,
             salePrice: priceMap.get(String(item.productId)) || 0 };
           products.push(product);
         }
@@ -824,7 +911,7 @@ branchProductSchema.statics = {
         }));
         product.stock += item.quantity;
         product.lastImportPrice = item.importPrice;
-        if (item.productCode) product.productCode = item.productCode;
+        product.productCode = item.productCode || product.productCode || defaultCode;
       });
     }, true);
     return doc;

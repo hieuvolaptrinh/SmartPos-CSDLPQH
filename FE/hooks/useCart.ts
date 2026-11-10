@@ -31,32 +31,45 @@ export function useCart(): UseCartReturn {
       return;
     }
 
+    const availableStock = product.stock ?? 0;
+
+    // CRITICAL: Do not allow negative inventory - block out-of-stock products
+    if (availableStock <= 0) {
+      toast.error(`Không thể thêm: ${product.name}`, {
+        description: "Sản phẩm đã hết hàng trong kho chi nhánh (Tồn kho: 0)",
+        id: `out-of-stock-${product._id}`,
+      });
+      return;
+    }
+
     const existingItem = cartItemsRef.current.find(
       (item) => item.productId === product._id
     );
 
     if (existingItem) {
+      const maxStock = product.stock ?? existingItem.stock;
+      if (maxStock !== undefined && existingItem.quantity + 1 > maxStock) {
+        toast.error(`Vượt quá tồn kho: ${product.name}`, {
+          description: `Tồn kho hiện tại chỉ còn ${maxStock} ${product.unit || "sản phẩm"}`,
+          id: `max-stock-${product._id}`,
+        });
+        return;
+      }
+
       toast.success(`+1 ${product.name}`, {
         id: `cart-${product._id}`,
       });
       setCartItems((prev) =>
         prev.map((item) =>
           item.productId === product._id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: item.quantity + 1, stock: maxStock }
             : item
         )
       );
     } else {
-      if (!product.stock || product.stock <= 0) {
-        toast.warning(`Đã thêm: ${product.name}`, {
-          description: "⚠️ Sản phẩm này chưa có trong kho chi nhánh",
-          id: `cart-${product._id}`,
-        });
-      } else {
-        toast.success(`Đã thêm: ${product.name}`, {
-          id: `cart-${product._id}`,
-        });
-      }
+      toast.success(`Đã thêm: ${product.name}`, {
+        id: `cart-${product._id}`,
+      });
 
       const price = product.salePrice ?? product.currentSalePrice;
       const newItem: CartItem = {
@@ -67,6 +80,7 @@ export function useCart(): UseCartReturn {
         salePrice: price,
         unit: product.unit,
         image: product.images?.[0],
+        stock: availableStock,
       };
 
       setCartItems((prev) => [...prev, newItem]);
@@ -81,6 +95,29 @@ export function useCart(): UseCartReturn {
         );
         return;
       }
+
+      const targetItem = cartItemsRef.current.find(
+        (item) => item.productId === productId
+      );
+      if (
+        targetItem &&
+        targetItem.stock !== undefined &&
+        newQuantity > targetItem.stock
+      ) {
+        toast.error(`Vượt quá tồn kho: ${targetItem.productName}`, {
+          description: `Số lượng tối đa có thể xuất là ${targetItem.stock} ${targetItem.unit || "sản phẩm"}`,
+          id: `max-stock-${productId}`,
+        });
+        setCartItems((prev) =>
+          prev.map((item) =>
+            item.productId === productId
+              ? { ...item, quantity: targetItem.stock! }
+              : item
+          )
+        );
+        return;
+      }
+
       setCartItems((prev) =>
         prev.map((item) =>
           item.productId === productId

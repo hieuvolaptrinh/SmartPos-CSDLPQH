@@ -22,6 +22,7 @@ export interface CartItem {
   salePrice: number;
   unit: string;
   image?: string;
+  stock?: number;
 }
 
 interface CartItemsTableProps {
@@ -99,6 +100,7 @@ export function CartItemsTable({
                     <Input
                       type="number"
                       min="1"
+                      max={item.stock}
                       value={item.quantity}
                       onChange={(e) =>
                         onUpdateQuantity(item.productId, parseInt(e.target.value) || 1)
@@ -109,6 +111,7 @@ export function CartItemsTable({
                       variant="outline"
                       size="icon"
                       className="h-7 w-7"
+                      disabled={item.stock !== undefined && item.quantity >= item.stock}
                       onClick={() => onUpdateQuantity(item.productId, item.quantity + 1)}
                     >
                       <Plus className="h-3 w-3" />

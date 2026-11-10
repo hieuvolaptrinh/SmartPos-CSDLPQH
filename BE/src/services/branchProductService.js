@@ -170,7 +170,7 @@ const create = async (data, user = null) => {
 
 /**
  * Create a new product and add it to a specific branch's stock
- * Admin only - for creating products directly for a specific branch
+ * Admin & Manager - for creating products directly for a specific branch
  * @param {Object} data - Product data + branch info
  * @param {Object} user - User making the request
  */
@@ -188,25 +188,61 @@ const createProductWithStock = async (data, user = null) => {
       note,
       images,
       // Branch stock fields
-      branchId,
+      branchId: requestedBranchId,
       productCode,
       salePrice,
       importPrice,
-      minStock = 5,
+      minStock = 10,
       stock = 0, // Initial stock quantity, default to 0
     } = data;
 
+    const branchId =
+      user && user.role !== "admin" && user.branchId
+        ? user.branchId
+        : requestedBranchId;
+
     if (!branchId) {
-      throw new ApiError(400, "Branch ID is required for admin");
+      throw new ApiError(400, "Chi nhánh (Branch ID) là bắt buộc");
+    }
+
+    if (user) {
+      validateBranchAccess(user, branchId, "create product with stock for");
     }
 
     if (!name || !categoryId || !unit) {
       throw new ApiError(400, "Product name, category and unit are required");
     }
 
+    const parsedStock = Number(stock ?? 0);
+    if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+      throw new ApiError(400, "Tồn kho ban đầu phải là số nguyên không âm");
+    }
+
+    const parsedMinStock = Number(minStock ?? 10);
+    if (!Number.isInteger(parsedMinStock) || parsedMinStock < 0) {
+      throw new ApiError(400, "Định mức tồn kho tối thiểu phải là số nguyên không âm");
+    }
+
+    const parsedSalePrice = Number(salePrice ?? currentSalePrice ?? 0);
+    const parsedImportPrice = Number(importPrice ?? 0);
+    if (parsedSalePrice < 0 || parsedImportPrice < 0) {
+      throw new ApiError(400, "Giá bán và giá nhập không được âm");
+    }
+
     // Import Product model dynamically to avoid circular dependency
     const { Product: ProductModel } = await import("../models/productModel.js");
     const { Category } = await import("../models/categoryModel.js");
+
+    // Auto-generate barcode (ID) if not provided, or check duplicate if provided
+    let normalizedBarcode = barcode ? String(barcode).trim() : "";
+    if (normalizedBarcode) {
+      const existingByBarcode = await ProductModel.findProductByBarcode(normalizedBarcode);
+      if (existingByBarcode) {
+        throw new ApiError(400, `Mã sản phẩm (Barcode) "${normalizedBarcode}" đã tồn tại`);
+      }
+    } else {
+      normalizedBarcode = await ProductModel.generateNextBarcode();
+    }
 
     // Validate category exists
     await Category.findCategoryById(categoryId);
@@ -214,10 +250,13 @@ const createProductWithStock = async (data, user = null) => {
     // Validate branch exists
     await Branch.findBranchById(branchId);
 
+    // Always use barcode as the product ID/code (productCode)
+    const finalProductCode = normalizedBarcode;
+
     // Create Product first
     const productData = {
       name,
-      barcode,
+      barcode: normalizedBarcode,
       categoryId,
       unit,
       currentSalePrice: currentSalePrice || salePrice || 0,
@@ -228,16 +267,16 @@ const createProductWithStock = async (data, user = null) => {
 
     const product = await ProductModel.createProduct(productData);
 
-    // Calculate initial stock (ensure it's a non-negative number)
-    const initialStock = Math.max(0, parseInt(stock) || 0);
+    // Calculate initial stock (already validated non-negative integer)
+    const initialStock = parsedStock;
 
     // Initialize stock through the same FIFO path as later stock adjustments.
     await BranchProduct.bulkUpdateStock(branchId, [{ productId: product._id,
-      stock: initialStock, minStock, importPrice }]);
+      stock: initialStock, minStock: parsedMinStock, importPrice: parsedImportPrice }]);
     const branchDoc = await BranchProduct.findOneAndUpdate(
       { branchId, "products.productId": product._id },
-      { $set: { "products.$.productCode": productCode || "", "products.$.salePrice": salePrice || currentSalePrice || 0,
-        "products.$.lastImportPrice": importPrice || 0, "products.$.note": note || desc || null } },
+      { $set: { "products.$.productCode": finalProductCode, "products.$.salePrice": parsedSalePrice,
+        "products.$.lastImportPrice": parsedImportPrice, "products.$.note": note || desc || null } },
       { new: true, runValidators: true },
     );
     const branchItem = branchDoc.products.find(item => String(item.productId) === String(product._id));
@@ -247,11 +286,11 @@ const createProductWithStock = async (data, user = null) => {
       branchProduct: {
         branchId,
         productId: product._id,
-        productCode,
+        productCode: finalProductCode,
         stock: initialStock,
-        minStock,
-        salePrice: salePrice || currentSalePrice || 0,
-        lastImportPrice: importPrice || 0,
+        minStock: parsedMinStock,
+        salePrice: parsedSalePrice,
+        lastImportPrice: parsedImportPrice,
         stockLots: branchItem.stockLots,
         inventoryValue: inventoryValue(branchItem.stockLots),
         costingMethod: "FIFO",
@@ -313,6 +352,17 @@ const update = async (id, data, user = null) => {
 
 const deleteStock = async (id) => {
   try {
+    const branchProduct = await BranchProduct.findOne({ "products._id": id });
+    if (!branchProduct) throw new ApiError(404, "Stock record not found");
+
+    const item = branchProduct.products.id(id);
+    if (item && item.stock > 0) {
+      throw new ApiError(
+        400,
+        "Không thể xóa sản phẩm đang còn tồn kho tại chi nhánh. Vui lòng điều chỉnh tồn kho về 0 trước khi xóa.",
+      );
+    }
+
     const result = await BranchProduct.findOneAndUpdate(
       { "products._id": id },
       { $pull: { products: { _id: id } } },
@@ -321,6 +371,7 @@ const deleteStock = async (id) => {
     if (!result) throw new Error("Stock record not found");
     return result;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
