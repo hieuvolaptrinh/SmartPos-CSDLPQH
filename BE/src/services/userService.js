@@ -20,6 +20,26 @@ const createdNew = async (reqBody, currentUser = null) => {
       reqBody.branchId = currentUser.branchId;
     }
 
+    const effectiveRole = reqBody.role || "staff";
+    if (["manager", "staff"].includes(effectiveRole) && !reqBody.branchId) {
+      throw new ApiError(400, "Tài khoản Quản lý (Manager) và Nhân viên (Staff) bắt buộc phải thuộc một chi nhánh");
+    }
+
+    if (reqBody.branchId) {
+      const { Branch } = await import("../models/branchModel.js");
+      const branch = await Branch.findOne({ _id: reqBody.branchId, isDeleted: { $ne: true } });
+      if (!branch) {
+        throw new ApiError(400, "Chi nhánh được chọn không tồn tại hoặc đã ngưng hoạt động");
+      }
+    }
+
+    if (reqBody.userName) {
+      const existingUser = await User.findOne({ userName: reqBody.userName.trim() }).lean();
+      if (existingUser) {
+        throw new ApiError(400, `Tên đăng nhập "${reqBody.userName.trim()}" đã tồn tại`);
+      }
+    }
+
     return await User.createUser(reqBody);
   } catch (error) {
     // Throw original error to preserve MongoDB error codes
@@ -186,6 +206,17 @@ const updateUser = async (id, data, currentUser = null) => {
 const deleteUser = async (id, currentUser = null) => {
   try {
     const userToDelete = await User.findUserById(id);
+    if (!userToDelete) {
+      throw new ApiError(404, "Không tìm thấy người dùng");
+    }
+
+    if (userToDelete.userName === "admin" && userToDelete.role === "admin") {
+      throw new ApiError(403, "Không thể xóa tài khoản admin hệ thống");
+    }
+
+    if (currentUser && String(currentUser.userId) === String(id)) {
+      throw new ApiError(403, "Không thể tự xóa tài khoản đang đăng nhập của chính mình");
+    }
     
     // Manager can only delete users in their branch
     if (currentUser && currentUser.role === "manager") {
@@ -196,6 +227,21 @@ const deleteUser = async (id, currentUser = null) => {
       if (userToDelete.role === "admin" || userToDelete.role === "manager") {
         throw new ApiError(403, "Manager không thể xóa tài khoản admin hoặc manager khác");
       }
+    }
+
+    // Referential integrity check: Do not hard-delete user if they have created receipts/import receipts
+    const { Receipt } = await import("../models/receiptModel.js");
+    const { ImportReceipt } = await import("../models/importReceiptModel.js");
+    const [hasReceipts, hasImportReceipts] = await Promise.all([
+      Receipt.exists({ createdBy: id }),
+      ImportReceipt.exists({ createdBy: id }),
+    ]);
+
+    if (hasReceipts || hasImportReceipts) {
+      throw new ApiError(
+        400,
+        "Không thể xóa người dùng đã phát sinh hóa đơn hoặc phiếu nhập kho để đảm bảo toàn vẹn lịch sử giao dịch. Vui lòng chuyển trạng thái sang Tạm khóa (Inactive)!"
+      );
     }
     
     return await User.deleteUser(id);

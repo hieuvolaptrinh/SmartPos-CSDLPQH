@@ -1,11 +1,12 @@
 import { Category } from "../models/categoryModel.js";
+import { Product } from "../models/productModel.js";
 import ApiError from "../utils/apiError.js";
 
 const create = async (data) => {
   try {
     return await Category.createCategory(data);
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 
@@ -65,17 +66,34 @@ const update = async (id, data) => {
 
 const deleteCategory = async (id) => {
   try {
+    const hasProducts = await Product.exists({ categoryId: id });
+    if (hasProducts) {
+      throw new ApiError(
+        400,
+        "Không thể xóa danh mục đang có sản phẩm. Vui lòng xóa hoặc chuyển sản phẩm sang danh mục khác trước!"
+      );
+    }
     return await Category.deleteCategory(id);
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 
 const deleteMany = async (ids) => {
   try {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new ApiError(400, "Danh sách ID danh mục không hợp lệ");
+    }
+    const hasProducts = await Product.exists({ categoryId: { $in: ids } });
+    if (hasProducts) {
+      throw new ApiError(
+        400,
+        "Không thể xóa danh mục đang chứa sản phẩm. Vui lòng kiểm tra lại các danh mục đã chọn!"
+      );
+    }
     return await Category.deleteManyCategories(ids);
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 

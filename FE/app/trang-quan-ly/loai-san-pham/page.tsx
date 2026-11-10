@@ -88,14 +88,14 @@ export default function Page() {
 
   const handleView = (item: Category) => {
     setSelectedItem(item)
-    setFormData({ name: item.name, desc: item.desc || "" })
+    setFormData({ name: item.name, desc: item.desc || item.description || "" })
     setIsEdit(false)
     setIsDetailOpen(true)
   }
 
   const handleEdit = (item: Category) => {
     setSelectedItem(item)
-    setFormData({ name: item.name, desc: item.desc || "" })
+    setFormData({ name: item.name, desc: item.desc || item.description || "" })
     setIsEdit(true)
     setIsDetailOpen(true)
   }
@@ -124,8 +124,8 @@ export default function Page() {
         refetch();
         refetchStats();
         refetchCatProductStats();
-    } catch (error) {
-        toast.error("Xóa danh mục thất bại")
+    } catch (error: any) {
+        toast.error(error?.message || "Xóa danh mục thất bại")
         console.error(error)
     } finally {
         setIsDeleteOpen(false)
@@ -138,12 +138,14 @@ export default function Page() {
       if (selectedItem) {
         await categoryService.update(selectedItem._id, {
           name: formData.name,
+          desc: formData.desc,
           description: formData.desc,
         });
         toast.success("Cập nhật danh mục thành công");
       } else {
         await categoryService.create({
           name: formData.name,
+          desc: formData.desc,
           description: formData.desc,
         });
         toast.success("Tạo danh mục thành công");

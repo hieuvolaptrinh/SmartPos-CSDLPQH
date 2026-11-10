@@ -6,14 +6,19 @@ export interface Product extends BaseEntity {
   desc?: string;
   barcode: string;
   unit: string;
+  images?: string[];
   image?: string;
   currentSalePrice: number;
-  isDeleted: boolean;
+  status?: "active" | "inactive";
 }
 
 export interface BranchProduct extends BaseEntity {
   branchId: string; // ObjectId
   productId: string; // ObjectId
+  productCode?: string;
   stock: number;
   minStock: number;
+  salePrice?: number;
+  lastImportPrice?: number;
+  status?: "active" | "inactive";
 }

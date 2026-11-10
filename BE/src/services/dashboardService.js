@@ -19,10 +19,17 @@ const resolveDateRange = (period = "month", startDateStr = null, endDateStr = nu
 const getSummary = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
   const { startDate, endDate } = resolveDateRange(period, startDateStr, endDateStr);
 
+  const countProductsPromise = branchId
+    ? BranchProduct.findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) })
+        .select("products.status")
+        .lean()
+        .then((doc) => (doc?.products || []).filter((p) => p.status !== "inactive").length)
+    : Product.countDocuments({ status: "active" });
+
   const [revenueData, importData, totalProducts] = await Promise.all([
     Receipt.getRevenueByDateRange(startDate, endDate, branchId),
     ImportReceipt.getTotalImportByDateRange(startDate, endDate, branchId),
-    Product.countDocuments({ status: "active" }),
+    countProductsPromise,
   ]);
 
   return {
@@ -87,13 +94,14 @@ const getLowStockAlert = async (branchId) => {
           as: "productInfo",
         },
       },
-      { $unwind: { path: "$productInfo", preserveNullAndEmptyArrays: true } },
+      { $unwind: "$productInfo" },
       {
         $project: {
           _id: "$products.productId",
           productId: "$products.productId",
-          productCode: "$products.productCode",
-          productName: { $ifNull: ["$productInfo.name", "$products.productCode"] },
+          barcode: "$productInfo.barcode",
+          productCode: "$productInfo.barcode",
+          productName: "$productInfo.name",
           stock: "$products.stock",
           minStock: "$products.minStock",
           unit: "$productInfo.unit",

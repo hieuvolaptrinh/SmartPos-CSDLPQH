@@ -434,8 +434,7 @@ const exportStockByBranch = async (branchId, filters = {}) => {
 
     // Transform data for Excel - Include ALL columns
     const excelData = result.data.map((item) => ({
-      "Mã vạch": item.productId?.barcode || "",
-      "Mã hàng": item.productCode || "",
+      "Mã vạch (ID)": item.productId?.barcode || item.productCode || "",
       "Tên hàng": item.productId?.name || "",
       "Loại sản phẩm": item.productId?.categoryId?.name || "",
       "Đơn vị": item.productId?.unit || "",
@@ -452,12 +451,13 @@ const exportStockByBranch = async (branchId, filters = {}) => {
     // Create workbook
     const worksheet = xlsx.utils.json_to_sheet(excelData);
     const workbook = xlsx.utils.book_new();
-    xlsx.utils.book_append_sheet(workbook, worksheet, `Tồn kho ${branch.name}`);
+    const branchDisplayName = branch.branchName || branch.name || "Chi-nhanh";
+    const sheetName = `Tồn kho ${branchDisplayName}`.slice(0, 31);
+    xlsx.utils.book_append_sheet(workbook, worksheet, sheetName);
 
     // Set column widths
     worksheet["!cols"] = [
-      { wch: 15 }, // Mã vạch
-      { wch: 15 }, // Mã hàng
+      { wch: 15 }, // Mã vạch (ID)
       { wch: 35 }, // Tên hàng
       { wch: 20 }, // Loại sản phẩm
       { wch: 10 }, // Đơn vị
@@ -480,7 +480,7 @@ const exportStockByBranch = async (branchId, filters = {}) => {
 
     return {
       buffer,
-      filename: `ton-kho-${branch.name}-${Date.now()}.xlsx`,
+      filename: `ton-kho-${branchDisplayName}-${Date.now()}.xlsx`,
       count: result.data.length,
     };
   } catch (error) {

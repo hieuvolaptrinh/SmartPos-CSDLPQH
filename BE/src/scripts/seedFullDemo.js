@@ -122,11 +122,11 @@ const seedDemoData = async () => {
     // ==========================================================
     console.log("\n🏷️ 3. Đang khởi tạo danh mục sản phẩm...");
     const categoriesData = [
-      { name: "Áo sơ mi & Công sở", description: "Áo sơ mi dài tay, ngắn tay thời trang công sở" },
-      { name: "Áo thun & Polo", description: "Áo thun cotton, polo basic, oversize năng động" },
-      { name: "Quần jean & Kaki", description: "Quần dài jean, kaki chino, quần short dạo phố" },
-      { name: "Áo khoác & Blazer", description: "Blazer nam, áo khoác bomber, áo gió dù cao cấp" },
-      { name: "Phụ kiện thời trang", description: "Thắt lưng da, ví da, nón và phụ kiện nam" },
+      { name: "Áo sơ mi & Công sở", desc: "Áo sơ mi dài tay, ngắn tay thời trang công sở" },
+      { name: "Áo thun & Polo", desc: "Áo thun cotton, polo basic, oversize năng động" },
+      { name: "Quần jean & Kaki", desc: "Quần dài jean, kaki chino, quần short dạo phố" },
+      { name: "Áo khoác & Blazer", desc: "Blazer nam, áo khoác bomber, áo gió dù cao cấp" },
+      { name: "Phụ kiện thời trang", desc: "Thắt lưng da, ví da, nón và phụ kiện nam" },
     ];
 
     const categories = [];

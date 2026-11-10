@@ -4,14 +4,16 @@ import { ApiResponse } from "./api.config";
 export interface Category {
   _id: string;
   name: string;
+  desc?: string;
   description?: string;
-  isActive: boolean;
+  isActive?: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface CreateCategoryRequest {
   name: string;
+  desc?: string;
   description?: string;
 }
 
@@ -22,6 +24,7 @@ export interface CategoryStats {
 
 export interface UpdateCategoryRequest {
   name?: string;
+  desc?: string;
   description?: string;
   isActive?: boolean;
 }
