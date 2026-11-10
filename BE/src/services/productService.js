@@ -29,12 +29,25 @@ const getPublicIdFromUrl = (url) => {
 
 const create = async (data) => {
   try {
+    let normalizedBarcode = data.barcode?.trim();
+    if (normalizedBarcode) {
+      const existingProduct = await Product.findProductByBarcode(normalizedBarcode);
+      if (existingProduct) {
+        throw new ApiError(400, `Mã sản phẩm (Barcode) "${normalizedBarcode}" đã tồn tại`);
+      }
+    } else {
+      normalizedBarcode = await Product.generateNextBarcode();
+    }
+
     // Validate category exists
     await Category.findCategoryById(data.categoryId);
-    const product = await Product.createProduct(data);
+    const product = await Product.createProduct({
+      ...data,
+      barcode: normalizedBarcode,
+    });
     return product;
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 
@@ -50,6 +63,14 @@ const getAllPaginated = async (options = {}) => {
   try {
     return await Product.findAllProductsPaginated(options);
       } catch (error) {
+    throw new Error(error.message || error);
+  }
+};
+
+const getNextBarcode = async () => {
+  try {
+    return await Product.generateNextBarcode();
+  } catch (error) {
     throw new Error(error.message || error);
   }
 };
@@ -248,6 +269,17 @@ const update = async (id, data) => {
     // Strip out any branch-specific fields that shouldn't be here
     const { branchId, productCode, importPrice, ...cleanData } = data;
 
+    if (cleanData.barcode !== undefined) {
+      cleanData.barcode = cleanData.barcode.trim();
+      if (!cleanData.barcode) {
+        throw new ApiError(400, "Mã sản phẩm (Barcode / ID) không được để trống");
+      }
+      const existingByBarcode = await Product.findProductByBarcode(cleanData.barcode);
+      if (existingByBarcode && existingByBarcode._id.toString() !== id.toString()) {
+        throw new ApiError(400, `Mã sản phẩm (Barcode) "${cleanData.barcode}" đã được sử dụng cho sản phẩm khác`);
+      }
+    }
+
     // Validate category if updating
     if (cleanData.categoryId) {
       await Category.findCategoryById(cleanData.categoryId);
@@ -283,6 +315,15 @@ const update = async (id, data) => {
     // Update product
     const updatedProduct = await Product.updateProduct(id, cleanData);
 
+    // Sync productCode in BranchProduct when barcode (ID) changes
+    if (cleanData.barcode !== undefined) {
+      await BranchProduct.updateMany(
+        { "products.productId": id },
+        { $set: { "products.$[elem].productCode": cleanData.barcode } },
+        { arrayFilters: [{ "elem.productId": id }] }
+      );
+    }
+
     // CRITICAL: If Product.status (global status) is being updated,
     // cascade the change to ALL BranchProduct.status (branch-specific statuses)
     if (cleanData.status !== undefined) {
@@ -296,7 +337,7 @@ const update = async (id, data) => {
 
     return updatedProduct;
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 
@@ -314,7 +355,28 @@ const updateSalePrice = async (id, salePrice) => {
 const remove = async (id) => {
   try {
     const product = await Product.findById(id);
-    if (product && product.images && product.images.length > 0) {
+    if (!product) {
+      throw new ApiError(404, "Không tìm thấy sản phẩm");
+    }
+
+    // Check if any branch still has positive stock for this product
+    const branchWithStock = await BranchProduct.findOne({
+      products: {
+        $elemMatch: {
+          productId: product._id,
+          stock: { $gt: 0 },
+        },
+      },
+    }).lean();
+
+    if (branchWithStock) {
+      throw new ApiError(
+        400,
+        "Không thể xóa sản phẩm đang còn tồn kho tại chi nhánh. Vui lòng xuất/điều chỉnh tồn kho về 0 hoặc ngừng kinh doanh sản phẩm."
+      );
+    }
+
+    if (product.images && product.images.length > 0) {
       const publicIds = product.images
         .map((url) => getPublicIdFromUrl(url))
         .filter((id) => id !== null);
@@ -324,9 +386,11 @@ const remove = async (id) => {
       }
     }
     
-    return await Product.deleteProduct(id);
+    const deleted = await Product.deleteProduct(id);
+    await BranchProduct.removeProductFromAllBranches(id);
+    return deleted;
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 
@@ -338,6 +402,24 @@ const removeMany = async (ids) => {
 
     // Find all products to be deleted to get their images
     const products = await Product.find({ _id: { $in: ids } });
+    const productObjectIds = products.map((p) => p._id);
+
+    // Check if any branch still has positive stock for these products
+    const branchWithStock = await BranchProduct.findOne({
+      products: {
+        $elemMatch: {
+          productId: { $in: productObjectIds },
+          stock: { $gt: 0 },
+        },
+      },
+    }).lean();
+
+    if (branchWithStock) {
+      throw new ApiError(
+        400,
+        "Không thể xóa sản phẩm đang còn tồn kho tại chi nhánh. Vui lòng điều chỉnh tồn kho về 0 hoặc chuyển trạng thái ngừng bán."
+      );
+    }
     
     // Collect all image URLs from all products
     const allImageUrls = products
@@ -355,9 +437,14 @@ const removeMany = async (ids) => {
       }
     }
 
-    return await Product.deleteManyProducts(ids);
+    const result = await Product.deleteManyProducts(ids);
+    await BranchProduct.updateMany(
+      {},
+      { $pull: { products: { productId: { $in: productObjectIds } } } }
+    );
+    return result;
   } catch (error) {
-    throw new Error(error.message || error);
+    throw error instanceof ApiError ? error : new Error(error.message || error);
   }
 };
 
@@ -365,6 +452,7 @@ export const productService = {
   create,
   getAll,
   getAllPaginated,
+  getNextBarcode,
   getStats,
   getCategoryStats,
   getById,

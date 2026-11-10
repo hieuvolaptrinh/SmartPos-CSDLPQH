@@ -128,15 +128,9 @@ export function ProductDetailModal({
               <p className="font-medium">{product.productId?.unit || "—"}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Mã vạch</p>
-              <p className="font-medium font-mono">{product.productId?.barcode || "—"}</p>
+              <p className="text-sm text-muted-foreground">Mã vạch (ID)</p>
+              <p className="font-medium font-mono">{product.productId?.barcode || product.productCode || "—"}</p>
             </div>
-            {!product.isAggregated && (
-              <div className="space-y-1">
-                <p className="text-sm text-muted-foreground">Mã hàng</p>
-                <p className="font-medium font-mono">{product.productCode || "—"}</p>
-              </div>
-            )}
             {product.isAggregated && product.branchCount && (
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">Số chi nhánh</p>

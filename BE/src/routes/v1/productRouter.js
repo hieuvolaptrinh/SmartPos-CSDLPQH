@@ -9,6 +9,7 @@ const Router = express.Router();
 Router.use(authMiddleware);
 
 // Get routes - inject branchId cho staff để lấy giá theo chi nhánh
+Router.get("/next-barcode", productController.getNextBarcode);
 Router.get("/stats", productController.getStats);
 Router.get("/stats/category", productController.getCategoryStats);
 Router.get("/", productController.getAll);

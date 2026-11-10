@@ -51,6 +51,19 @@ const getAll = async (req, res, next) => {
   }
 };
 
+const getNextBarcode = async (req, res, next) => {
+  try {
+    const barcode = await productService.getNextBarcode();
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get next barcode successfully",
+      data: { barcode },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getStats = async (req, res, next) => {
   try {
     const stats = await productService.getStats();
@@ -192,6 +205,7 @@ const removeMany = async (req, res, next) => {
 export const productController = {
   create,
   getAll,
+  getNextBarcode,
   getStats,
   getCategoryStats,
   getById,

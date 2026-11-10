@@ -185,9 +185,10 @@ export default function CreateImportReceiptPage() {
     try {
       let createdProduct: Product | undefined;
 
-      // Check if it's inventory creation (admin with branch selected)
+      // Check if it's inventory creation (with branch selected)
       const inventoryData = data as InventoryProductFormData;
-      if (isAdmin && inventoryData.branchId) {
+      const targetBranchId = inventoryData.branchId || selectedBranch || user?.branchId;
+      if (targetBranchId) {
         // Create product + stock
         const noteVal = inventoryData.note || inventoryData.desc;
         await stockService.createProductWithStock({
@@ -200,8 +201,7 @@ export default function CreateImportReceiptPage() {
           desc: noteVal,
           note: noteVal,
           images: inventoryData.images,
-          branchId: inventoryData.branchId,
-          productCode: inventoryData.productCode,
+          branchId: targetBranchId,
           salePrice: inventoryData.currentSalePrice, // Giá bán chi nhánh = giá niêm yết
           importPrice: inventoryData.importPrice,
         });
@@ -351,11 +351,11 @@ export default function CreateImportReceiptPage() {
     setImportItems((prev) =>
       prev.map((item) =>
         item.productId === productId
-          ? { 
-              ...item, 
-              importPrice: Math.max(0, newPrice),
-              isImportPriceManual: true, // Mark as manually entered
-            }
+          ? {
+            ...item,
+            importPrice: Math.max(0, newPrice),
+            isImportPriceManual: true, // Mark as manually entered
+          }
           : item,
       ),
     );

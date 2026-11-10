@@ -283,7 +283,7 @@ export default function Page() {
         ? item.productId.currentSalePrice
         : item.salePrice,
       lastImportPrice: isAggregated ? 0 : item.lastImportPrice || 0,
-      productCode: isAggregated ? "" : item.productCode || "",
+      stock: isAggregated ? 0 : (item.stock ?? 0),
       branchId: isAggregated ? "" : extractedBranchId,
       note: item.note || "",
       desc: item.note || item.productId?.desc || "",
@@ -345,7 +345,6 @@ export default function Page() {
           const updateData: any = {
             salePrice: invData.currentSalePrice,
             lastImportPrice: invData.importPrice,
-            productCode: invData.productCode,
             note: noteVal,
           };
 
@@ -387,7 +386,10 @@ export default function Page() {
           inventoryData.note !== undefined
             ? inventoryData.note
             : inventoryData.desc;
-        if (isAdmin && inventoryData.branchId) {
+        const targetBranchId =
+          inventoryData.branchId || (!isAdmin ? user?.branchId : filterBranchId);
+
+        if (canEditProduct && targetBranchId) {
           await stockService.createProductWithStock({
             name: inventoryData.name,
             barcode: inventoryData.barcode,
@@ -398,8 +400,7 @@ export default function Page() {
             desc: noteVal,
             note: noteVal,
             images: inventoryData.images,
-            branchId: inventoryData.branchId,
-            productCode: inventoryData.productCode,
+            branchId: targetBranchId,
             salePrice: inventoryData.currentSalePrice,
             importPrice: inventoryData.importPrice,
             stock: inventoryData.quantity, // Initial stock quantity
@@ -512,9 +513,9 @@ export default function Page() {
       {
         id: "productId.barcode",
         accessorFn: (row) => row.productId?.barcode,
-        header: "Mã vạch",
+        header: "Mã vạch (ID)",
         cell: ({ row }) => {
-          const barcode = row.original.productId?.barcode;
+          const barcode = row.original.productId?.barcode || row.original.productCode;
           if (!barcode) {
             return <span className="text-xs text-muted-foreground">---</span>;
           }
@@ -533,24 +534,6 @@ export default function Page() {
         },
         size: 150,
       },
-      ...(!showBranchCountColumn
-        ? [
-            {
-              accessorKey: "productCode",
-              header: "Mã hàng",
-              cell: ({ row }: { row: { original: IBranchProduct } }) => {
-                const productCode = row.original.productCode;
-                return (
-                  <span className="font-mono text-sm">
-                    {productCode || (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </span>
-                );
-              },
-            } as ColumnDef<IBranchProduct>,
-          ]
-        : []),
       {
         id: "productId.categoryId",
         accessorFn: (row) => row.productId?.categoryId,
@@ -604,8 +587,9 @@ export default function Page() {
           const stock = row.getValue("stock") as number;
 
           if (showBranchCountColumn) {
+            const minStockThreshold = row.original.minStock ?? 10;
             const isOutOfStock = stock <= 0;
-            const isLow = !isOutOfStock && stock <= 5;
+            const isLow = !isOutOfStock && stock <= minStockThreshold;
             return (
               <div className="flex items-center gap-2">
                 <span
@@ -869,7 +853,7 @@ export default function Page() {
         columns={columns}
         data={data}
         filterCol="productId"
-        filterPlaceholder="Tìm theo tên, mã vạch hoặc mã hàng..."
+        filterPlaceholder="Tìm theo tên hoặc mã vạch (ID)..."
         serverPagination={pagination}
         onPageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
         onSearch={setSearchTerm}
@@ -912,11 +896,10 @@ export default function Page() {
         categories={categories}
         onSubmit={handleProductFormSubmit}
         isSubmitting={isSubmitting}
-        // Chỉ hiện inventory fields khi tạo mới và là admin
-        // HOẶC khi đang edit specific branch product (để sửa giá bán/giá nhập)
         isInventoryMode={!editingProduct || !!editingBranchProductId}
         branches={branches}
         isAdmin={isAdmin}
+        defaultBranchId={isAdmin ? filterBranchId : user?.branchId}
         // Aggregated edit mode: chỉ cho sửa thông tin chung, không cho sửa giá
         isAggregatedEdit={!!editingProduct && !editingBranchProductId}
       />

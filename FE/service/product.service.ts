@@ -76,6 +76,14 @@ export interface ProductStats {
 
 const productService = {
   /**
+   * Lấy mã Barcode (ID) tự tăng tiếp theo
+   * GET /api/v1/product/next-barcode
+   */
+  getNextBarcode: async (): Promise<ApiResponse<{ barcode: string }>> => {
+    return apiGet<{ barcode: string }>("/product/next-barcode");
+  },
+
+  /**
    * Lấy thống kê sản phẩm
    * GET /api/v1/product/stats
    */
