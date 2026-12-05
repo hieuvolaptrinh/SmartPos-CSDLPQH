@@ -1,0 +1,5 @@
+services:
+  backend:
+    image: smartpos-backend:${SMARTPOS_RELEASE_TAG:?Set SMARTPOS_RELEASE_TAG}
+  frontend:
+    image: smartpos-frontend:${SMARTPOS_RELEASE_TAG:?Set SMARTPOS_RELEASE_TAG}

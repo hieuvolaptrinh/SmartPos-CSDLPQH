@@ -1,105 +1,92 @@
 name: SmartPOS CI/CD
 
 on:
+  pull_request:
+    branches: [main, production]
   push:
     branches: [production]
   workflow_dispatch:
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  validate:
+    name: Stage 1 - Validate Compose and deploy script
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Deploy lên VPS
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose configuration
+        env:
+          SMARTPOS_RELEASE_TAG: ci
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml -f deploy/compose.release.yml config --quiet
+
+      - name: Check Bash syntax
+        run: bash -n deploy/vps.sh
+
+  build:
+    name: Stage 2 - Build ${{ matrix.service }} image
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker build
+        env:
+          SERVICE: ${{ matrix.service }}
+          SMARTPOS_RELEASE_TAG: ci
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml -f deploy/compose.release.yml build "$SERVICE"
+
+  deploy:
+    name: Stage 3 - Deploy and verify on VPS
+    needs: build
+    if: github.ref == 'refs/heads/production' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: smartpos-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy production release
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          DEPLOY_COMMIT: ${{ github.sha }}
+          RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           password: ${{ secrets.PASSWORD }}
           port: ${{ secrets.PORT }}
-          command_timeout: 30m
+          command_timeout: 40m
+          envs: DEPLOY_COMMIT,RELEASE_ID
           script: |
-            set -e  # Dừng script ngay nếu có lỗi
-
+            set -eo pipefail
             cd /root/SmartPos-CSDLPQH
+            deploy_root=/root/smartpos-deploy
 
-            # Lưu commit hiện tại để rollback nếu cần
-            PREVIOUS_COMMIT=$(git rev-parse HEAD)
-            echo "📌 Commit hiện tại: $PREVIOUS_COMMIT"
+            mkdir -p "$deploy_root"
+            exec 9>"$deploy_root/deploy.lock"
+            flock -w 180 9
 
-            # Hàm rollback
-            rollback() {
-              echo "🔄 ========== BẮT ĐẦU ROLLBACK =========="
-              echo "⏪ Đang rollback về commit: $PREVIOUS_COMMIT"
-              
-              cd /root/SmartPos-CSDLPQH
-              git reset --hard $PREVIOUS_COMMIT
-              
-              # Rebuild và restart với code cũ
-              docker compose stop frontend backend || true
-              docker compose rm -f frontend backend || true
-              docker compose build backend frontend
-              docker compose up -d backend
-              sleep 5
-              docker compose up -d frontend
-              sleep 5
-              
-              echo "✅ Rollback hoàn tất!"
-              echo "🔄 ========== ROLLBACK XONG =========="
-              exit 1
-            }
+            git fetch --no-tags origin production
+            if [ "$(git rev-parse FETCH_HEAD)" != "$DEPLOY_COMMIT" ]; then
+              echo "Skipping $DEPLOY_COMMIT because production has moved."
+              exit 0
+            fi
 
-            # Bắt lỗi và tự động rollback
-            trap 'rollback' ERR
-
-            echo "========== BẮT ĐẦU DEPLOY =========="
-
-            # Cập nhật code từ remote
-            echo "📥 Đang pull code mới..."
-            git fetch origin production
-            git checkout production
-            git reset --hard origin/production
-            NEW_COMMIT=$(git rev-parse HEAD)
-            echo "✅ Pull code thành công! Commit mới: $NEW_COMMIT"
-
-
-            # Dừng và xóa container cũ
-            echo "🛑 Đang dừng containers cũ..."
-            docker compose stop frontend backend || true
-            docker compose rm -f frontend backend || true
-            echo "✅ Đã dọn dẹp containers cũ!"
-
-            # Dọn images cũ và build lại
-            echo "🔨 Đang build images mới..."
-            docker image prune -f
-            docker compose build backend frontend
-            echo "✅ Build images thành công!"
-
-            # Khởi động các dịch vụ
-            echo "⚙️ Đang khởi động Backend..."
-            docker compose up -d backend
-            sleep 5
-
-            echo "🌐 Đang khởi động Frontend..."
-            docker compose up -d frontend
-            sleep 5
-
-            # Health check - nếu fail sẽ trigger rollback
-            echo "🏥 Đang kiểm tra health..."
-            docker compose ps
-
-            # Kiểm tra backend API
-            echo "🔍 Kiểm tra Backend API..."
-            curl -sf http://localhost:8081/v1/status > /dev/null
-            echo "✅ Backend health check OK!"
-
-            # Kiểm tra frontend
-            echo "🔍 Kiểm tra Frontend..."
-            curl -sf http://localhost:3000 > /dev/null
-            echo "✅ Frontend health check OK!"
-
-            # Tắt trap vì đã thành công
-            trap - ERR
-
-            echo "========== ✅ DEPLOY HOÀN TẤT =========="
-            echo "📌 Deployed commit: $NEW_COMMIT"
+            git show "$DEPLOY_COMMIT:deploy/vps.sh" | bash -s -- "$deploy_root" "$DEPLOY_COMMIT" "$RELEASE_ID"
