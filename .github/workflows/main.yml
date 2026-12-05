@@ -1,8 +1,6 @@
 name: SmartPOS CI/CD
 
 on:
-  pull_request:
-    branches: [main, production]
   push:
     branches: [production]
   workflow_dispatch:
@@ -13,6 +11,7 @@ permissions:
 jobs:
   validate:
     name: Stage 1 - Validate Compose and deploy script
+    if: github.ref == 'refs/heads/production'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,7 +54,6 @@ jobs:
   deploy:
     name: Stage 3 - Deploy and verify on VPS
     needs: build
-    if: github.ref == 'refs/heads/production' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
