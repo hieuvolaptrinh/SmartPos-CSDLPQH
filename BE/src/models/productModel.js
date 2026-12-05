@@ -22,9 +22,9 @@ const productSchema = new mongoose.Schema(
     },
     barcode: {
       type: Schema.Types.String,
+      required: [true, "Barcode (Product ID) is required!"],
       trim: true,
       unique: true,
-      sparse: true,
     },
     unit: {
       type: Schema.Types.String,
@@ -72,8 +72,34 @@ productSchema.statics = {
     return { total, active, inactive };
   },
 
+  async generateNextBarcode() {
+    const products = await this.find({ barcode: /^SP\d+$/i })
+      .select("barcode")
+      .lean();
+    let maxNum = 0;
+    for (const p of products) {
+      const num = parseInt(String(p.barcode).replace(/^SP/i, ""), 10);
+      if (!Number.isNaN(num) && num > maxNum) {
+        maxNum = num;
+      }
+    }
+    let nextNum = maxNum + 1;
+    let candidate = `SP${String(nextNum).padStart(3, "0")}`;
+    while (await this.exists({ barcode: candidate })) {
+      nextNum += 1;
+      candidate = `SP${String(nextNum).padStart(3, "0")}`;
+    }
+    return candidate;
+  },
+
   async createProduct(data) {
-    const product = new this(data);
+    const payload = { ...data };
+    if (!payload.barcode || !String(payload.barcode).trim()) {
+      payload.barcode = await this.generateNextBarcode();
+    } else {
+      payload.barcode = String(payload.barcode).trim();
+    }
+    const product = new this(payload);
     await product.save();
     return product;
   },

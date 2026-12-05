@@ -18,7 +18,7 @@ const create = async (req, res, next) => {
     const validData = await createSchema.validateAsync(req.body, { abortEarly: false });
     
     // Map description to desc if present
-    if (validData.description && !validData.desc) {
+    if (validData.description !== undefined && validData.desc === undefined) {
       validData.desc = validData.description;
     }
     
@@ -36,7 +36,7 @@ const update = async (req, res, next) => {
     const validData = await updateSchema.validateAsync(req.body, { abortEarly: false });
     
     // Map description to desc if present
-    if (validData.description && !validData.desc) {
+    if (validData.description !== undefined && validData.desc === undefined) {
       validData.desc = validData.description;
     }
     

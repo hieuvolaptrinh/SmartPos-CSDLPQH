@@ -17,7 +17,10 @@ const mapRowToProduct = (row, rowIndex) => {
   
   const barcode = getCellValue(row, [
     "ma vach", "mã vạch",
-    "barcode"
+    "barcode",
+    "ma hang", "mã hàng",
+    "ma san pham", "mã sản phẩm",
+    "id"
   ]);
   
   const name = getCellValue(row, [
@@ -54,6 +57,10 @@ const mapRowToProduct = (row, rowIndex) => {
 
 const validateProductData = (product, rowIndex) => {
   const errors = [];
+
+  if (!product.barcode || !String(product.barcode).trim()) {
+    errors.push(`Dòng ${rowIndex + 2}: Thiếu mã sản phẩm (Barcode / ID)`);
+  }
 
   if (!product.categoryName) {
     errors.push(`Dòng ${rowIndex + 2}: Thiếu tên loại sản phẩm`);

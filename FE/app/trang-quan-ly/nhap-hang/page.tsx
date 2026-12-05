@@ -632,13 +632,13 @@ export default function Page() {
                   <p className="font-medium mb-1">Lưu ý</p>
                   <ul className="list-disc list-inside space-y-1">
                     <li>Chỉ có thể đánh dấu lỗi trong vòng 1 tiếng sau khi tạo phiếu</li>
-                    <li>Hàng sẽ được hoàn lại vào kho (cho phép tồn kho âm nếu cần)</li>
+                    <li>Hệ thống không cho phép tồn kho âm (chỉ hoàn tác khi lô nhập chưa xuất bán)</li>
                   </ul>
                 </div>
               </div>
             </div>
             <p className="text-sm text-muted-foreground">
-              Hệ thống sẽ tự động hoàn lại số lượng hàng vào kho. Tồn kho có thể âm nếu hàng đã được bán.
+              Hệ thống sẽ thu hồi lô hàng đã nhập khỏi kho. Nếu hàng trong lô này đã được xuất bán, vui lòng hoàn hàng về kho trước khi đánh dấu lỗi.
             </p>
             <div className="space-y-2">
               <Label>Lý do đánh dấu lỗi <span className="text-destructive">*</span></Label>

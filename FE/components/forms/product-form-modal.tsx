@@ -56,7 +56,8 @@ const productSchema = z.object({
     .max(200, "Tên sản phẩm tối đa 200 ký tự"),
   barcode: z
     .string()
-    .max(50, "Mã vạch tối đa 50 ký tự")
+    .trim()
+    .max(50, "Mã Barcode tối đa 50 ký tự")
     .optional()
     .or(z.literal("")),
   categoryId: z.string().min(1, "Vui lòng chọn loại sản phẩm"),
@@ -65,15 +66,14 @@ const productSchema = z.object({
   status: z.enum(["active", "inactive"]),
   desc: z.string().max(1000, "Mô tả tối đa 1000 ký tự").optional(),
   images: z.array(z.string()).optional(),
-  // Inventory mode fields (admin only)
+  // Inventory mode fields
   branchId: z.string().optional(),
-  productCode: z
-    .string()
-    .max(50, "Mã hàng tối đa 50 ký tự")
-    .optional()
-    .or(z.literal("")),
   importPrice: z.coerce.number().min(0, "Giá nhập không được âm").optional(),
-  quantity: z.coerce.number().min(0, "Số lượng không được âm").optional(),
+  quantity: z.coerce
+    .number()
+    .int("Số lượng tồn kho phải là số nguyên")
+    .min(0, "Số lượng tồn kho không được âm")
+    .optional(),
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
@@ -81,7 +81,6 @@ type ProductFormData = z.infer<typeof productSchema>;
 // Extended data type cho inventory mode
 export interface InventoryProductFormData extends CreateProductRequest {
   branchId?: string;
-  productCode?: string;
   importPrice?: number;
   quantity?: number;
 }
@@ -156,8 +155,8 @@ export function ProductFormModal({
   const [isCheckingBarcode, setIsCheckingBarcode] = React.useState(false);
   const [existingProduct, setExistingProduct] = React.useState<Product | null>(null);
 
-  // Show inventory fields only in inventory mode AND for admin AND NOT in aggregated edit
-  const showInventoryFields = isInventoryMode && isAdmin && !isAggregatedEdit;
+  // Show inventory fields in inventory mode AND NOT in aggregated edit
+  const showInventoryFields = isInventoryMode && !isAggregatedEdit;
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
@@ -171,7 +170,6 @@ export function ProductFormModal({
       desc: "",
       images: [],
       branchId: "",
-      productCode: "",
       importPrice: 0,
       quantity: 0,
     },
@@ -196,7 +194,6 @@ export function ProductFormModal({
           desc: product.desc || "",
           images: product.images || [],
           branchId: defaultBranchId || (product as any).branchId || "",
-          productCode: (product as any).productCode || "",
           importPrice:
             (product as any).importPrice ||
             (product as any).lastImportPrice ||
@@ -206,7 +203,7 @@ export function ProductFormModal({
       } else {
         form.reset({
           name: "",
-          barcode: "",
+          barcode: "Đang tạo mã...",
           categoryId: "",
           unit: "cái",
           currentSalePrice: 0,
@@ -214,10 +211,21 @@ export function ProductFormModal({
           desc: "",
           images: [],
           branchId: defaultBranchId || "",
-          productCode: "",
           importPrice: 0,
           quantity: 0,
         });
+        productService
+          .getNextBarcode()
+          .then((res) => {
+            if (res.data?.barcode) {
+              form.setValue("barcode", res.data.barcode);
+            } else {
+              form.setValue("barcode", "");
+            }
+          })
+          .catch(() => {
+            form.setValue("barcode", "");
+          });
       }
     } else {
       // Clean up blob URLs when modal closes
@@ -233,56 +241,22 @@ export function ProductFormModal({
     }
   }, [open, product, form, defaultBranchId]);
 
-  // Check if barcode already exists (only for new products, not import mode)
-  React.useEffect(() => {
-    const checkBarcodeExists = async () => {
-      // Only check when:
-      // 1. Not in edit mode (creating new product)
-      // 2. Not in import mode (barcode is already scanned from external)
-      // 3. Barcode is not empty
-      // 4. Modal is open
-      if (isEditMode || isImportMode || !debouncedBarcode?.trim() || !open) {
-        setExistingProduct(null);
-        return;
-      }
-
-      // Skip if barcode is same as current product's barcode (when editing)
-      if (product?.barcode === debouncedBarcode.trim()) {
-        setExistingProduct(null);
-        return;
-      }
-
-      setIsCheckingBarcode(true);
-      try {
-        const response = await productService.getByBarcode(debouncedBarcode.trim());
-        if (response.data) {
-          setExistingProduct(response.data);
-          toast.warning(
-            `Mã barcode "${debouncedBarcode}" đã tồn tại cho sản phẩm "${response.data.name}"`,
-            {
-              duration: 5000,
-              description: "Bạn có thể sử dụng sản phẩm đã có hoặc đổi mã barcode khác.",
-            }
-          );
-        } else {
-          setExistingProduct(null);
-        }
-      } catch {
-        // Barcode not found = OK to use
-        setExistingProduct(null);
-      } finally {
-        setIsCheckingBarcode(false);
-      }
-    };
-
-    checkBarcodeExists();
-  }, [debouncedBarcode, isEditMode, isImportMode, open, product?.barcode]);
-
   const onFormSubmit = async (values: ProductFormData) => {
     try {
+      const rawBarcode = values.barcode?.trim();
+      const normalizedBarcode =
+        rawBarcode && rawBarcode !== "Đang tạo mã..." ? rawBarcode : undefined;
+
+      const resolvedBranchId = values.branchId || defaultBranchId;
+
       // Validation cho inventory mode
-      if (showInventoryFields && !values.branchId) {
+      if (showInventoryFields && !isEditMode && !resolvedBranchId) {
         toast.error("Vui lòng chọn chi nhánh!");
+        return;
+      }
+
+      if (values.quantity !== undefined && values.quantity < 0) {
+        toast.error("Số lượng tồn kho không được phép âm!");
         return;
       }
 
@@ -319,7 +293,7 @@ export function ProductFormModal({
         );
       }
 
-      // Prepare clean data based on mode
+      // Prepare clean data based on mode (use barcode as the single product ID)
       if (isAggregatedEdit) {
         // Aggregated edit: Only send common product fields, NO pricing/inventory fields
         const cleanData: InventoryProductFormData = {
@@ -327,11 +301,10 @@ export function ProductFormModal({
           categoryId: values.categoryId,
           unit: values.unit,
           currentSalePrice: 0, // Not used in aggregated edit
-          barcode: values.barcode || undefined,
+          barcode: normalizedBarcode,
           desc: values.desc || undefined,
           images: imageUrls.length > 0 ? imageUrls : undefined,
           status: values.status,
-          productCode: values.productCode || undefined,
           // Explicitly exclude pricing and inventory fields
         };
         await onSubmit(cleanData);
@@ -342,7 +315,7 @@ export function ProductFormModal({
           categoryId: values.categoryId,
           unit: values.unit,
           currentSalePrice: values.currentSalePrice,
-          barcode: values.barcode || undefined,
+          barcode: normalizedBarcode,
           desc: values.desc || undefined,
           images: imageUrls.length > 0 ? imageUrls : undefined,
           status: values.status,
@@ -350,10 +323,8 @@ export function ProductFormModal({
 
         // branchId only for create mode (can't change branch after creation)
         if (!isEditMode) {
-          cleanData.branchId = values.branchId;
+          cleanData.branchId = resolvedBranchId;
         }
-        // productCode, importPrice and quantity can be updated
-        cleanData.productCode = values.productCode || undefined;
         cleanData.importPrice = values.importPrice || undefined;
         cleanData.quantity = values.quantity;
 
@@ -365,7 +336,7 @@ export function ProductFormModal({
           categoryId: values.categoryId,
           unit: values.unit,
           currentSalePrice: values.currentSalePrice,
-          barcode: values.barcode || undefined,
+          barcode: normalizedBarcode,
           desc: values.desc || undefined,
           images: imageUrls.length > 0 ? imageUrls : undefined,
           status: values.status,
@@ -472,8 +443,8 @@ export function ProductFormModal({
 
                 {/* Right Column: Detailed Form */}
                 <div className="space-y-6">
-                  {/* Section: Branch Selection (Inventory Mode Only - Hide in Edit Mode) */}
-                  {showInventoryFields && !isEditMode && (
+                  {/* Section: Branch Selection (Inventory Mode Admin Only - Hide in Edit Mode) */}
+                  {showInventoryFields && isAdmin && !isEditMode && (
                     <div className="space-y-4">
                       <div className="flex items-center gap-2 pb-1.5 border-b border-border/50">
                         <div className="w-7 h-7 rounded bg-blue-100 dark:bg-blue-950/30 flex items-center justify-center">
@@ -558,95 +529,29 @@ export function ProductFormModal({
                         )}
                       </div>
 
-                      {/* Barcode Field */}
+                      {/* Barcode (ID) Field - Tự động tăng & hiển thị chỉ đọc */}
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="barcode"
                           className="text-xs font-medium"
                         >
-                          Mã Barcode
-                          {isImportMode && (
-                            <span className="ml-2 text-muted-foreground">
-                              (từ máy quét)
-                            </span>
-                          )}
+                          Mã Barcode (ID)
+                          <span className="ml-2 text-muted-foreground text-[10px]">
+                            {isImportMode
+                              ? "(từ máy quét)"
+                              : "(tự động cấp)"}
+                          </span>
                         </Label>
                         <div className="relative">
                           <Input
                             id="barcode"
                             {...form.register("barcode")}
-                            placeholder="Nhập hoặc quét mã barcode..."
-                            readOnly={isImportMode}
-                            className={cn(
-                              "h-10 text-sm transition-all focus:ring-2 focus:ring-primary/20 pr-10",
-                              isImportMode && "bg-muted font-mono",
-                              form.formState.errors.barcode &&
-                                "border-destructive focus:ring-destructive/20",
-                              existingProduct && !isEditMode && !isImportMode &&
-                                "border-amber-500 focus:ring-amber-500/20",
-                            )}
+                            readOnly
+                            tabIndex={-1}
+                            className="h-10 text-sm font-mono font-semibold bg-muted text-foreground cursor-not-allowed focus-visible:ring-0"
                           />
-                          {isCheckingBarcode && (
-                            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
-                          )}
-                          {!isCheckingBarcode && existingProduct && !isEditMode && !isImportMode && (
-                            <AlertTriangle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-amber-500" />
-                          )}
                         </div>
-                        {form.formState.errors.barcode && (
-                          <p className="text-[11px] font-medium text-destructive mt-1 flex items-center gap-1">
-                            <Info className="w-2.5 h-2.5" />
-                            {form.formState.errors.barcode.message}
-                          </p>
-                        )}
-                        {/* Warning when barcode already exists */}
-                        {existingProduct && !isEditMode && !isImportMode && (
-                          <div className="mt-2 p-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
-                            <p className="text-xs font-medium text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
-                              <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
-                              Mã barcode này đã được sử dụng!
-                            </p>
-                            <div className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-300 space-y-0.5">
-                              <p><strong>Sản phẩm:</strong> {existingProduct.name}</p>
-                              <p><strong>Giá bán:</strong> {existingProduct.currentSalePrice?.toLocaleString("vi-VN")} VNĐ</p>
-                            </div>
-                            <p className="mt-1.5 text-[10px] text-amber-600 dark:text-amber-400 italic">
-                              💡 Nếu sản phẩm đã tồn tại, bạn không cần tạo mới. Hãy đóng form và tìm kiếm sản phẩm này.
-                            </p>
-                          </div>
-                        )}
                       </div>
-
-                      {/* Product Code (Inventory Mode or Aggregated Edit) */}
-                      {(showInventoryFields || isAggregatedEdit) && (
-                        <div className="space-y-1.5">
-                          <Label
-                            htmlFor="productCode"
-                            className="text-xs font-medium"
-                          >
-                            Mã hàng
-                            {showInventoryFields && (
-                              <span className="ml-2 text-muted-foreground text-[10px]">
-                                (theo chi nhánh - SKU riêng)
-                              </span>
-                            )}
-                            {isAggregatedEdit && (
-                              <span className="ml-2 text-muted-foreground text-[10px]">
-                                (mã nội bộ)
-                              </span>
-                            )}
-                          </Label>
-                          <div className="relative">
-                            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                              id="productCode"
-                              {...form.register("productCode")}
-                              placeholder="VD: SP001, CAFE-001..."
-                              className="h-10 pl-10 text-sm font-mono transition-all focus:ring-2 focus:ring-primary/20"
-                            />
-                          </div>
-                        </div>
-                      )}
 
                       <div className="grid grid-cols-[70%_1fr] gap-1.5">
                         {/* Category Field */}
@@ -905,7 +810,12 @@ export function ProductFormModal({
                 </Button>
                 <Button
                   type="submit"
-                  disabled={isSubmitting || isUploadingImage}
+                  disabled={
+                    isSubmitting ||
+                    isUploadingImage ||
+                    isCheckingBarcode ||
+                    (!!existingProduct && !isEditMode && !isImportMode)
+                  }
                   className="px-6 h-9 text-xs bg-primary hover:bg-primary/90 shadow shadow-primary/20 flex-1 sm:flex-initial gap-1.5"
                 >
                   {isSubmitting || isUploadingImage ? (

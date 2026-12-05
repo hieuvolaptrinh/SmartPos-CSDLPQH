@@ -34,47 +34,47 @@ export const API_ROUTES = {
   },
 
   USERS: {
-    LIST: "/users",
-    DETAIL: (id: string) => `/users/${id}`,
-    CREATE: "/users",
-    UPDATE: (id: string) => `/users/${id}`,
-    DELETE: (id: string) => `/users/${id}`,
+    LIST: "/user",
+    DETAIL: (id: string) => `/user/${id}`,
+    CREATE: "/user",
+    UPDATE: (id: string) => `/user/${id}`,
+    DELETE: (id: string) => `/user/${id}`,
   },
 
   BRANCHES: {
-    LIST: "/branches",
-    DETAIL: (id: string) => `/branches/${id}`,
-    CREATE: "/branches",
-    UPDATE: (id: string) => `/branches/${id}`,
-    DELETE: (id: string) => `/branches/${id}`,
+    LIST: "/branch",
+    DETAIL: (id: string) => `/branch/${id}`,
+    CREATE: "/branch",
+    UPDATE: (id: string) => `/branch/${id}`,
+    DELETE: (id: string) => `/branch/${id}`,
   },
 
   CATEGORIES: {
-    LIST: "/categories",
-    DETAIL: (id: string) => `/categories/${id}`,
-    CREATE: "/categories",
-    UPDATE: (id: string) => `/categories/${id}`,
-    DELETE: (id: string) => `/categories/${id}`,
+    LIST: "/category",
+    DETAIL: (id: string) => `/category/${id}`,
+    CREATE: "/category",
+    UPDATE: (id: string) => `/category/${id}`,
+    DELETE: (id: string) => `/category/${id}`,
   },
 
   PRODUCTS: {
-    LIST: "/products",
-    DETAIL: (id: string) => `/products/${id}`,
-    CREATE: "/products",
-    UPDATE: (id: string) => `/products/${id}`,
-    DELETE: (id: string) => `/products/${id}`,
+    LIST: "/product",
+    DETAIL: (id: string) => `/product/${id}`,
+    CREATE: "/product",
+    UPDATE: (id: string) => `/product/${id}`,
+    DELETE: (id: string) => `/product/${id}`,
   },
 
   RECEIPTS: {
-    LIST: "/receipts",
-    DETAIL: (id: string) => `/receipts/${id}`,
-    CREATE: "/receipts",
+    LIST: "/receipt",
+    DETAIL: (id: string) => `/receipt/${id}`,
+    CREATE: "/receipt",
   },
 
   IMPORT_RECEIPTS: {
-    LIST: "/import-receipts",
-    DETAIL: (id: string) => `/import-receipts/${id}`,
-    CREATE: "/import-receipts",
+    LIST: "/import-receipt",
+    DETAIL: (id: string) => `/import-receipt/${id}`,
+    CREATE: "/import-receipt",
   },
 
   STOCK: {

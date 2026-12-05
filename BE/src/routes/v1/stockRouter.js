@@ -51,10 +51,11 @@ Router.get(
   branchProductController.checkAvailability,
 );
 
-// Admin only - Update min stock
+// Admin & Manager - Update min stock
 Router.patch(
   "/branch/:branchId/product/:productId/min-stock",
-  authorize("admin"),
+  authorize("admin", "manager"),
+  checkBranchAccess,
   branchProductController.setMinStock,
 );
 
@@ -68,10 +69,10 @@ Router.get(
 // Create stock report (Staff & Manager)
 Router.post("/", authorize("manager", "staff"), branchProductController.create);
 
-// Create product with stock for specific branch (Admin only)
+// Create product with stock for specific branch (Admin & Manager)
 Router.post(
   "/with-product",
-  authorize("admin"),
+  authorize("admin", "manager"),
   branchProductController.createProductWithStock,
 );
 
