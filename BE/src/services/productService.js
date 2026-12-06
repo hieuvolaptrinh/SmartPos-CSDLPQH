@@ -209,13 +209,13 @@ const getByBarcode = async (barcode, branchId = null) => {
   }
 };
 
-const getByName = async (name, branchId = null) => {
+const getByName = async (name, branchId = null, inStockOnly = false, branchOnly = false) => {
   try {
     if (!name?.trim()) {
       throw new ApiError(400, "Search name is required!");
     }
     
-    const products = await Product.findProductsByName(name, branchId);
+    const products = await Product.findProductsByName(name, branchId, inStockOnly, branchOnly);
     
     // Nếu có branchId, lấy thông tin giá và tồn kho từ BranchProduct
     if (branchId?.trim() && products.length > 0) {

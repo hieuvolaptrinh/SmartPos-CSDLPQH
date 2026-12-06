@@ -21,22 +21,22 @@ export function LandingHeader() {
 
         {/* Compact Single-line Navigation Links */}
         <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-slate-600 whitespace-nowrap">
-          <a href="#channels" className="hover:text-blue-600 transition-colors">
+          <a href="#channels" className="hover:text-primary transition-colors">
             Giải pháp
           </a>
-          <a href="#workflow" className="hover:text-blue-600 transition-colors">
+          <a href="#workflow" className="hover:text-primary transition-colors">
             Quy trình
           </a>
-          <a href="#features" className="hover:text-blue-600 transition-colors">
+          <a href="#features" className="hover:text-primary transition-colors">
             Tính năng
           </a>
-          <a href="#compare" className="hover:text-blue-600 transition-colors">
+          <a href="#compare" className="hover:text-primary transition-colors">
             So sánh
           </a>
-          <a href="#calculator" className="hover:text-blue-600 transition-colors">
+          <a href="#calculator" className="hover:text-primary transition-colors">
             Hiệu quả
           </a>
-          <a href="#faq" className="hover:text-blue-600 transition-colors">
+          <a href="#faq" className="hover:text-primary transition-colors">
             Hỏi đáp
           </a>
         </nav>
@@ -45,14 +45,14 @@ export function LandingHeader() {
         <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
           <Link
             href="/dang-nhap"
-            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:text-blue-600 px-3.5 py-1.5 border border-slate-200 hover:border-blue-600 bg-white rounded-lg transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:text-primary px-3.5 py-1.5 border border-slate-200 hover:border-primary bg-white rounded-lg transition-colors"
           >
             <LogIn className="h-3.5 w-3.5" />
             <span>Đăng nhập</span>
           </Link>
           <Link
             href="/dang-nhap"
-            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-4 py-1.5 rounded-lg transition-colors shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-white bg-primary hover:bg-primary px-4 py-1.5 rounded-lg transition-colors shadow-xs"
           >
             <span>Vào ca làm việc</span>
             <ArrowRight className="h-3.5 w-3.5" />

@@ -195,6 +195,7 @@ export function ProductSearchInput({
                         )}
                         <span>•</span>
                         <span>{formatPrice(product.currentSalePrice)}</span>
+                        {product.stock != null && <span>{product.stock === 0 ? "Hết hàng" : `Tồn kho: ${product.stock} ${product.unit ?? ""}`}</span>}
                       </div>
                     </div>
                   </button>

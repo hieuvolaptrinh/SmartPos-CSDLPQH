@@ -10,29 +10,26 @@ export function RoiCalculator() {
   return (
     <section id="calculator" className="scroll-mt-20 py-16 md:py-24 bg-slate-50 border-b border-slate-200/80">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5 space-y-4 text-left">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50 border border-blue-200 px-3 py-1 rounded-full ">
-              Định lượng giá trị vận hành
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mt-3">
+            <h2 className="mb-10 text-center text-balance text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               Doanh nghiệp tiết kiệm được bao nhiêu với SmartPOS?
             </h2>
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-4 text-left">
             <p className="text-slate-600 text-sm leading-relaxed">
               Kéo thanh trượt để ước lượng số giờ làm việc được giải phóng cho thu ngân và chi phí giảm thiểu mỗi tháng khi áp dụng thanh toán số tự động.
             </p>
 
             <div className="pt-2 space-y-2.5 text-xs text-slate-700">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span>Cắt giảm 100% thời gian kiểm tra sao kê ngân hàng</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span>Triệt tiêu hoàn toàn rủi ro khách chuyển sai số tiền</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span>Tốc độ phục vụ khách hàng nhanh hơn gấp 2.5 lần</span>
               </div>
             </div>
@@ -45,7 +42,7 @@ export function RoiCalculator() {
                 <label className="text-xs font-bold text-slate-800 uppercase">
                   Số đơn hàng trung bình mỗi ngày:
                 </label>
-                <span className="text-lg font-bold text-blue-600 bg-blue-50 border border-blue-200 px-3.5 py-1 rounded-lg shadow-2xs">
+                <span className="text-lg font-bold text-primary bg-primary/5 border border-primary/25 px-3.5 py-1 rounded-lg shadow-2xs">
                   {ordersPerDay} đơn/ngày
                 </span>
               </div>
@@ -57,7 +54,7 @@ export function RoiCalculator() {
                 step="10"
                 value={ordersPerDay}
                 onChange={(e) => setOrdersPerDay(Number(e.target.value))}
-                className="w-full h-2 bg-slate-200 appearance-none cursor-pointer accent-blue-600 rounded-full"
+                className="w-full h-2 bg-slate-200 appearance-none cursor-pointer accent-primary rounded-full"
               />
               <div className="flex justify-between text-[11px] text-slate-400 mt-1.5">
                 <span>30 đơn</span>
@@ -73,7 +70,7 @@ export function RoiCalculator() {
                 <span className="text-[11px] font-semibold text-slate-500 uppercase">
                   Thời gian đối soát tiết kiệm
                 </span>
-                <p className="text-2xl font-bold text-blue-600 mt-1">
+                <p className="text-2xl font-bold text-primary mt-1">
                   {Math.round((ordersPerDay * 0.7 * 30) / 60)} giờ
                 </p>
                 <span className="text-xs text-slate-500">mỗi tháng cho nhân viên</span>
@@ -106,7 +103,7 @@ export function RoiCalculator() {
               </span>
               <Link
                 href="/dang-nhap"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg transition-colors shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary text-white font-semibold text-xs rounded-lg transition-colors shadow-xs"
               >
                 <span>Trải nghiệm ngay</span>
                 <ArrowRight className="h-4 w-4" />

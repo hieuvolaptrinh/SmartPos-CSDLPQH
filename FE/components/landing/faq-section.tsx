@@ -28,11 +28,8 @@ export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-20 py-16 md:py-24 bg-slate-50 border-b border-slate-200/80">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold text-blue-600 uppercase tracking-widest bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
-            Giải đáp thắc mắc
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-3 tracking-tight">
+        <div className="text-center mb-12">
+          <h2 className="text-center text-balance text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
             Câu hỏi thường gặp về SmartPOS
           </h2>
         </div>
@@ -44,7 +41,7 @@ export function FaqSection() {
               <div key={index} className="p-5 sm:p-6">
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : index)}
-                  className="w-full flex items-center justify-between text-left gap-4 hover:text-blue-600 transition-colors"
+                  className="w-full flex items-center justify-between text-left gap-4 hover:text-primary transition-colors"
                 >
                   <span className="font-bold text-base text-slate-900">
                     {faq.q}

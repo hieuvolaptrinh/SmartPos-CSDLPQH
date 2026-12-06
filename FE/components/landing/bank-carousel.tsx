@@ -34,7 +34,7 @@ export function BankCarousel() {
             {[...bankLogos, ...bankLogos].map((bank, index) => (
               <div
                 key={`${bank.file}-${index}`}
-                className="bg-white border border-slate-200/90 rounded-xl px-4 py-2 flex items-center justify-center h-12 w-32 shrink-0 hover:border-blue-500 transition-colors shadow-2xs"
+                className="bg-white border border-slate-200/90 rounded-xl px-4 py-2 flex items-center justify-center h-12 w-32 shrink-0 hover:border-primary transition-colors shadow-2xs"
                 title={bank.name}
               >
                 <Image

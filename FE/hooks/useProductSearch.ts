@@ -23,6 +23,7 @@ export function useProductSearch({
       const searchBranchId = isAdmin && branchId ? branchId : undefined;
       const response = await productService.search({
         name: term,
+        branchOnly: true,
         branchId: searchBranchId,
       });
       return response.success && response.data ? response.data : [];

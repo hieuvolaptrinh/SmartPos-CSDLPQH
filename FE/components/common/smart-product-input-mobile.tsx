@@ -333,7 +333,7 @@ export function SmartProductInputMobile({
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-sm leading-tight mb-1">{product.name}</p>
                 <p className="text-xs text-muted-foreground mb-1">
-                  {product.barcode || "Không có mã"} • {product.unit}
+                  {product.barcode || "Không có mã"} • {product.stock === 0 ? "Hết hàng" : product.stock != null ? `Tồn kho: ${product.stock} ${product.unit ?? ""}` : product.unit}
                 </p>
                 <span className="text-sm font-semibold text-primary">
                   {formatCurrency(product.salePrice ?? product.currentSalePrice)}

@@ -383,6 +383,7 @@ export default function CreateReceiptPage() {
           {/* Search Section */}
           <div className="bg-muted/50 rounded-lg p-4 mb-4">
             <SmartProductInput
+              key={selectedBranch}
               onProductSelect={addProduct}
               searchFn={searchProducts}
               placeholder="Tìm kiếm theo tên hoặc mã sản phẩm..."
