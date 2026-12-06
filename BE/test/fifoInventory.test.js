@@ -209,7 +209,7 @@ test("manual receipt service ignores injected totals and completed status", asyn
   assert.equal(receipt.status, "pending");
 });
 
-test("Excel requires a purchase price and a positive integer quantity", async () => {
+test("Excel requires a purchase price and a nonnegative integer quantity", async () => {
   const buffer = rows => {
     const book = xlsx.utils.book_new();
     xlsx.utils.book_append_sheet(book, xlsx.utils.json_to_sheet(rows), "Import");
@@ -217,11 +217,12 @@ test("Excel requires a purchase price and a positive integer quantity", async ()
   };
   const preview = await importReceiptService.previewImportReceipt(buffer([
     { "Tên hàng": "A", "Nhóm hàng": "Test", "Số lượng": 1 },
-    { "Tên hàng": "B", "Nhóm hàng": "Test", "Số lượng": 0, "Giá vốn": 10000 },
+    { "Tên hàng": "B", "Nhóm hàng": "Test", "Số lượng": -1, "Giá vốn": 10000 },
   ]));
   assert.ok(preview.validationErrors.some(e => e.includes("Giá vốn")));
-  assert.ok(preview.validationErrors.some(e => e.includes("nguyên dương")));
+  assert.ok(preview.validationErrors.some(e => e.includes("nguyên không âm")));
   const valid = await importReceiptService.previewImportReceipt(buffer([
+    { "Tên hàng": "C", "Nhóm hàng": "Test", "Số lượng": 0, "Giá vốn": 10000 },
     { "Tên hàng": "A", "Nhóm hàng": "Test", "Số lượng": 10, "Giá vốn": 10000 },
     { "Tên hàng": "B", "Nhóm hàng": "Test", "Số lượng": 10, "Giá vốn": 20000 },
   ]));

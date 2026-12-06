@@ -5,10 +5,24 @@
 
 /* ================================================
    SmartPOS Design System
-   Primary: #0A73FF (Blue)
+   Primary: #1E90FF (Blue)
    Style: Minimal, clean, high contrast
    Bo góc: 8-12px cards, 10px buttons
 ================================================ */
+
+@theme {
+  --color-blue-50: #f0f8ff;
+  --color-blue-100: #e1f0ff;
+  --color-blue-200: #bfdeff;
+  --color-blue-300: #91c8ff;
+  --color-blue-400: #5caeff;
+  --color-blue-500: var(--primary);
+  --color-blue-600: var(--primary);
+  --color-blue-700: #096abf;
+  --color-blue-800: #095599;
+  --color-blue-900: #104578;
+  --color-blue-950: #0a2b4c;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -75,8 +89,8 @@
   --popover: #ffffff;
   --popover-foreground: #111827;
 
-  /* Primary - Blue #0A73FF */
-  --primary: #0a73ff;
+  /* Primary - Blue #1E90FF */
+  --primary: #1E90FF;
   --primary-foreground: #ffffff;
 
   /* Secondary - xám nhạt */
@@ -89,7 +103,7 @@
 
   /* Accent - highlight nhẹ */
   --accent: #eff6ff;
-  --accent-foreground: #0a73ff;
+  --accent-foreground: var(--primary);
 
   /* Destructive - Red */
   --destructive: #ef4444;
@@ -99,11 +113,11 @@
   --input: #e2e8f0;
 
   /* Ring - focus state */
-  --ring: #0a73ff;
+  --ring: var(--primary);
 
   /* Chart colors - Blue palette */
-  --chart-1: #0a73ff;
-  --chart-2: #3b8fff;
+  --chart-1: var(--primary);
+  --chart-2: var(--color-blue-400);
   --chart-3: #6babff;
   --chart-4: #9bc7ff;
   --chart-5: #cbe3ff;
@@ -113,23 +127,23 @@
   --success-foreground: #ffffff;
   --warning: #f59e0b;
   --warning-foreground: #ffffff;
-  --info: #0a73ff;
+  --info: var(--primary);
   --info-foreground: #ffffff;
 
   /* Payment methods - phân biệt rõ màu sắc hình thức thanh toán */
   --payment-cash: #10b981;
-  --payment-transfer: #0a73ff;
+  --payment-transfer: var(--primary);
   --payment-card: #8b5cf6;
 
   /* Sidebar */
   --sidebar: #ffffff;
   --sidebar-foreground: #111827;
-  --sidebar-primary: #0a73ff;
+  --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #eff6ff;
-  --sidebar-accent-foreground: #0a73ff;
+  --sidebar-accent-foreground: var(--primary);
   --sidebar-border: #e2e8f0;
-  --sidebar-ring: #0a73ff;
+  --sidebar-ring: var(--primary);
 
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -150,7 +164,7 @@
   --popover: #1e293b;
   --popover-foreground: #f8fafc;
 
-  --primary: #3b8fff;
+  --primary: #1E90FF;
   --primary-foreground: #ffffff;
 
   --secondary: #334155;
@@ -160,16 +174,16 @@
   --muted-foreground: #94a3b8;
 
   --accent: #1e3a5f;
-  --accent-foreground: #3b8fff;
+  --accent-foreground: var(--primary);
 
   --destructive: #f87171;
 
   --border: #334155;
   --input: #334155;
 
-  --ring: #3b8fff;
+  --ring: var(--primary);
 
-  --chart-1: #3b8fff;
+  --chart-1: var(--primary);
   --chart-2: #60a5fa;
   --chart-3: #93c5fd;
   --chart-4: #bfdbfe;
@@ -177,21 +191,21 @@
 
   --success: #34d399;
   --warning: #fbbf24;
-  --info: #3b8fff;
+  --info: var(--primary);
 
   /* Payment methods - Dark mode */
   --payment-cash: #34d399;
-  --payment-transfer: #3b8fff;
+  --payment-transfer: var(--primary);
   --payment-card: #a78bfa;
 
   --sidebar: #1e293b;
   --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #3b8fff;
+  --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #1e3a5f;
-  --sidebar-accent-foreground: #3b8fff;
+  --sidebar-accent-foreground: var(--primary);
   --sidebar-border: #334155;
-  --sidebar-ring: #3b8fff;
+  --sidebar-ring: var(--primary);
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);

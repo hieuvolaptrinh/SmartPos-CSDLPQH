@@ -86,7 +86,7 @@ export function ProductSearch({
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{product.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {product.barcode || "Không có mã"} • {product.unit}
+                  {product.barcode || "Không có mã"} • {product.stock === 0 ? "Hết hàng" : product.stock != null ? `Tồn kho: ${product.stock} ${product.unit ?? ""}` : product.unit}
                 </p>
               </div>
               <span className="text-sm font-medium text-primary">

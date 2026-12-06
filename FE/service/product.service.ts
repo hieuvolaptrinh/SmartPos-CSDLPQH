@@ -48,6 +48,8 @@ export interface UpdatePriceRequest {
 }
 
 export interface SearchProductParams {
+  inStockOnly?: boolean;
+  branchOnly?: boolean;
   name?: string; // Search by name or barcode
   categoryId?: string;
   branchId?: string; // Optional: để lấy giá theo chi nhánh
@@ -136,6 +138,9 @@ const productService = {
     if (params.name) queryParams.append("name", params.name);
     if (params.categoryId) queryParams.append("categoryId", params.categoryId);
     if (params.branchId) queryParams.append("branchId", params.branchId);
+
+    if (params.branchOnly) queryParams.set("branchOnly", "true");
+    if (params.inStockOnly) queryParams.set("inStockOnly", "true");
 
     return apiGet<Product[]>(`/product/search?${queryParams.toString()}`);
   },

@@ -33,7 +33,7 @@ const mapRowToReceiptItem = (row, rowIndex) => {
 
   // Parse numeric values
   const parsedSalePrice = salePrice ? parseFloat(String(salePrice).replace(/[^\d.-]/g, "")) : 0;
-  const parsedQuantity = quantity ? parseFloat(String(quantity).replace(/[^\d.-]/g, "")) : 0;
+  const parsedQuantity = quantity ? Number(quantity.replace(/^(\d{1,3}(?:,\d{3})+)$/, value => value.replace(/,/g, ""))) : NaN;
   const parsedImportPrice = importPrice !== undefined && String(importPrice).trim() !== "" ? parseFloat(String(importPrice).replace(/[^\d.-]/g, "")) : NaN;
 
   // Parse images - handle both comma and newline separators
@@ -76,7 +76,7 @@ const validateItemData = (item, rowIndex) => {
   for (const [field, label] of [["importPrice", "Giá vốn"], ["salePrice", "Giá bán"], ["quantity", "Số lượng"]]) {
     if (!Number.isFinite(item[field]) || item[field] < 0) errors.push(`Dòng ${rowIndex + 2}: ${label} phải là số hợp lệ và không được âm`);
   }
-  if (!Number.isInteger(item.quantity) || item.quantity <= 0) errors.push(`Dòng ${rowIndex + 2}: Số lượng phải là số nguyên dương`);
+  if (!Number.isInteger(item.quantity) || item.quantity < 0) errors.push(`Dòng ${rowIndex + 2}: Số lượng phải là số nguyên không âm`);
   if (!Number.isFinite(item.quantity * item.importPrice)) errors.push(`Dòng ${rowIndex + 2}: Thành tiền không hợp lệ`);
   return errors;
 };

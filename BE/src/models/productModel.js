@@ -182,7 +182,9 @@ productSchema.statics = {
   /**
    * Tìm sản phẩm theo tên, barcode hoặc productCode (nếu có branchId)
    */
-  async findProductsByName(searchTerm, branchId = null) {
+  async findProductsByName(searchTerm, branchId = null, inStockOnly = false, branchOnly = false) {
+    if ((branchOnly || inStockOnly) && !branchId) return [];
+    const filter = {};
     const searchRegex = new RegExp(searchTerm, "i");
     const conditions = [{ name: searchRegex }, { barcode: searchRegex }];
 
@@ -197,9 +199,12 @@ productSchema.statics = {
         const branchDoc = await BranchProduct.findOne({
           branchId: branchObjectId,
         })
-          .select("products.productId products.productCode")
+          .select(inStockOnly ? "products.productId products.productCode products.stock" : "products.productId products.productCode")
           .lean();
 
+        if (branchOnly || inStockOnly) {
+          filter._id = { $in: (branchDoc?.products ?? []).filter(p => !inStockOnly || p.stock > 0).map(p => p.productId) };
+        }
         if (branchDoc?.products?.length) {
           const matchedIds = branchDoc.products
             .filter((p) => p.productCode && searchRegex.test(p.productCode))
@@ -210,11 +215,12 @@ productSchema.statics = {
           }
         }
       } catch {
+        if (branchOnly || inStockOnly) throw new Error("Unable to load branch inventory");
         // Lỗi query BranchProduct - tiếp tục search bình thường
       }
     }
 
-    return this.find({ $or: conditions })
+    return this.find({ ...filter, $or: conditions })
       .populate("categoryId", "name")
       .limit(20)
       .lean();

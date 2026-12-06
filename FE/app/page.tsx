@@ -8,14 +8,13 @@ import { WorkflowSection } from "@/components/landing/workflow-section";
 import { FeaturesMatrix } from "@/components/landing/features-matrix";
 import { ComparisonSection } from "@/components/landing/comparison-section";
 import { RoiCalculator } from "@/components/landing/roi-calculator";
-import { SecurityBanner } from "@/components/landing/security-banner";
 import { FaqSection } from "@/components/landing/faq-section";
 import { CtaSection } from "@/components/landing/cta-section";
 import { LandingFooter } from "@/components/landing/footer";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white antialiased">
+    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-primary selection:text-white antialiased">
       {/* 1. Header Navigation */}
       <LandingHeader />
 
@@ -43,9 +42,6 @@ export default function LandingPage() {
 
         {/* 9. Interactive ROI Calculator */}
         <RoiCalculator />
-
-        {/* 10. Security & Compliance Badges */}
-        <SecurityBanner />
 
         {/* 11. Frequently Asked Questions */}
         <FaqSection />

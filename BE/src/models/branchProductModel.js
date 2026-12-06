@@ -895,7 +895,7 @@ branchProductSchema.statics = {
         throw new ApiError(409, "Phiếu nhập đã được cập nhật vào kho");
       }
       items.forEach((item, index) => {
-        if (!Number.isInteger(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.importPrice) || item.importPrice < 0) {
+        if (!Number.isInteger(item.quantity) || item.quantity < 0 || !Number.isFinite(item.importPrice) || item.importPrice < 0) {
           throw new ApiError(400, "Số lượng hoặc giá nhập không hợp lệ");
         }
         const defaultCode = barcodeMap.get(String(item.productId)) || "";
@@ -906,6 +906,7 @@ branchProductSchema.statics = {
           products.push(product);
         }
         initializeLots(product);
+        if (item.quantity === 0) return;
         product.stockLots.push(makeLot(item.quantity, item.importPrice, {
           lotId: String(receiptId) + ":" + index, importReceiptId: receiptId, receivedAt, source: "import",
         }));
@@ -921,7 +922,7 @@ branchProductSchema.statics = {
   async bulkDecreaseStock(branchId, items, receiptId) {
     if (!receiptId) throw new ApiError(400, "Thiếu phiếu nhập để hoàn tác lô FIFO");
     const { doc } = await mutateInventory(this, branchId, products => {
-      for (const productId of new Set(items.map(i => String(i.productId)))) {
+      for (const productId of new Set(items.filter(i => i.quantity !== 0).map(i => String(i.productId)))) {
         removeImportLots(findInventoryProduct(products, productId), receiptId);
       }
     });

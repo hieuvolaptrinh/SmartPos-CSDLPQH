@@ -21,7 +21,7 @@ export function LandingFooter() {
             <p className="text-xs text-slate-400 leading-relaxed">
               SmartPOS Internal Management System. Nền tảng quản lý bán hàng, tồn kho và đối soát thanh toán VietQR tự động không qua trung gian.
             </p>
-            <div className="text-xs text-blue-400 font-medium">
+            <div className="text-xs text-primary font-medium">
               &bull; Status: Tất cả dịch vụ hoạt động bình thường
             </div>
           </div>

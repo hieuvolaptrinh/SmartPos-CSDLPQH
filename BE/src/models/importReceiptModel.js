@@ -18,8 +18,8 @@ const importProductSchema = new mongoose.Schema(
     },
     quantity: {
       type: Number,
-      default: 0,
-      min: 1,
+      required: true,
+      min: 0,
       validate: Number.isInteger,
     },
     importPrice: {

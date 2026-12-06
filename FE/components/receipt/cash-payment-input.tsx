@@ -25,6 +25,7 @@ export function CashPaymentInput({
   onCustomerPaidChange,
   onEnterPress,
 }: CashPaymentInputProps) {
+  const inputId = React.useId();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [inputValue, setInputValue] = React.useState<string>("");
   const suggestions = React.useMemo(
@@ -91,11 +92,13 @@ export function CashPaymentInput({
     <div className="space-y-3" onClick={(e) => e.stopPropagation()} data-no-autofocus>
       {/* Input tiền khách đưa */}
       <div className="space-y-1.5">
-        <Label className="text-sm text-muted-foreground">
+        <Label htmlFor={inputId} className="text-sm font-medium">
           Tiền khách đưa (nghìn đồng)
         </Label>
-        <div className="relative flex items-center">
+        <div className="flex items-baseline gap-0 rounded-lg border border-input bg-background px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
           <Input
+            id={inputId}
+            aria-label="Tiền khách đưa (nghìn đồng)"
             ref={inputRef}
             type="text"
             inputMode="decimal"
@@ -104,10 +107,10 @@ export function CashPaymentInput({
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             onFocus={(e) => e.stopPropagation()}
-            className="pr-16 text-right text-lg font-semibold h-11"
+            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 text-right text-lg font-semibold tabular-nums shadow-none focus-visible:ring-0 md:text-lg"
             autoComplete="off"
           />
-          <span className="absolute right-3 text-base text-muted-foreground font-medium">
+          <span aria-hidden="true" className="pointer-events-none shrink-0 text-lg font-semibold tabular-nums">
             .000đ
           </span>
         </div>
@@ -121,7 +124,8 @@ export function CashPaymentInput({
             type="button"
             variant={customerPaid === amount ? "default" : "outline"}
             size="sm"
-            className="h-9 px-3 text-sm font-medium"
+            aria-pressed={customerPaid === amount}
+            className="h-9 rounded-full px-4 text-sm font-semibold tabular-nums"
             onClick={(e) => {
               e.stopPropagation();
               handleSuggestionClick(amount);

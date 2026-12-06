@@ -1,6 +1,9 @@
 import { StatusCodes } from "http-status-codes";
 import { productService } from "../services/productService.js";
 
+const getLookupBranchId = (req) =>
+  req.user.role === "admin" ? req.query.branchId : req.user.branchId;
+
 const create = async (req, res, next) => {
   try {
     const product = await productService.create(req.body);
@@ -93,7 +96,7 @@ const getCategoryStats = async (req, res, next) => {
 
 const getById = async (req, res, next) => {
   try {
-    const { branchId } = req.query;
+    const branchId = getLookupBranchId(req);
     const product = await productService.getById(req.params.id, branchId);
     res.status(StatusCodes.OK).json({
       success: true,
@@ -107,7 +110,7 @@ const getById = async (req, res, next) => {
 
 const getByBarcode = async (req, res, next) => {
   try {
-    const { branchId } = req.query;
+    const branchId = getLookupBranchId(req);
     const product = await productService.getByBarcode(req.params.barcode, branchId);
     res.status(StatusCodes.OK).json({
       success: true,
@@ -121,8 +124,9 @@ const getByBarcode = async (req, res, next) => {
 
 const search = async (req, res, next) => {
   try {
-    const { name, branchId } = req.query;
-    const products = await productService.getByName(name, branchId);
+    const { name } = req.query;
+    const branchId = getLookupBranchId(req);
+    const products = await productService.getByName(name, branchId, req.query.inStockOnly === "true", req.query.branchOnly === "true");
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Search products successfully",

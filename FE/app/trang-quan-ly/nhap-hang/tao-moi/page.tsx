@@ -15,6 +15,7 @@ import importReceiptService, {
 } from "@/service/import-receipt.service";
 import branchService, { Branch } from "@/service/branch.service";
 import categoryService, { Category } from "@/service/category.service";
+import { useProductSearch } from "@/hooks/useProductSearch";
 import { useAuthContext } from "@/contexts/auth-context";
 import { ROUTES } from "@/configs/routes.config";
 import {
@@ -191,7 +192,7 @@ export default function CreateImportReceiptPage() {
       if (targetBranchId) {
         // Create product + stock
         const noteVal = inventoryData.note || inventoryData.desc;
-        await stockService.createProductWithStock({
+        const result = await stockService.createProductWithStock({
           name: inventoryData.name,
           barcode: inventoryData.barcode,
           categoryId: inventoryData.categoryId,
@@ -206,23 +207,7 @@ export default function CreateImportReceiptPage() {
           importPrice: inventoryData.importPrice,
         });
 
-        // After creation, we need to fetch the product details to add to import list
-        // Since createProductWithStock might return void or different structure,
-        // we'll try to fetch by barcode or search
-        const searchRes = await productService.search({
-          name: inventoryData.name,
-        });
-        if (searchRes.success && searchRes.data && searchRes.data.length > 0) {
-          // Find the one we just created (best effort match)
-          createdProduct =
-            searchRes.data.find((p) => p.barcode === inventoryData.barcode) ||
-            searchRes.data[0];
-        } else if (inventoryData.barcode) {
-          const barcodeRes = await productService.getByBarcode(
-            inventoryData.barcode,
-          );
-          if (barcodeRes.success) createdProduct = barcodeRes.data;
-        }
+        createdProduct = result.data?.product ?? null;
       } else {
         // Normal creation
         const response = await productService.create(
@@ -267,28 +252,7 @@ export default function CreateImportReceiptPage() {
     }
   };
 
-  const handleSearch = React.useCallback(
-    async (term: string) => {
-      if (!term?.trim()) return [];
-
-      try {
-        // Admin: dùng selectedBranch để lấy lastImportPrice
-        // Staff/Manager: undefined (middleware tự inject branchId)
-        const branchId = isAdmin && selectedBranch ? selectedBranch : undefined;
-
-        const response = await productService.search({
-          name: term,
-          branchId,
-        });
-
-        return response.success && response.data ? response.data : [];
-      } catch (error) {
-        console.error("Search error:", error);
-        return [];
-      }
-    },
-    [isAdmin, selectedBranch],
-  );
+  const { searchProducts } = useProductSearch({ branchId: selectedBranch, isAdmin });
 
   const handleProductSelect = React.useCallback(
     (product: Product) => {
@@ -510,8 +474,9 @@ export default function CreateImportReceiptPage() {
           {/* Search Section */}
           <div className="bg-muted/50 rounded-lg p-4 mb-4">
             <SmartProductInput
+              key={isAdmin ? selectedBranch : user?.branchId}
               onProductSelect={handleProductSelect}
-              searchFn={handleSearch}
+              searchFn={searchProducts}
               placeholder="Tìm kiếm theo tên hoặc mã sản phẩm..."
               autoFocus
             />
