@@ -3,3 +3,18 @@ services:
     image: smartpos-backend:${SMARTPOS_RELEASE_TAG:?Set SMARTPOS_RELEASE_TAG}
   frontend:
     image: smartpos-frontend:${SMARTPOS_RELEASE_TAG:?Set SMARTPOS_RELEASE_TAG}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000/', { redirect: 'manual', signal: AbortSignal.timeout(5000) })
+            .then((response) => {
+              if (response.status >= 400) throw new Error('Frontend HTTP ' + response.status);
+              return response.body?.cancel();
+            })
+            .catch((error) => {
+              console.error(error.cause?.message ?? error.message);
+              process.exitCode = 1;
+            });

@@ -20,8 +20,9 @@ compose() (
   cd "$1" || exit
   export SMARTPOS_RELEASE_TAG="${1##*/}"
   shift
+  # Apply the current deployment health check to archived releases as well.
   docker compose --env-file .env -p "$project" \
-    -f docker-compose.yml -f deploy/compose.release.yml "$@"
+    -f docker-compose.yml -f "$release/deploy/compose.release.yml" "$@"
 )
 
 prepare_release() {
@@ -65,12 +66,18 @@ start_release() {
 }
 
 check_health() {
-  curl -fsS --max-time 15 -o /dev/null http://localhost:8081/v1/status &&
-    curl -fsS --max-time 15 -o /dev/null http://localhost:3000
+  curl -fsS --max-time 15 -o /dev/null http://127.0.0.1:8081/v1/status &&
+    curl -fsS --max-time 15 -o /dev/null http://127.0.0.1:3000/
 }
 
 activate() {
   ln -sfnT "$1" "$temporary_link" && mv -Tf "$temporary_link" "$current"
+}
+
+show_health() {
+  compose "$1" ps -a || true
+  docker inspect --format '{{.Name}}{{with .State.Health}}{{range .Log}}{{println}}{{.ExitCode}} {{.Output}}{{end}}{{end}}' \
+    smartpos-backend smartpos-frontend || true
 }
 
 recover() {
@@ -80,7 +87,7 @@ recover() {
   fi
   trap - EXIT
   echo "Deploy failed for $release_id." >&2
-  compose "$release" ps -a || true
+  show_health "$release"
   if [[ -z "$previous" ]]; then
     echo 'No previous release is available for rollback.' >&2
     compose "$release" rm --stop --force backend frontend || true
@@ -88,7 +95,7 @@ recover() {
     echo "Rollback verified for ${previous##*/}." >&2
   else
     echo "Rollback failed for ${previous##*/}." >&2
-    compose "$previous" ps -a || true
+    show_health "$previous"
   fi
   exit "$status"
 }
@@ -100,6 +107,7 @@ if [[ ! -e "$root/shared/.env" ]]; then
 fi
 test -s "$root/shared/.env"
 
+prepare_release "$commit" "$release"
 previous=''
 if [[ -e "$current" || -L "$current" ]]; then
   previous=$(readlink -e "$current")
@@ -119,7 +127,6 @@ if [[ -n "$previous" ]]; then
   fi
 fi
 
-prepare_release "$commit" "$release"
 compose "$release" config --quiet
 compose "$release" build backend frontend
 
