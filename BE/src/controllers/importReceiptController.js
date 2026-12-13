@@ -48,8 +48,13 @@ const getStats = async (req, res, next) => {
 
 const cancel = async (req, res, next) => {
   try {
-    // Pass user for branch validation
-    const receipt = await importReceiptService.cancel(req.params.id, req.user);
+    // Pass user for branch validation and optional cancel reason
+    const cancelReason = req.body?.reason || req.body?.cancelReason || "";
+    const receipt = await importReceiptService.cancel(
+      req.params.id,
+      req.user,
+      cancelReason
+    );
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Import receipt cancelled!",

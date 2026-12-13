@@ -108,6 +108,7 @@ branchProductSchema.statics = {
   async getStats(branchId) {
     const pipeline = [
       { $unwind: "$products" },
+      { $match: { "products.status": { $ne: "inactive" } } },
       {
         $group: {
           _id: null,
@@ -161,6 +162,7 @@ branchProductSchema.statics = {
 
     const pipeline = [
       { $unwind: "$products" },
+      { $match: { "products.status": { $ne: "inactive" } } },
       {
         $group: {
           _id: "$products.productId",

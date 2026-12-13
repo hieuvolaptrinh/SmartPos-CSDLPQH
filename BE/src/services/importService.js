@@ -232,35 +232,43 @@ const importProducts = async (fileBuffer) => {
           processedBarcodes.add(productData.barcode);
         }
 
-        const productPayload = {
-          categoryId: category._id,
-          name: productData.name,
-          barcode: productData.barcode,
-          currentSalePrice: productData.price,
-          images: productData.images,
-          unit: "cái",
-          status: "active",
-          updatedAt: new Date(),
-        };
-
         const existingId = productData.barcode ? existingBarcodeMap.get(productData.barcode) : null;
 
         if (existingId) {
+          // Do not overwrite existing unit, status, or images with defaults/blanks
+          const updatePayload = {
+            categoryId: category._id,
+            name: productData.name,
+            barcode: productData.barcode,
+            currentSalePrice: productData.price,
+            updatedAt: new Date(),
+          };
+          if (Array.isArray(productData.images) && productData.images.length > 0) {
+            updatePayload.images = productData.images;
+          }
           bulkOps.push({
             updateOne: {
               filter: { _id: existingId },
-              update: { $set: productPayload },
+              update: { $set: updatePayload },
             },
           });
           operationProducts.push(productData);
           results.updated++;
         } else {
+          const insertPayload = {
+            categoryId: category._id,
+            name: productData.name,
+            barcode: productData.barcode,
+            currentSalePrice: productData.price,
+            images: productData.images,
+            unit: "cái",
+            status: "active",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          };
           bulkOps.push({
             insertOne: {
-              document: {
-                ...productPayload,
-                createdAt: new Date(),
-              },
+              document: insertPayload,
             },
           });
           operationProducts.push(productData);

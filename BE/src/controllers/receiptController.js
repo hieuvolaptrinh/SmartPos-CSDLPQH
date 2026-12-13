@@ -360,7 +360,10 @@ const handlePayosWebhook = async (req, res, next) => {
 const checkPaymentStatus = async (req, res, next) => {
   try {
     const { orderCode } = req.params;
-    const result = await receiptService.checkPaymentStatus(parseInt(orderCode));
+    const result = await receiptService.checkPaymentStatus(
+      parseInt(orderCode),
+      req.user
+    );
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Payment status retrieved successfully",

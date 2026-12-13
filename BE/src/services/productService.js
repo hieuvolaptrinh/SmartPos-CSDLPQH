@@ -376,18 +376,37 @@ const remove = async (id) => {
       );
     }
 
+    // Referential integrity check: block hard delete if product has any transaction/import/adjustment history
+    const { Receipt } = await import("../models/receiptModel.js");
+    const { ImportReceipt } = await import("../models/importReceiptModel.js");
+    const { StockAdjustment } = await import("../models/stockAdjustmentModel.js");
+    const [hasReceipts, hasImports, hasAdjustments] = await Promise.all([
+      Receipt.exists({ "listProduct.productId": product._id }),
+      ImportReceipt.exists({ "listProduct.productId": product._id }),
+      StockAdjustment.exists({ productId: product._id }),
+    ]);
+    if (hasReceipts || hasImports || hasAdjustments) {
+      throw new ApiError(
+        400,
+        "Không thể xóa sản phẩm đã phát sinh hóa đơn, phiếu nhập hoặc lịch sử kiểm kho. Vui lòng chuyển sản phẩm sang trạng thái Ngừng kinh doanh (Inactive)."
+      );
+    }
+
+    const deleted = await Product.deleteProduct(id);
+    await BranchProduct.removeProductFromAllBranches(id);
+
     if (product.images && product.images.length > 0) {
       const publicIds = product.images
         .map((url) => getPublicIdFromUrl(url))
         .filter((id) => id !== null);
       
       if (publicIds.length > 0) {
-        await cloudinaryService.deleteMultipleImages(publicIds);
+        await cloudinaryService.deleteMultipleImages(publicIds).catch((err) =>
+          console.error("Failed to cleanup Cloudinary images:", err)
+        );
       }
     }
-    
-    const deleted = await Product.deleteProduct(id);
-    await BranchProduct.removeProductFromAllBranches(id);
+
     return deleted;
   } catch (error) {
     throw error instanceof ApiError ? error : new Error(error.message || error);
@@ -418,6 +437,22 @@ const removeMany = async (ids) => {
       throw new ApiError(
         400,
         "Không thể xóa sản phẩm đang còn tồn kho tại chi nhánh. Vui lòng điều chỉnh tồn kho về 0 hoặc chuyển trạng thái ngừng bán."
+      );
+    }
+
+    // Referential integrity check for bulk delete
+    const { Receipt } = await import("../models/receiptModel.js");
+    const { ImportReceipt } = await import("../models/importReceiptModel.js");
+    const { StockAdjustment } = await import("../models/stockAdjustmentModel.js");
+    const [hasReceipts, hasImports, hasAdjustments] = await Promise.all([
+      Receipt.exists({ "listProduct.productId": { $in: productObjectIds } }),
+      ImportReceipt.exists({ "listProduct.productId": { $in: productObjectIds } }),
+      StockAdjustment.exists({ productId: { $in: productObjectIds } }),
+    ]);
+    if (hasReceipts || hasImports || hasAdjustments) {
+      throw new ApiError(
+        400,
+        "Không thể xóa hàng loạt vì có sản phẩm đã phát sinh hóa đơn, phiếu nhập hoặc lịch sử kiểm kho. Vui lòng chuyển trạng thái Ngừng kinh doanh (Inactive)."
       );
     }
     

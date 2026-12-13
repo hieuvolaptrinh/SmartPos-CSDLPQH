@@ -87,6 +87,12 @@ const importReceiptSchema = new mongoose.Schema(
       default: "pending",
     },
     completedAt: { type: Date, default: null },
+    cancelReason: {
+      type: String,
+      trim: true,
+      maxlength: [500, "Cancel reason max 500 characters"],
+      default: "",
+    },
     isError: {
       type: Boolean,
       default: false,

@@ -68,9 +68,9 @@ export const payosService = {
    * Generate unique order code for PayOS
    */
   generateOrderCode() {
-    const timestamp = Date.now();
-    const random = Math.floor(Math.random() * 1000);
-    return parseInt(`${timestamp % 1000000000}${random}`.slice(0, 13), 10);
+    const timestamp = Date.now() % 1000000000;
+    const random = String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+    return parseInt(`${timestamp}${random}`, 10);
   },
 
   /**

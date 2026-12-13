@@ -117,11 +117,8 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
     });
 
     if (validationErrors.length > 0) {
-      // If too many errors, abort early
-      if (validationErrors.length > 20) {
-        const firstErrors = validationErrors.slice(0, 3).join("; ");
-        throw new ApiError(400, `File có quá nhiều lỗi (${validationErrors.length} lỗi). Ví dụ: ${firstErrors}...`);
-      }
+      const firstErrors = validationErrors.slice(0, 5).join("; ");
+      throw new ApiError(400, `File có ${validationErrors.length} lỗi dữ liệu. Ví dụ: ${firstErrors}`);
     }
 
     if (validItems.length === 0) {
@@ -133,9 +130,10 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
     const uniqueCategoryNames = [...new Set(validItems.map(i => i.categoryName))];
     const categoryCache = new Map(); // Name -> Category Document
 
-    // Fetch existing
+    // Fetch existing (escape regex metacharacters)
+    const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existingCats = await Category.find({
-      name: { $in: uniqueCategoryNames.map(n => new RegExp(`^${n}$`, "i")) }
+      name: { $in: uniqueCategoryNames.map(n => new RegExp(`^${escapeRegex(n)}$`, "i")) }
     });
     existingCats.forEach(c => categoryCache.set(c.name.toLowerCase(), c));
 
@@ -153,8 +151,7 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
     const barcodes = validItems.map(i => i.barcode).filter(Boolean);
     const names = validItems.map(i => i.name).filter(Boolean);
 
-    // Escape special regex characters in names
-    const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Reuse escapeRegex declared above
 
     const existingProducts = await Product.find({
       $or: [
@@ -236,8 +233,30 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
       }
     }
 
-    // Bulk Insert New Products
+    // Bulk Insert New Products (auto-generate unique sequential barcodes for rows missing barcode)
     if (productsToCreate.length > 0) {
+      let nextBarcodeNum = null;
+      const usedBarcodes = new Set(
+        productsToCreate
+          .map((p) => (p.barcode ? String(p.barcode).trim().toUpperCase() : null))
+          .filter(Boolean)
+      );
+      for (const productData of productsToCreate) {
+        if (!productData.barcode || !String(productData.barcode).trim()) {
+          if (nextBarcodeNum === null) {
+            const firstGenerated = await Product.generateNextBarcode();
+            nextBarcodeNum = parseInt(String(firstGenerated).replace(/^SP/i, ""), 10);
+          }
+          let candidate = `SP${String(nextBarcodeNum).padStart(3, "0")}`;
+          while (usedBarcodes.has(candidate.toUpperCase())) {
+            nextBarcodeNum += 1;
+            candidate = `SP${String(nextBarcodeNum).padStart(3, "0")}`;
+          }
+          productData.barcode = candidate;
+          usedBarcodes.add(candidate.toUpperCase());
+          nextBarcodeNum += 1;
+        }
+      }
       try {
         const createdProducts = await Product.insertMany(productsToCreate, { ordered: false });
         // Add new products to maps
@@ -260,7 +279,7 @@ const importReceiptFromExcel = async (fileBuffer, branchId, userId) => {
           const recentlyCreated = await Product.find({
             $or: [
               { barcode: { $in: allBarcodes } },
-              { name: { $in: allNames.map(n => new RegExp(`^${n}$`, "i")) } }
+              { name: { $in: allNames.map(n => new RegExp(`^${escapeRegex(n)}$`, "i")) } }
             ]
           }).populate('categoryId', 'name');
           
@@ -413,8 +432,13 @@ const create = async (data, user) => {
     throw new ApiError(400, "Thông tin người dùng không hợp lệ. Vui lòng đăng nhập lại.");
   }
 
-  // Validate branch access
+  // Validate branch access & ensure target branch exists and is active
   validateBranchAccess(user, data.branchId || null, "create import receipt");
+  try {
+    await Branch.findBranchById(data.branchId);
+  } catch {
+    throw new ApiError(400, "Chi nhánh không tồn tại hoặc đã ngưng hoạt động");
+  }
   
   // Validate and enrich listProduct
   if (!data.listProduct || data.listProduct.length === 0) {
@@ -505,7 +529,7 @@ const reverseImport = async (id, user, errorNote, markError = false) => {
     }
     const changes = markError
       ? { status: receipt.status, isError: true, errorNote: errorNote || "", errorMarkedAt: new Date(), errorMarkedBy: user.userId || user._id }
-      : { status: "cancelled" };
+      : { status: "cancelled", ...(errorNote ? { cancelReason: errorNote } : {}) };
     return await ImportReceipt.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
   } catch (error) {
     if (removed) await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, receipt.completedAt || receipt.createdAt);
@@ -514,7 +538,7 @@ const reverseImport = async (id, user, errorNote, markError = false) => {
   }
 };
 
-const cancel = (id, user) => reverseImport(id, user);
+const cancel = (id, user, cancelReason = "") => reverseImport(id, user, cancelReason, false);
 const markAsError = (id, errorNote, user) => reverseImport(id, user, errorNote, true);
 
 const getAllErrorReceiptsPaginated = async (options, user) => {
@@ -527,7 +551,14 @@ const getAllErrorReceipts = async (filter, user) => {
 };
 
 const deleteErrorReceipt = async (id, user) => {
-  // Logic to check permission or if safe to delete
+  const receipt = await ImportReceipt.findById(id);
+  if (!receipt) {
+    throw new ApiError(404, "Receipt not found");
+  }
+  validateBranchAccess(user, receipt.branchId, "delete error import receipt");
+  if (!receipt.isError) {
+    throw new ApiError(400, "Chỉ có thể xóa phiếu nhập đã được đánh dấu lỗi");
+  }
   return await ImportReceipt.deleteErrorReceipt(id);
 };
 
