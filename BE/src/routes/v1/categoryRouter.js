@@ -2,15 +2,16 @@ import express from "express";
 import { categoryController } from "../../controllers/categoryController.js";
 import { categoryValidation } from "../../validations/categoryValidation.js";
 import { authMiddleware, authorize } from "../../middlewares/authMiddleware.js";
+import { injectUserBranch } from "../../middlewares/branchMiddleware.js";
 
 const Router = express.Router();
 
 // Public routes (need auth)
 Router.use(authMiddleware);
 
-// Get routes
-Router.get("/stats", categoryController.getStats);
-Router.get("/", categoryController.getAll);
+// Get routes (branch scoped for stats/list)
+Router.get("/stats", injectUserBranch({ requireBranchForWrite: false }), categoryController.getStats);
+Router.get("/", injectUserBranch({ requireBranchForWrite: false }), categoryController.getAll);
 Router.get("/search", categoryController.search);
 Router.get("/:id", categoryController.getById);
 
@@ -28,15 +29,16 @@ Router.put(
   categoryController.update
 );
 
+// Only Admin can delete global categories
 Router.delete(
   "/:id",
-  authorize("admin", "manager"),
+  authorize("admin"),
   categoryController.remove
 );
 
 Router.post(
   "/delete-many",
-  authorize("admin", "manager"),
+  authorize("admin"),
   categoryController.deleteMany
 );
 

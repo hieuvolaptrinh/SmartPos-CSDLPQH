@@ -21,7 +21,9 @@ const createdNew = async (reqBody, currentUser = null) => {
     }
 
     const effectiveRole = reqBody.role || "staff";
-    if (["manager", "staff"].includes(effectiveRole) && !reqBody.branchId) {
+    if (effectiveRole === "admin") {
+      reqBody.branchId = null;
+    } else if (["manager", "staff"].includes(effectiveRole) && !reqBody.branchId) {
       throw new ApiError(400, "Tài khoản Quản lý (Manager) và Nhân viên (Staff) bắt buộc phải thuộc một chi nhánh");
     }
 
@@ -218,6 +220,9 @@ const updateUser = async (id, data, currentUser = null) => {
     }
 
     const effectiveRole = safeData.role || userToUpdate.role;
+    if (effectiveRole === "admin") {
+      safeData.branchId = null;
+    }
     const effectiveBranchId =
       safeData.branchId !== undefined ? safeData.branchId : userToUpdate.branchId;
 

@@ -449,15 +449,17 @@ export default function Page() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">Quản lý nhập hàng</h1>
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Button
-            variant="outline"
-            onClick={() => setIsImportExcelOpen(true)}
-            className="flex-1 sm:flex-none"
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Nhập Excel</span>
-            <span className="sm:hidden">Nhập</span>
-          </Button>
+          {(isAdmin || isManager) && (
+            <Button
+              variant="outline"
+              onClick={() => setIsImportExcelOpen(true)}
+              className="flex-1 sm:flex-none"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Nhập Excel</span>
+              <span className="sm:hidden">Nhập</span>
+            </Button>
+          )}
           <Button onClick={handleCreate} className="flex-1 sm:flex-none">
             <Plus className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">Tạo phiếu nhập</span>

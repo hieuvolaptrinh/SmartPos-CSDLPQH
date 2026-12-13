@@ -490,6 +490,7 @@ function UserPageContent() {
         onSubmit={handleFormSubmit}
         isSubmitting={isSubmitting}
         currentUserRole={currentUser?.role}
+        currentUserBranchId={currentUser?.branchId}
       />
 
       {/* Confirm Bulk Lock Dialog */}

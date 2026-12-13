@@ -80,6 +80,7 @@ interface UserFormModalProps {
   onSubmit: (data: CreateUserFormData | UpdateUserFormData) => Promise<void>;
   isSubmitting?: boolean;
   currentUserRole?: UserRole; // Role của user đang đăng nhập
+  currentUserBranchId?: string | null; // BranchId của manager đang đăng nhập
 }
 
 const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
@@ -101,9 +102,17 @@ export function UserFormModal({
   onSubmit,
   isSubmitting = false,
   currentUserRole = "admin",
+  currentUserBranchId = null,
 }: UserFormModalProps) {
   const isEditMode = !!user;
   const [showPassword, setShowPassword] = React.useState(false);
+  const [branchError, setBranchError] = React.useState<string>("");
+
+  const managerBranchName = React.useMemo(() => {
+    if (!currentUserBranchId) return "Chi nhánh hiện tại";
+    const found = branches.find((b) => b._id === currentUserBranchId);
+    return found?.branchName || "Chi nhánh hiện tại";
+  }, [branches, currentUserBranchId]);
 
   // Manager chỉ có thể tạo/sửa staff
   const availableRoles = React.useMemo(() => {
@@ -148,6 +157,7 @@ export function UserFormModal({
           status: "active",
         });
       }
+      setBranchError("");
     }
   }, [open, user, form]);
 
@@ -155,9 +165,20 @@ export function UserFormModal({
     data: CreateUserFormData | UpdateUserFormData
   ) => {
     const processedData = { ...data };
-    
-    // Convert empty branchId to undefined (don't send to BE)
-    if (!processedData.branchId || processedData.branchId === "") {
+
+    // Enforce branch selection on FE for manager/staff when created/edited by admin
+    if (
+      currentUserRole !== "manager" &&
+      processedData.role !== "admin" &&
+      (!processedData.branchId || processedData.branchId === "")
+    ) {
+      setBranchError("Vui lòng chọn chi nhánh cho Quản lý / Nhân viên");
+      return;
+    }
+
+    if (processedData.role === "admin") {
+      processedData.branchId = isEditMode ? null : undefined;
+    } else if (!processedData.branchId || processedData.branchId === "") {
       delete processedData.branchId;
     }
 
@@ -287,9 +308,13 @@ export function UserFormModal({
               </Label>
               <Select
                 value={form.watch("role")}
-                onValueChange={(value: UserRole) =>
-                  form.setValue("role", value)
-                }
+                onValueChange={(value: UserRole) => {
+                  form.setValue("role", value);
+                  setBranchError("");
+                  if (value === "admin") {
+                    form.setValue("branchId", "");
+                  }
+                }}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Chọn vai trò" />
@@ -329,21 +354,37 @@ export function UserFormModal({
             </div>
           </div>
 
-          {/* Branch - Ẩn với manager vì BE tự inject */}
-          {currentUserRole !== "manager" && (
+          {/* Branch */}
+          {currentUserRole === "manager" ? (
             <div className="space-y-2">
-              <Label>Chi nhánh</Label>
+              <Label>
+                Chi nhánh <span className="text-destructive">*</span>
+              </Label>
+              <Input value={managerBranchName} disabled readOnly />
+              <p className="text-xs text-muted-foreground">
+                Nhân viên mới sẽ tự động thuộc chi nhánh bạn đang quản lý.
+              </p>
+            </div>
+          ) : form.watch("role") === "admin" ? (
+            <p className="text-xs text-muted-foreground rounded-md bg-muted/50 px-3 py-2">
+              Quản trị viên (Admin) có quyền quản lý toàn hệ thống, không gắn với chi nhánh cụ thể.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              <Label>
+                Chi nhánh <span className="text-destructive">*</span>
+              </Label>
               <Select
-                value={form.watch("branchId") || "none"}
-                onValueChange={(value) =>
-                  form.setValue("branchId", value === "none" ? "" : value)
-                }
+                value={form.watch("branchId") || ""}
+                onValueChange={(value) => {
+                  form.setValue("branchId", value);
+                  setBranchError("");
+                }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Chọn chi nhánh" />
+                  <SelectValue placeholder="Chọn chi nhánh..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Không có</SelectItem>
                   {branches.map((branch) => (
                     <SelectItem key={branch._id} value={branch._id}>
                       {branch.branchName}
@@ -351,6 +392,9 @@ export function UserFormModal({
                   ))}
                 </SelectContent>
               </Select>
+              {branchError && (
+                <p className="text-sm text-destructive">{branchError}</p>
+              )}
             </div>
           )}
 

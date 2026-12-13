@@ -213,7 +213,7 @@ export default function Page() {
             <RowActions
               onView={() => handleView(row.original)}
               onEdit={canManageCategory ? () => handleEdit(row.original) : undefined}
-              onDelete={canManageCategory ? () => handleDelete(row.original) : undefined}
+              onDelete={isAdmin ? () => handleDelete(row.original) : undefined}
               disabled={isAnyRowSelected}
             />
           );
@@ -273,8 +273,8 @@ export default function Page() {
         data={data} 
         filterCol="name" 
         filterPlaceholder="Tìm loại sản phẩm..." 
-        onBulkAction={canManageCategory ? handleDeleteMany : undefined}
-        bulkActionLabel={canManageCategory ? "Xóa đã chọn" : undefined}
+        onBulkAction={isAdmin ? handleDeleteMany : undefined}
+        bulkActionLabel={isAdmin ? "Xóa đã chọn" : undefined}
         bulkActionIcon="trash"
         serverPagination={pagination}
         onPageChange={handlePageChange}

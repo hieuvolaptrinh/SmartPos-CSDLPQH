@@ -73,8 +73,8 @@ Router.get(
   branchProductController.getAll,
 );
 
-// Create stock report (Admin, Manager & Staff)
-Router.post("/", authorize("admin", "manager", "staff"), branchProductController.create);
+// Create/initialize stock report (Admin & Manager only)
+Router.post("/", authorize("admin", "manager"), branchProductController.create);
 
 // Create product with stock for specific branch (Admin & Manager)
 Router.post(
