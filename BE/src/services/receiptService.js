@@ -11,6 +11,7 @@ import {
   buildSecureFilter,
   validateRecordAccess,
 } from "../utils/branchSecurity.js";
+import { allocationCost } from "../utils/fifoInventory.js";
 import { getDateRange } from "../utils/dateUtils.js";
 
 // ============================================================================
@@ -647,6 +648,13 @@ const cancel = async (id, user) => {
       throw new ApiError(409, "Receipt cannot be cancelled in its current state");
     }
 
+    if ((receipt.totalReturnedAmount || 0) > 0 || (receipt.returns && receipt.returns.length > 0)) {
+      throw new ApiError(
+        409,
+        "Hóa đơn đã có lịch sử trả hàng một phần. Vui lòng tiếp tục dùng chức năng Trả hàng cho phần còn lại."
+      );
+    }
+
     const branchId = receipt.branchId._id || receipt.branchId;
 
     // Validate access
@@ -1052,6 +1060,9 @@ const update = async (id, data, user) => {
   const branchId = receipt.branchId._id || receipt.branchId;
   validateBranchAccess(user, branchId, "update receipt for");
   if (receipt.status !== "completed" || receipt.isError) throw new ApiError(409, "Chỉ có thể sửa hóa đơn đã hoàn tất và chưa đánh dấu lỗi");
+  if ((receipt.totalReturnedAmount || 0) > 0 || (receipt.returns && receipt.returns.length > 0)) {
+    throw new ApiError(409, "Không thể sửa trực tiếp hóa đơn đã có lịch sử trả hàng");
+  }
   if (!Array.isArray(data.listProduct) || !data.listProduct.length) throw new ApiError(400, "Danh sách sản phẩm không được rỗng");
   const items = [];
   for (const item of data.listProduct) {
@@ -1514,6 +1525,219 @@ const deleteReceiptsByMonth = async (month, year, branchId, user) => {
   }
 };
 
+/**
+ * Partial or full return of items on a completed receipt.
+ * Restores exact FIFO lots, records a return entry on the receipt, and updates
+ * net revenue/COGS tracking without mutating the original invoice lines.
+ */
+const returnItems = async (id, data, user) => {
+  const { items, reason = "" } = data || {};
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new ApiError(400, "Vui lòng chọn ít nhất 1 sản phẩm để trả hàng");
+  }
+
+  const receipt = await Receipt.findById(id);
+  if (!receipt) {
+    throw new ApiError(404, "Không tìm thấy hóa đơn");
+  }
+
+  const branchId = receipt.branchId._id || receipt.branchId;
+  validateBranchAccess(user, branchId, "return items for");
+
+  if (receipt.status !== "completed" || receipt.isError) {
+    throw new ApiError(409, "Chỉ có thể trả hàng cho hóa đơn đã hoàn tất và chưa đánh dấu lỗi");
+  }
+  if (receipt.returnStatus === "full") {
+    throw new ApiError(409, "Hóa đơn này đã được trả hết toàn bộ sản phẩm");
+  }
+
+  // Merge duplicate productIds in the return request
+  const requestedByProduct = new Map();
+  for (const item of items) {
+    const qty = Number(item.quantity);
+    if (!item.productId || !Number.isInteger(qty) || qty <= 0) {
+      throw new ApiError(400, "Sản phẩm hoặc số lượng trả lại không hợp lệ");
+    }
+    const key = String(item.productId);
+    requestedByProduct.set(key, (requestedByProduct.get(key) || 0) + qty);
+  }
+
+  // Atomically claim receipt to prevent concurrent double-return
+  const claimed = await Receipt.findOneAndUpdate(
+    { _id: id, status: "completed", isError: false, returnStatus: { $ne: "full" } },
+    { $set: { status: "processing" } },
+    { new: true }
+  );
+  if (!claimed) {
+    throw new ApiError(409, "Hóa đơn đang được xử lý hoặc trạng thái đã thay đổi");
+  }
+
+  // Track quantities already returned per productId+lotId across prior returns
+  const previouslyReturnedByLot = new Map();
+  for (const prior of claimed.returns || []) {
+    for (const pItem of prior.items || []) {
+      const pKey = String(pItem.productId);
+      for (const alloc of pItem.stockAllocations || []) {
+        const lKey = `${pKey}:${alloc.lotId}`;
+        previouslyReturnedByLot.set(lKey, (previouslyReturnedByLot.get(lKey) || 0) + alloc.quantity);
+      }
+    }
+  }
+
+  let stockRestored = false;
+  const restorePayload = [];
+
+  try {
+    const updatedListProduct = claimed.listProduct.map((line) => line.toObject());
+    const returnRecordItems = [];
+    let totalRefund = 0;
+    let totalReturnedCogs = 0;
+    let hasUnknownCogs = false;
+
+    for (const [prodKey, reqQty] of requestedByProduct.entries()) {
+      const matchingLines = updatedListProduct.filter(
+        (l) => String(l.productId) === prodKey
+      );
+      if (matchingLines.length === 0) {
+        throw new ApiError(400, "Sản phẩm không tồn tại trong hóa đơn này");
+      }
+
+      const maxReturnable = matchingLines.reduce(
+        (sum, l) => sum + (l.quantity - (l.returnedQuantity || 0)),
+        0
+      );
+      if (reqQty > maxReturnable) {
+        throw new ApiError(
+          400,
+          `Số lượng trả vượt quá số lượng còn lại của sản phẩm "${matchingLines[0].productName}" (Tối đa: ${maxReturnable})`
+        );
+      }
+
+      let remainingToReturn = reqQty;
+      for (const line of matchingLines) {
+        if (remainingToReturn <= 0) break;
+        const availableOnLine = line.quantity - (line.returnedQuantity || 0);
+        if (availableOnLine <= 0) continue;
+
+        const takeQty = Math.min(remainingToReturn, availableOnLine);
+        line.returnedQuantity = (line.returnedQuantity || 0) + takeQty;
+        remainingToReturn -= takeQty;
+
+        // Determine exact FIFO lot allocations to restore
+        let lineReturnAllocs = undefined;
+        let lineReturnCogs = null;
+        if (Array.isArray(line.stockAllocations) && line.stockAllocations.length > 0) {
+          lineReturnAllocs = [];
+          let allocNeed = takeQty;
+          // Restore in reverse allocation order (newest lot first) respecting already-returned lots
+          for (let i = line.stockAllocations.length - 1; i >= 0 && allocNeed > 0; i--) {
+            const alloc = line.stockAllocations[i];
+            const lKey = `${prodKey}:${alloc.lotId}`;
+            const alreadyReturned = previouslyReturnedByLot.get(lKey) || 0;
+            const allocAvailable = alloc.quantity - alreadyReturned;
+            if (allocAvailable <= 0) continue;
+            const takeAlloc = Math.min(allocNeed, allocAvailable);
+            previouslyReturnedByLot.set(lKey, alreadyReturned + takeAlloc);
+            lineReturnAllocs.push({
+              lotId: alloc.lotId,
+              quantity: takeAlloc,
+              importPrice: alloc.importPrice,
+            });
+            allocNeed -= takeAlloc;
+          }
+          lineReturnCogs = allocationCost(lineReturnAllocs);
+        } else if (line.costOfGoodsSold != null && line.quantity > 0) {
+          // Legacy receipt with backfilled COGS
+          lineReturnCogs = Math.round((line.costOfGoodsSold / line.quantity) * takeQty);
+        }
+
+        if (lineReturnCogs == null) {
+          hasUnknownCogs = true;
+        } else {
+          totalReturnedCogs += lineReturnCogs;
+        }
+
+        const refundAmount = takeQty * line.salePrice;
+        totalRefund += refundAmount;
+
+        restorePayload.push({
+          productId: line.productId,
+          quantity: takeQty,
+          stockAllocations: lineReturnAllocs,
+        });
+
+        returnRecordItems.push({
+          productId: line.productId,
+          productName: line.productName,
+          quantity: takeQty,
+          salePrice: line.salePrice,
+          refundAmount,
+          stockAllocations: lineReturnAllocs,
+          costOfGoodsSold: lineReturnCogs,
+        });
+      }
+    }
+
+    // Atomically restore FIFO lots to BranchProduct
+    await restoreReceiptStock(branchId, restorePayload);
+    stockRestored = true;
+
+    const allReturned = updatedListProduct.every(
+      (l) => (l.returnedQuantity || 0) >= l.quantity
+    );
+    const nextReturnStatus = allReturned ? "full" : "partial";
+    const returnIndex = (claimed.returns?.length || 0) + 1;
+    const returnCode = `${claimed.code}-TH${String(returnIndex).padStart(2, "0")}`;
+
+    const returnRecord = {
+      returnCode,
+      items: returnRecordItems,
+      totalRefund,
+      totalReturnedCostOfGoodsSold: hasUnknownCogs ? null : totalReturnedCogs,
+      reason: String(reason || "").trim(),
+      returnedBy: user.userId || user._id,
+      returnedAt: new Date(),
+    };
+
+    const nextTotalReturnedAmount = (claimed.totalReturnedAmount || 0) + totalRefund;
+    const nextTotalReturnedCogs =
+      (claimed.totalReturnedCostOfGoodsSold || 0) +
+      (hasUnknownCogs ? 0 : totalReturnedCogs);
+
+    const updated = await Receipt.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          status: "completed",
+          listProduct: updatedListProduct,
+          returnStatus: nextReturnStatus,
+          totalReturnedAmount: nextTotalReturnedAmount,
+          totalReturnedCostOfGoodsSold: nextTotalReturnedCogs,
+        },
+        $push: { returns: returnRecord },
+      },
+      { new: true, runValidators: true }
+    )
+      .populate("branchId", "branchName address")
+      .populate("createdBy", "userName name")
+      .populate("returns.returnedBy", "userName name")
+      .lean();
+
+    return {
+      receipt: updated,
+      returnRecord,
+    };
+  } catch (error) {
+    if (stockRestored) {
+      await Receipt.findByIdAndUpdate(id, { $set: { status: "stock_error" } });
+    } else {
+      await Receipt.findByIdAndUpdate(id, { $set: { status: "completed" } });
+    }
+    if (error instanceof ApiError) throw error;
+    throw new Error(error.message || error);
+  }
+};
+
 // ============================================================================
 // EXPORTS
 // ============================================================================
@@ -1533,6 +1757,7 @@ export const receiptService = {
   create,
   cancel,
   update,
+  returnItems,
   getAll,
   getAllPaginated,
   getById,

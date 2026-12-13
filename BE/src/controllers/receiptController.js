@@ -528,6 +528,23 @@ const deleteReceiptsByMonth = async (req, res, next) => {
   }
 };
 
+const returnItems = async (req, res, next) => {
+  try {
+    const result = await receiptService.returnItems(
+      req.params.id,
+      req.body,
+      req.user
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: `Trả hàng thành công (${result.returnRecord.returnCode})`,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const receiptController = {
   getStats,
   create,
@@ -538,6 +555,7 @@ export const receiptController = {
   confirmQRPreview,
   cancel,
   update,
+  returnItems,
   getAll,
   getById,
   getByCode,

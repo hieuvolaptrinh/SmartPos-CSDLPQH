@@ -29,10 +29,11 @@ Router.post("/confirm-preview", authMiddleware, injectUserBranch({ requireBranch
 Router.get("/preview-qr/:orderCode", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.getQRPreview);
 Router.put("/preview-qr/:orderCode", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.updateQRPreview);
 
+// Mark receipt as error - Admin and Manager only (prevents staff self-voiding cash sales)
 Router.patch(
   "/:id/mark-error",
   authMiddleware,
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   validateRecordBranchAccess(async (req) => {
     const receipt = await receiptService.getById(req.params.id);
@@ -48,6 +49,15 @@ Router.patch(
   authorize("admin", "manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   receiptController.cancel
+);
+
+// Partial / full return items on a completed receipt - Admin and Manager only
+Router.post(
+  "/:id/return",
+  authMiddleware,
+  authorize("admin", "manager"),
+  injectUserBranch({ requireBranchForWrite: false }),
+  receiptController.returnItems
 );
 
 // Delete error receipt - Admin and Manager only

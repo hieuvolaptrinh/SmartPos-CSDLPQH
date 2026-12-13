@@ -23,8 +23,67 @@ const receiptProductSchema = new mongoose.Schema(
       required: true,
       min: [0, "Sale price cannot be negative"],
     },
+    returnedQuantity: {
+      type: Number,
+      default: 0,
+      min: [0, "Returned quantity cannot be negative"],
+    },
     stockAllocations: { type: [stockAllocationSchema], default: undefined },
     costOfGoodsSold: { type: Number, default: null, min: 0 },
+  },
+  { _id: false }
+);
+
+const returnItemSchema = new mongoose.Schema(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    productName: {
+      type: String,
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: [1, "Return quantity must be at least 1"],
+    },
+    salePrice: {
+      type: Number,
+      required: true,
+      min: [0, "Sale price cannot be negative"],
+    },
+    refundAmount: {
+      type: Number,
+      required: true,
+      min: [0, "Refund amount cannot be negative"],
+    },
+    stockAllocations: { type: [stockAllocationSchema], default: undefined },
+    costOfGoodsSold: { type: Number, default: null, min: 0 },
+  },
+  { _id: false }
+);
+
+const returnRecordSchema = new mongoose.Schema(
+  {
+    returnCode: { type: String, required: true },
+    items: { type: [returnItemSchema], required: true },
+    totalRefund: { type: Number, required: true, min: 0 },
+    totalReturnedCostOfGoodsSold: { type: Number, default: null, min: 0 },
+    reason: {
+      type: String,
+      trim: true,
+      maxlength: [500, "Return reason cannot exceed 500 characters"],
+      default: "",
+    },
+    returnedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    returnedAt: { type: Date, default: Date.now },
   },
   { _id: false }
 );
@@ -61,6 +120,25 @@ const receiptSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [0, "Total amount cannot be negative"],
+    },
+    totalReturnedAmount: {
+      type: Number,
+      default: 0,
+      min: [0, "Total returned amount cannot be negative"],
+    },
+    totalReturnedCostOfGoodsSold: {
+      type: Number,
+      default: 0,
+      min: [0, "Total returned COGS cannot be negative"],
+    },
+    returnStatus: {
+      type: String,
+      enum: ["none", "partial", "full"],
+      default: "none",
+    },
+    returns: {
+      type: [returnRecordSchema],
+      default: [],
     },
     customerPaid: {
       type: Number,
@@ -483,17 +561,35 @@ receiptSchema.statics = {
       $ne: [{ $ifNull: ["$totalCostOfGoodsSold", null] }, null],
     };
 
+    const netRevenueExpr = {
+      $max: [
+        0,
+        { $subtract: ["$totalAmount", { $ifNull: ["$totalReturnedAmount", 0] }] },
+      ],
+    };
+    const netCogsExpr = {
+      $max: [
+        0,
+        {
+          $subtract: [
+            "$totalCostOfGoodsSold",
+            { $ifNull: ["$totalReturnedCostOfGoodsSold", 0] },
+          ],
+        },
+      ],
+    };
+
     const result = await this.aggregate([
       { $match: matchStage },
       {
         $group: {
           _id: null,
-          totalRevenue: { $sum: "$totalAmount" },
+          totalRevenue: { $sum: netRevenueExpr },
           totalCostOfGoodsSold: {
-            $sum: { $cond: [hasCogsExpr, "$totalCostOfGoodsSold", 0] },
+            $sum: { $cond: [hasCogsExpr, netCogsExpr, 0] },
           },
           costedRevenue: {
-            $sum: { $cond: [hasCogsExpr, "$totalAmount", 0] },
+            $sum: { $cond: [hasCogsExpr, netRevenueExpr, 0] },
           },
           costedOrders: {
             $sum: { $cond: [hasCogsExpr, 1, 0] },
@@ -545,6 +641,24 @@ receiptSchema.statics = {
       $ne: [{ $ifNull: ["$totalCostOfGoodsSold", null] }, null],
     };
 
+    const netRevenueExpr = {
+      $max: [
+        0,
+        { $subtract: ["$totalAmount", { $ifNull: ["$totalReturnedAmount", 0] }] },
+      ],
+    };
+    const netCogsExpr = {
+      $max: [
+        0,
+        {
+          $subtract: [
+            "$totalCostOfGoodsSold",
+            { $ifNull: ["$totalReturnedCostOfGoodsSold", 0] },
+          ],
+        },
+      ],
+    };
+
     return this.aggregate([
       { $match: matchStage },
       {
@@ -556,12 +670,12 @@ receiptSchema.statics = {
               timezone: "Asia/Ho_Chi_Minh",
             },
           },
-          revenue: { $sum: "$totalAmount" },
+          revenue: { $sum: netRevenueExpr },
           costOfGoodsSold: {
-            $sum: { $cond: [hasCogsExpr, "$totalCostOfGoodsSold", 0] },
+            $sum: { $cond: [hasCogsExpr, netCogsExpr, 0] },
           },
           costedRevenue: {
-            $sum: { $cond: [hasCogsExpr, "$totalAmount", 0] },
+            $sum: { $cond: [hasCogsExpr, netRevenueExpr, 0] },
           },
           orders: { $sum: 1 },
         },
