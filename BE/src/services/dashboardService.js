@@ -32,11 +32,24 @@ const getSummary = async (period = "month", branchId = null, startDateStr = null
     countProductsPromise,
   ]);
 
+  const costedRevenue = revenueData.costedRevenue || 0;
+  const totalCostOfGoodsSold = revenueData.totalCostOfGoodsSold || 0;
+  const grossProfit = revenueData.grossProfit || 0;
+  const profitMargin =
+    costedRevenue > 0
+      ? Math.round((grossProfit / costedRevenue) * 1000) / 10
+      : 0;
+
   return {
     period,
     startDate,
     endDate,
     revenue: revenueData.totalRevenue || 0,
+    totalCostOfGoodsSold,
+    grossProfit,
+    profitMargin,
+    costedOrders: revenueData.costedOrders || 0,
+    uncostedOrders: revenueData.uncostedOrders || 0,
     totalImportCost: importData.totalAmount || 0,
     totalOrders: revenueData.count || 0,
     totalImportReceipts: importData.count || 0,
@@ -74,11 +87,25 @@ const getPaymentMethodStats = async (period = "month", branchId = null, startDat
   return Receipt.getRevenueByPaymentMethod(startDate, endDate, branchId);
 };
 
-const getLowStockAlert = async (branchId) => {
-  if (!branchId) return [];
+const getLowStockAlert = async (branchId = null) => {
   try {
-    const result = await BranchProduct.aggregate([
-      { $match: { branchId: new mongoose.Types.ObjectId(String(branchId)) } },
+    const pipeline = [];
+    if (branchId) {
+      pipeline.push({
+        $match: { branchId: new mongoose.Types.ObjectId(String(branchId)) },
+      });
+    }
+    pipeline.push(
+      {
+        $lookup: {
+          from: "branches",
+          localField: "branchId",
+          foreignField: "_id",
+          as: "branchInfo",
+        },
+      },
+      { $unwind: "$branchInfo" },
+      { $match: { "branchInfo.isDeleted": { $ne: true } } },
       { $unwind: "$products" },
       {
         $match: {
@@ -95,9 +122,18 @@ const getLowStockAlert = async (branchId) => {
         },
       },
       { $unwind: "$productInfo" },
+      { $match: { "productInfo.status": { $ne: "inactive" } } },
       {
         $project: {
-          _id: "$products.productId",
+          _id: {
+            $concat: [
+              { $toString: "$branchId" },
+              ":",
+              { $toString: "$products.productId" },
+            ],
+          },
+          branchId: "$branchId",
+          branchName: "$branchInfo.branchName",
           productId: "$products.productId",
           barcode: "$productInfo.barcode",
           productCode: "$productInfo.barcode",
@@ -107,8 +143,11 @@ const getLowStockAlert = async (branchId) => {
           unit: "$productInfo.unit",
         },
       },
-      { $sort: { stock: 1 } },
-    ]);
+      { $sort: { stock: 1, minStock: -1 } },
+      { $limit: 50 }
+    );
+
+    const result = await BranchProduct.aggregate(pipeline);
     return result;
   } catch (error) {
     console.error("Error in getLowStockAlert:", error);
@@ -116,7 +155,7 @@ const getLowStockAlert = async (branchId) => {
   }
 };
 
-const getFullDashboard = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+const getFullDashboard = async (period = "month", branchId = null, startDateStr = null, endDateStr = null, userRole = "admin") => {
   const [
     summary,
     dailyStats,
@@ -131,7 +170,9 @@ const getFullDashboard = async (period = "month", branchId = null, startDateStr 
     getTopProducts(period, branchId, 10, startDateStr, endDateStr),
     getLeastSellingProducts(period, branchId, 10, startDateStr, endDateStr),
     getPaymentMethodStats(period, branchId, startDateStr, endDateStr),
-    getRevenueByBranch(period, startDateStr, endDateStr),
+    userRole === "admin"
+      ? getRevenueByBranch(period, startDateStr, endDateStr)
+      : Promise.resolve([]),
     getSalesByCategory(period, branchId, startDateStr, endDateStr),
   ]);
 

@@ -169,14 +169,14 @@ const getPaymentStats = async (req, res, next) => {
 const getLowStockAlert = async (req, res, next) => {
   try {
     const branchId = req.params.branchId || getEffectiveBranchId(req);
-    if (!branchId) {
+    if (!branchId && req.user?.role !== "admin") {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
         message: "branchId is required",
       });
     }
 
-    const result = await dashboardService.getLowStockAlert(branchId);
+    const result = await dashboardService.getLowStockAlert(branchId || null);
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Get low stock alert successfully",
@@ -197,7 +197,8 @@ const getFullDashboard = async (req, res, next) => {
       period || "month",
       branchId,
       startDate || null,
-      endDate || null
+      endDate || null,
+      req.user?.role
     );
 
     res.status(StatusCodes.OK).json({

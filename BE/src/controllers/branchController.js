@@ -24,7 +24,7 @@ const getAll = async (req, res, next) => {
         search,
         page: parseInt(page) || 1,
         limit: parseInt(limit) || 20,
-        includeDeleted: includeDeleted === 'true',
+        includeDeleted: req.user?.role === "admin" && includeDeleted === "true",
       };
       const result = await branchService.getAllPaginated(options);
       return res.status(StatusCodes.OK).json({
@@ -116,6 +116,12 @@ const remove = async (req, res, next) => {
 const deleteMany = async (req, res, next) => {
   try {
     const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        success: false,
+        message: "ids must be a non-empty array",
+      });
+    }
     await branchService.deleteMany(ids);
     res.status(StatusCodes.OK).json({
       success: true,

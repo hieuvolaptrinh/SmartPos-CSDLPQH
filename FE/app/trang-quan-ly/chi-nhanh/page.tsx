@@ -46,8 +46,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 
 export default function Page() {
+  return (
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <BranchPageContent />
+    </ProtectedRoute>
+  );
+}
+
+function BranchPageContent() {
   // Tab state: "active" | "deleted"
   const [viewMode, setViewMode] = React.useState<"active" | "deleted">(
     "active"

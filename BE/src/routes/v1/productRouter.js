@@ -11,7 +11,7 @@ Router.use(authMiddleware);
 // Get routes - inject branchId cho staff để lấy giá theo chi nhánh
 Router.get("/next-barcode", productController.getNextBarcode);
 Router.get("/stats", productController.getStats);
-Router.get("/stats/category", productController.getCategoryStats);
+Router.get("/stats/category", injectUserBranch({ requireBranchForWrite: false }), productController.getCategoryStats);
 Router.get("/", productController.getAll);
 Router.get("/search", injectUserBranch({ requireBranchForWrite: false }), productController.search);
 Router.get("/barcode/:barcode", injectUserBranch({ requireBranchForWrite: false }), productController.getByBarcode);
@@ -40,12 +40,13 @@ Router.patch(
   productController.updateSalePrice
 );
 
+// Only Admin can delete global catalog products
 Router.delete(
   "/bulk",
-  authorize("admin", "manager"),
+  authorize("admin"),
   productController.removeMany
 );
 
-Router.delete("/:id", authorize("admin", "manager"), productController.remove);
+Router.delete("/:id", authorize("admin"), productController.remove);
 
 export const productRouter = Router;

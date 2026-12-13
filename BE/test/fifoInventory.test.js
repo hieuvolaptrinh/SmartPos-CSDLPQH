@@ -200,6 +200,7 @@ test("receipt model recalculates totals from each import's own prices", async ()
 });
 
 test("manual receipt service ignores injected totals and completed status", async t => {
+  t.mock.method(Branch, "findBranchById", async () => ({ _id: branchId }));
   t.mock.method(Product, "find", () => ({ select: async () => [{ _id: productId, name: "A" }] }));
   t.mock.method(ImportReceipt, "createImportReceipt", async data => data);
   const receipt = await importReceiptService.create({ branchId, totalAmount: 1, status: "completed", listProduct: [
@@ -340,8 +341,8 @@ test("paid transfer receipt stores FIFO cost and duplicate payment checks do not
   const receipt = { _id: id(), code: "HDTEST", branchId, status: "pending", isError: false,
     totalAmount: 360000, listProduct: [{ productId, productName: "A", quantity: 12, salePrice: 30000 }], paymentInfo: { status: "pending" } };
   t.mock.method(Receipt, "findReceiptByOrderCode", async () => receipt);
-  t.mock.method(Branch, "findBranchById", async () => ({ _id: branchId }));
-  t.mock.method(payosService, "getPaymentInfo", async () => ({ status: "PAID" }));
+  t.mock.method(Branch, "findOne", () => ({ select: () => ({ lean: async () => ({ _id: branchId }) }) }));
+  t.mock.method(payosService, "getPaymentInfo", async () => ({ status: "PAID", amountPaid: 360000 }));
   t.mock.method(Receipt, "findOneAndUpdate", async () => {
     if (receipt.status !== "pending") return null;
     receipt.status = "processing";

@@ -30,6 +30,10 @@ const chartConfig = {
     label: "Doanh thu",
     color: "var(--primary)",
   },
+  grossProfit: {
+    label: "Lợi nhuận gộp",
+    color: "#10b981",
+  },
   orders: {
     label: "Số đơn",
     color: "var(--chart-2)",
@@ -60,6 +64,7 @@ export function ChartDailyRevenue({ data, loading, period }: ChartDailyRevenuePr
   const chartData = data.map((item) => ({
     date: item._id,
     revenue: item.revenue,
+    grossProfit: item.grossProfit ?? 0,
     orders: item.orders,
   }));
 
@@ -103,9 +108,9 @@ export function ChartDailyRevenue({ data, loading, period }: ChartDailyRevenuePr
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle className="text-primary">Doanh thu theo thời gian</CardTitle>
+        <CardTitle className="text-primary">Doanh thu &amp; Lợi nhuận theo thời gian</CardTitle>
         <CardDescription>
-          Biểu đồ biến động doanh thu {getPeriodLabel()}
+          Biểu đồ biến động doanh thu và lợi nhuận gộp {getPeriodLabel()}
         </CardDescription>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
@@ -129,6 +134,18 @@ export function ChartDailyRevenue({ data, loading, period }: ChartDailyRevenuePr
                   <stop
                     offset="95%"
                     stopColor="var(--primary)"
+                    stopOpacity={0.02}
+                  />
+                </linearGradient>
+                <linearGradient id="fillGrossProfit" x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="5%"
+                    stopColor="#10b981"
+                    stopOpacity={0.35}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="#10b981"
                     stopOpacity={0.02}
                   />
                 </linearGradient>
@@ -171,6 +188,9 @@ export function ChartDailyRevenue({ data, loading, period }: ChartDailyRevenuePr
                       if (name === "revenue") {
                         return <span>Doanh thu: {formatCurrency(value as number)}</span>;
                       }
+                      if (name === "grossProfit") {
+                        return <span>Lợi nhuận gộp: {formatCurrency(value as number)}</span>;
+                      }
                       return <span>Số đơn: {(value as number).toLocaleString("vi-VN")}</span>;
                     }}
                     indicator="dot"
@@ -183,6 +203,13 @@ export function ChartDailyRevenue({ data, loading, period }: ChartDailyRevenuePr
                 fill="url(#fillRevenue)"
                 stroke="var(--primary)"
                 strokeWidth={2.5}
+              />
+              <Area
+                dataKey="grossProfit"
+                type="natural"
+                fill="url(#fillGrossProfit)"
+                stroke="#10b981"
+                strokeWidth={2}
               />
             </AreaChart>
           </ChartContainer>

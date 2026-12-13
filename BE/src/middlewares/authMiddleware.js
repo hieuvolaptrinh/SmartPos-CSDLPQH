@@ -1,8 +1,10 @@
 import jwt from "jsonwebtoken";
 import ApiError from "../utils/apiError.js";
 import { jwtConfig } from "../config/jwt.js";
+import { User } from "../models/userModel.js";
+import { Branch } from "../models/branchModel.js";
 
-export const authMiddleware = (req, res, next) => {
+export const authMiddleware = async (req, res, next) => {
   let token;
 
   // 1. Check Authorization header
@@ -22,9 +24,52 @@ export const authMiddleware = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, jwtConfig.JWT_SECRET);
-    req.user = decoded;
+
+    // Re-validate live user state from DB so locked/deleted/demoted/reassigned users take effect immediately
+    const user = await User.findById(decoded.userId)
+      .select("userName email role branchId status")
+      .lean();
+
+    if (!user) {
+      return next(new ApiError(401, "Unauthorized: User no longer exists"));
+    }
+
+    if (user.status === "inactive") {
+      return next(
+        new ApiError(403, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.")
+      );
+    }
+
+    if (user.role !== "admin") {
+      if (!user.branchId) {
+        return next(
+          new ApiError(403, "Tài khoản của bạn chưa được phân công chi nhánh.")
+        );
+      }
+
+      const activeBranch = await Branch.exists({
+        _id: user.branchId,
+        isDeleted: { $ne: true },
+      });
+      if (!activeBranch) {
+        return next(
+          new ApiError(403, "Chi nhánh của bạn đã ngưng hoạt động.")
+        );
+      }
+    }
+
+    req.user = {
+      userId: user._id.toString(),
+      userName: user.userName,
+      email: user.email,
+      role: user.role,
+      branchId: user.branchId ? user.branchId.toString() : null,
+    };
     next();
   } catch (error) {
+    if (error instanceof ApiError) {
+      return next(error);
+    }
     return next(new ApiError(401, "Unauthorized: Invalid token"));
   }
 };

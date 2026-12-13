@@ -49,6 +49,7 @@ const getByProduct = async (req, res, next) => {
   try {
     const stocks = await branchProductService.getByProduct(
       req.params.productId,
+      req.user,
     );
     res.status(StatusCodes.OK).json({
       success: true,
@@ -358,6 +359,31 @@ const createProductWithStock = async (req, res, next) => {
   }
 };
 
+const getAdjustments = async (req, res, next) => {
+  try {
+    const { branchId, productId, reason, search, page, limit } = req.query;
+    const result = await branchProductService.getAdjustments(
+      {
+        branchId,
+        productId,
+        reason,
+        search,
+        page: parseInt(page) || 1,
+        limit: parseInt(limit) || 20,
+      },
+      req.user,
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Get stock adjustments successfully",
+      data: result.data,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const branchProductController = {
   getStats,
   getAll,
@@ -377,4 +403,5 @@ export const branchProductController = {
   updateSalePrice,
   updateMinStock,
   updateStatus,
+  getAdjustments,
 };

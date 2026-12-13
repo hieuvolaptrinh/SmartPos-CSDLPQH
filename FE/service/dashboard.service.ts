@@ -6,6 +6,11 @@ export interface DashboardSummary {
   startDate: string;
   endDate: string;
   revenue: number;
+  totalCostOfGoodsSold?: number;
+  grossProfit?: number;
+  profitMargin?: number;
+  costedOrders?: number;
+  uncostedOrders?: number;
   totalImportCost: number;
   totalOrders: number;
   totalImportReceipts: number;
@@ -15,6 +20,8 @@ export interface DashboardSummary {
 export interface DailyStats {
   _id: string; // date string YYYY-MM-DD
   revenue: number;
+  costOfGoodsSold?: number;
+  grossProfit?: number;
   orders: number;
 }
 
@@ -32,7 +39,12 @@ export interface PaymentMethodStats {
 }
 
 export interface LowStockProduct {
+  _id?: string;
+  branchId?: string;
+  branchName?: string;
   productId: string;
+  barcode?: string;
+  productCode?: string;
   productName: string;
   stock: number;
   minStock: number;
@@ -225,12 +237,14 @@ export const dashboardService = {
 
   /**
    * Lấy cảnh báo sắp hết hàng
-   * GET /v1/dashboard/low-stock/:branchId
+   * GET /v1/dashboard/low-stock hoặc /v1/dashboard/low-stock/:branchId
    */
   getLowStockAlert: async (
-    branchId: string
+    branchId?: string
   ): Promise<ApiResponse<LowStockProduct[]>> => {
-    return apiGet<LowStockProduct[]>(`/dashboard/low-stock/${branchId}`);
+    return apiGet<LowStockProduct[]>(
+      branchId ? `/dashboard/low-stock/${branchId}` : `/dashboard/low-stock`
+    );
   },
 };
 

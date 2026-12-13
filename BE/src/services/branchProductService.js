@@ -1,6 +1,7 @@
 import { BranchProduct } from "../models/branchProductModel.js";
 import { Branch } from "../models/branchModel.js";
 import { Product } from "../models/productModel.js";
+import { StockAdjustment, ADJUSTMENT_REASONS } from "../models/stockAdjustmentModel.js";
 import ApiError from "../utils/apiError.js";
 import { inventoryValue } from "../utils/fifoInventory.js";
 import {
@@ -30,18 +31,32 @@ const getByBranch = async (branchId, options = {}, user = null) => {
     await Branch.findBranchById(branchId);
     return await BranchProduct.findByBranch(branchId, options);
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
 
-const getByProduct = async (productId) => {
+const getByProduct = async (productId, user = null) => {
   try {
     if (!productId || productId.trim() === "") {
       throw new ApiError(400, "Product ID is required!");
     }
     await Product.findProductById(productId);
-    return await BranchProduct.findByProduct(productId);
+    const stocks = await BranchProduct.findByProduct(productId);
+
+    // Non-admin users can only see stock for their own branch
+    if (user && user.role !== "admin") {
+      if (!user.branchId) {
+        return [];
+      }
+      return stocks.filter(
+        (s) => s.branchId && String(s.branchId._id || s.branchId) === String(user.branchId)
+      );
+    }
+
+    return stocks;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -157,13 +172,28 @@ const create = async (data, user = null) => {
       throw new ApiError(400, "Branch and items are required");
     }
 
-    // Defense-in-depth: Validate branch access
+    // Defense-in-depth: Validate branch access & referential integrity
     if (user) {
       validateBranchAccess(user, branchId, "create stock for");
     }
 
+    try {
+      await Branch.findBranchById(branchId);
+    } catch {
+      throw new ApiError(400, "Chi nhánh không tồn tại hoặc đã ngưng hoạt động");
+    }
+
+    const uniqueProductIds = [...new Set(items.map((i) => String(i.productId)))];
+    const existingProductsCount = await Product.countDocuments({
+      _id: { $in: uniqueProductIds },
+    });
+    if (existingProductsCount !== uniqueProductIds.length) {
+      throw new ApiError(400, "Một hoặc nhiều sản phẩm trong danh sách không tồn tại");
+    }
+
     return await BranchProduct.bulkUpdateStock(branchId, items);
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -321,7 +351,29 @@ const update = async (id, data, user = null) => {
     }
     if (data.stock !== undefined) {
       const item = branchProduct.products.id(id);
+      const previousStock = item.stock ?? 0;
+      const newStock = Number(data.stock);
       await BranchProduct.adjustStock(branchProduct.branchId, item.productId, data.stock, data.lastImportPrice);
+
+      // Record stock adjustment audit log when stock quantity actually changes
+      if (Number.isFinite(newStock) && newStock !== previousStock && (user?.userId || user?._id)) {
+        const productDoc = await Product.findById(item.productId).select("name barcode").lean();
+        const reason = ADJUSTMENT_REASONS.includes(data.adjustmentReason)
+          ? data.adjustmentReason
+          : "stocktake";
+        await StockAdjustment.create({
+          branchId: branchProduct.branchId,
+          productId: item.productId,
+          productName: productDoc?.name || "",
+          productCode: item.productCode || productDoc?.barcode || "",
+          previousStock,
+          newStock,
+          difference: newStock - previousStock,
+          reason,
+          note: typeof data.adjustmentNote === "string" ? data.adjustmentNote.trim() : "",
+          adjustedBy: user.userId || user._id,
+        });
+      }
     }
     if (data.openingLots !== undefined) {
       const item = branchProduct.products.id(id);
@@ -528,6 +580,22 @@ const updateStatus = async (id, status, user = null, branchId = null) => {
   }
 };
 
+const getAdjustments = async (options = {}, user = null) => {
+  try {
+    const queryOptions = { ...options };
+    if (user && user.role !== "admin") {
+      if (!user.branchId) {
+        throw new ApiError(403, "User does not belong to any branch");
+      }
+      queryOptions.branchId = user.branchId;
+    }
+    return await StockAdjustment.findPaginated(queryOptions);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new Error(error.message || error);
+  }
+};
+
 export const branchProductService = {
   getStats,
   getAll,
@@ -547,4 +615,5 @@ export const branchProductService = {
   updateSalePrice,
   updateMinStock,
   updateStatus,
+  getAdjustments,
 };

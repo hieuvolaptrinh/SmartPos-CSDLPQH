@@ -48,8 +48,8 @@ const exportProducts = async (filters = {}) => {
       "Giá bán": product.currentSalePrice || 0,
       "Trạng thái": product.status === "active" ? "Đang bán" : "Ngừng bán",
       "Mô tả": product.desc || "",
-      "Ngày tạo": product.createdAt ? new Date(product.createdAt).toLocaleString("vi-VN") : "",
-      "Cập nhật": product.updatedAt ? new Date(product.updatedAt).toLocaleString("vi-VN") : "",
+      "Ngày tạo": product.createdAt ? new Date(product.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
+      "Cập nhật": product.updatedAt ? new Date(product.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
       "Hình ảnh": product.images?.join(", ") || "",
     }));
 
@@ -274,8 +274,8 @@ const exportByCategory = async () => {
         "Đơn vị": product.unit || "",
         "Giá bán": product.currentSalePrice || 0,
         "Mô tả": product.desc || "",
-        "Ngày tạo": product.createdAt ? new Date(product.createdAt).toLocaleString("vi-VN") : "",
-        "Cập nhật": product.updatedAt ? new Date(product.updatedAt).toLocaleString("vi-VN") : "",
+        "Ngày tạo": product.createdAt ? new Date(product.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
+        "Cập nhật": product.updatedAt ? new Date(product.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
         "Hình ảnh": product.images?.join(", ") || "",
       }));
 
@@ -356,7 +356,7 @@ const exportAggregatedStock = async (filters = {}) => {
       "Giá nhập gần nhất": item.lastImportPrice || "",
       "Ghi chú": item.note || "",
       "Trạng thái": item.productId?.status === "active" ? "Đang bán" : "Ngừng bán",
-      "Cập nhật": item.updatedAt ? new Date(item.updatedAt).toLocaleString("vi-VN") : "",
+      "Cập nhật": item.updatedAt ? new Date(item.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
       "Hình ảnh": item.productId?.images?.join(", ") || "",
     }));
 
@@ -444,7 +444,7 @@ const exportStockByBranch = async (branchId, filters = {}) => {
       "Giá nhập gần nhất": item.lastImportPrice || "",
       "Ghi chú": item.note || "",
       "Trạng thái": item.status === "active" ? "Đang bán" : item.status === "inactive" ? "Ngừng bán" : "",
-      "Cập nhật": item.updatedAt ? new Date(item.updatedAt).toLocaleString("vi-VN") : "",
+      "Cập nhật": item.updatedAt ? new Date(item.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
       "Hình ảnh": item.productId?.images?.join(", ") || "",
     }));
 

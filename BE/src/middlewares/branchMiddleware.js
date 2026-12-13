@@ -15,21 +15,29 @@ export const checkBranchAccess = (req, res, next) => {
       return next();
     }
 
-    // If no branch specified in request, allow (will use user's branch from injection)
-    if (!requestedBranchId) {
-      return next();
-    }
-
     // Manager and Staff must have a branch
     if (!userBranchId) {
       return next(new ApiError(403, "User does not belong to any branch"));
     }
 
-    // Check if user's branch matches requested branch
-    if (userBranchId.toString() !== requestedBranchId.toString()) {
-      return next(
-        new ApiError(403, "You do not have access to this branch")
-      );
+    // If no branch specified in request, allow (will use user's branch from injection)
+    if (!requestedBranchId) {
+      return next();
+    }
+
+    // Validate all explicitly provided branchId sources to prevent short-circuit bypass
+    const providedBranchIds = [
+      req.params.branchId,
+      req.body && req.body.branchId,
+      req.query.branchId,
+    ].filter(Boolean);
+
+    for (const branchId of providedBranchIds) {
+      if (userBranchId.toString() !== branchId.toString()) {
+        return next(
+          new ApiError(403, "You do not have access to this branch")
+        );
+      }
     }
 
     next();
@@ -76,16 +84,19 @@ export const injectUserBranch = (options = {}) => {
         req.query.branchId = userBranchId;
       }
 
-      // Kiểm tra nếu user cố tình truyền branchId khác với branchId của mình (bao gồm params, body, query)
-      const explicitBranchId = 
-          req.params.branchId || 
-          (req.body && req.body.branchId) || 
-          req.query.branchId;
+      // Kiểm tra TẤT CẢ nguồn branchId được truyền lên (params, body, query) để tránh bypass bằng short-circuit
+      const explicitBranchIds = [
+        req.params.branchId,
+        req.body && req.body.branchId,
+        req.query.branchId,
+      ].filter(Boolean);
 
-      if (explicitBranchId && explicitBranchId.toString() !== userBranchId.toString()) {
-        return next(
-          new ApiError(403, "Forbidden: You can only access your own branch")
-        );
+      for (const explicitBranchId of explicitBranchIds) {
+        if (explicitBranchId.toString() !== userBranchId.toString()) {
+          return next(
+            new ApiError(403, "Forbidden: You can only access your own branch")
+          );
+        }
       }
 
       next();

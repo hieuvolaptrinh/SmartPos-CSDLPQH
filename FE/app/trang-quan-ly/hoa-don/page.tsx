@@ -24,7 +24,9 @@ import {
   DollarSign,
   AlertTriangle,
   Trash2,
+  RotateCcw,
 } from "lucide-react";
+import { ReturnReceiptDialog } from "@/components/receipt/return-receipt-dialog";
 import { toast } from "sonner";
 import receiptService, {
   Receipt,
@@ -173,6 +175,8 @@ export default function Page() {
     undefined
   );
   const [isDeleting, setIsDeleting] = React.useState(false);
+  const [returnReceipt, setReturnReceipt] = React.useState<Receipt | null>(null);
+  const [showReturnDialog, setShowReturnDialog] = React.useState(false);
 
   // Real-time payment notifications via WebSocket
   useSocket({
@@ -593,8 +597,27 @@ export default function Page() {
                   <Printer className="h-4 w-4 mr-2" />
                   In hóa đơn
                 </DropdownMenuItem>
-                {/* Chỉ hiện nút đánh dấu lỗi khi hóa đơn chưa bị hủy và chưa lỗi */}
-                {row.original.status !== "cancelled" &&
+                {/* Trả hàng một phần / toàn bộ (Admin & Manager) */}
+                {(isAdmin || isManager) &&
+                  row.original.status === "completed" &&
+                  !row.original.isError &&
+                  row.original.returnStatus !== "full" && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setReturnReceipt(row.original);
+                          setShowReturnDialog(true);
+                        }}
+                      >
+                        <RotateCcw className="h-4 w-4 mr-2" />
+                        Trả hàng
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                {/* Chỉ admin và manager mới có quyền đánh dấu lỗi khi hóa đơn chưa bị hủy và chưa lỗi */}
+                {(isAdmin || isManager) &&
+                  row.original.status !== "cancelled" &&
                   !row.original.isError && (
                     <>
                       <DropdownMenuSeparator />
@@ -1135,6 +1158,16 @@ export default function Page() {
         receipt={markErrorReceipt}
         onConfirm={handleMarkError}
         isSubmitting={isMarkingError}
+      />
+
+      {/* Return Items Dialog */}
+      <ReturnReceiptDialog
+        open={showReturnDialog}
+        onOpenChange={setShowReturnDialog}
+        receipt={returnReceipt}
+        onSuccess={() => {
+          refetch();
+        }}
       />
 
       {/* Delete Single Receipt Dialog */}

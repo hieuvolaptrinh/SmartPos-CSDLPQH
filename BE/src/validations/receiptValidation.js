@@ -31,7 +31,9 @@ const createImportReceiptSchema = Joi.object({
 
 const createReceipt = async (req, res, next) => {
   try {
-    await createReceiptSchema.validateAsync(req.body, { abortEarly: false });
+    req.body = await createReceiptSchema.validateAsync(req.body, {
+      abortEarly: false,
+    });
     next();
   } catch (error) {
     const errorMessage =

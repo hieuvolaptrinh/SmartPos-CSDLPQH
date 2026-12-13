@@ -5,7 +5,23 @@ export interface ReceiptItem {
   productId: string;
   productName: string;
   quantity: number;
+  returnedQuantity?: number;
   salePrice: number;
+}
+
+export interface ReturnReceiptRecord {
+  returnCode: string;
+  items: {
+    productId: string;
+    productName: string;
+    quantity: number;
+    salePrice: number;
+    refundAmount: number;
+  }[];
+  totalRefund: number;
+  reason?: string;
+  returnedBy?: string | { _id: string; userName: string; name?: string };
+  returnedAt: string;
 }
 
 export interface PaymentInfo {
@@ -28,6 +44,9 @@ export interface Receipt {
   createdBy: string | { _id: string; userName: string; name?: string };
   listProduct: ReceiptItem[];
   totalAmount: number;
+  totalReturnedAmount?: number;
+  returnStatus?: "none" | "partial" | "full";
+  returns?: ReturnReceiptRecord[];
   customerPaid?: number | null; // Tiền khách đưa
   paymentMethod: "cash" | "card" | "transfer";
   status: "completed" | "cancelled" | "pending";
@@ -51,6 +70,9 @@ export interface CreateReceiptRequest {
     salePrice: number;
   }[];
   totalAmount: number;
+  totalReturnedAmount?: number;
+  returnStatus?: "none" | "partial" | "full";
+  returns?: ReturnReceiptRecord[];
   paymentMethod: "cash" | "card" | "transfer";
   customerPaid?: number; // Tiền khách đưa (chỉ dùng cho cash)
 }
@@ -70,6 +92,9 @@ export interface QRPreviewResponse {
   receiptCode: string;
   receiptId: string;
   totalAmount: number;
+  totalReturnedAmount?: number;
+  returnStatus?: "none" | "partial" | "full";
+  returns?: ReturnReceiptRecord[];
   paymentInfo: PaymentInfo;
   expiresAt: string;
 }
@@ -140,10 +165,16 @@ export interface ErrorStats {
     branchName: string;
     count: number;
     totalAmount: number;
+  totalReturnedAmount?: number;
+  returnStatus?: "none" | "partial" | "full";
+  returns?: ReturnReceiptRecord[];
   }[];
   recentErrors: {
     code: string;
     totalAmount: number;
+  totalReturnedAmount?: number;
+  returnStatus?: "none" | "partial" | "full";
+  returns?: ReturnReceiptRecord[];
     markedErrorAt: string;
   }[];
 }
@@ -362,6 +393,9 @@ const receiptService = {
         salePrice: number;
       }[];
       totalAmount: number;
+  totalReturnedAmount?: number;
+  returnStatus?: "none" | "partial" | "full";
+  returns?: ReturnReceiptRecord[];
     }
   ): Promise<ApiResponse<Receipt>> => {
     return apiPatch<Receipt>(`/receipt/${id}`, data);
@@ -432,6 +466,23 @@ const receiptService = {
   deleteErrorReceipt: async (id: string): Promise<ApiResponse<void>> => {
     const { apiDelete } = await import("./api.service");
     return apiDelete<void>(`/receipt/errors/${id}`);
+  },
+
+  /**
+   * Trả hàng một phần hoặc toàn bộ theo hóa đơn (Admin/Manager only)
+   * POST /api/v1/receipt/:id/return
+   */
+  returnItems: async (
+    id: string,
+    data: {
+      items: { productId: string; quantity: number }[];
+      reason?: string;
+    }
+  ): Promise<ApiResponse<{ receipt: Receipt; returnRecord: ReturnReceiptRecord }>> => {
+    return apiPost<{ receipt: Receipt; returnRecord: ReturnReceiptRecord }>(
+      `/receipt/${id}/return`,
+      data
+    );
   },
 
   /**

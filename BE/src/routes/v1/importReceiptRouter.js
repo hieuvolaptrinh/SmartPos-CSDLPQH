@@ -75,16 +75,25 @@ Router.patch(
   importReceiptController.cancel
 );
 
-// Mark as error - cho phép cả staff và admin (trong vòng 1 tiếng, cho phép tồn kho âm)
+// Mark as error - Admin and Manager only, with branch access check
 Router.patch(
   "/:id/mark-error",
+  authorize("admin", "manager"),
+  validateRecordBranchAccess(async (req) => {
+    const receipt = await importReceiptService.getById(req.params.id);
+    return receipt?.branchId;
+  }),
   importReceiptController.markAsError
 );
 
-// Delete error receipt - Admin and Manager
+// Delete error receipt - Admin and Manager only, with branch access check
 Router.delete(
   "/errors/:id",
   authorize("admin", "manager"),
+  validateRecordBranchAccess(async (req) => {
+    const receipt = await importReceiptService.getById(req.params.id);
+    return receipt?.branchId;
+  }),
   importReceiptController.deleteErrorReceipt
 );
 

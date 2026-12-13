@@ -23,8 +23,67 @@ const receiptProductSchema = new mongoose.Schema(
       required: true,
       min: [0, "Sale price cannot be negative"],
     },
+    returnedQuantity: {
+      type: Number,
+      default: 0,
+      min: [0, "Returned quantity cannot be negative"],
+    },
     stockAllocations: { type: [stockAllocationSchema], default: undefined },
     costOfGoodsSold: { type: Number, default: null, min: 0 },
+  },
+  { _id: false }
+);
+
+const returnItemSchema = new mongoose.Schema(
+  {
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    productName: {
+      type: String,
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: [1, "Return quantity must be at least 1"],
+    },
+    salePrice: {
+      type: Number,
+      required: true,
+      min: [0, "Sale price cannot be negative"],
+    },
+    refundAmount: {
+      type: Number,
+      required: true,
+      min: [0, "Refund amount cannot be negative"],
+    },
+    stockAllocations: { type: [stockAllocationSchema], default: undefined },
+    costOfGoodsSold: { type: Number, default: null, min: 0 },
+  },
+  { _id: false }
+);
+
+const returnRecordSchema = new mongoose.Schema(
+  {
+    returnCode: { type: String, required: true },
+    items: { type: [returnItemSchema], required: true },
+    totalRefund: { type: Number, required: true, min: 0 },
+    totalReturnedCostOfGoodsSold: { type: Number, default: null, min: 0 },
+    reason: {
+      type: String,
+      trim: true,
+      maxlength: [500, "Return reason cannot exceed 500 characters"],
+      default: "",
+    },
+    returnedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    returnedAt: { type: Date, default: Date.now },
   },
   { _id: false }
 );
@@ -61,6 +120,25 @@ const receiptSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [0, "Total amount cannot be negative"],
+    },
+    totalReturnedAmount: {
+      type: Number,
+      default: 0,
+      min: [0, "Total returned amount cannot be negative"],
+    },
+    totalReturnedCostOfGoodsSold: {
+      type: Number,
+      default: 0,
+      min: [0, "Total returned COGS cannot be negative"],
+    },
+    returnStatus: {
+      type: String,
+      enum: ["none", "partial", "full"],
+      default: "none",
+    },
+    returns: {
+      type: [returnRecordSchema],
+      default: [],
     },
     customerPaid: {
       type: Number,
@@ -301,8 +379,13 @@ receiptSchema.statics = {
   },
 
   async findAllReceipts(filter = {}) {
-    // Always exclude draft from list
-    const query = { ...filter, status: { $ne: "draft" } };
+    // Always exclude draft and error receipts unless explicitly requested
+    const { status, ...restFilter } = filter;
+    const query = {
+      isError: false,
+      ...restFilter,
+      status: status && status !== "draft" ? status : { $ne: "draft" },
+    };
     return this.find(query)
       .populate("branchId", "branchName address")
       .populate("createdBy", "userName name")
@@ -363,7 +446,7 @@ receiptSchema.statics = {
       query.branchId = new mongoose.Types.ObjectId(String(branchId));
     }
 
-    if (status) {
+    if (status && status !== "draft") {
       query.status = status;
     }
 
@@ -474,17 +557,75 @@ receiptSchema.statics = {
     if (branchId)
       matchStage.branchId = new mongoose.Types.ObjectId(String(branchId));
 
+    const hasCogsExpr = {
+      $ne: [{ $ifNull: ["$totalCostOfGoodsSold", null] }, null],
+    };
+
+    const netRevenueExpr = {
+      $max: [
+        0,
+        { $subtract: ["$totalAmount", { $ifNull: ["$totalReturnedAmount", 0] }] },
+      ],
+    };
+    const netCogsExpr = {
+      $max: [
+        0,
+        {
+          $subtract: [
+            "$totalCostOfGoodsSold",
+            { $ifNull: ["$totalReturnedCostOfGoodsSold", 0] },
+          ],
+        },
+      ],
+    };
+
     const result = await this.aggregate([
       { $match: matchStage },
       {
         $group: {
           _id: null,
-          totalRevenue: { $sum: "$totalAmount" },
+          totalRevenue: { $sum: netRevenueExpr },
+          totalCostOfGoodsSold: {
+            $sum: { $cond: [hasCogsExpr, netCogsExpr, 0] },
+          },
+          costedRevenue: {
+            $sum: { $cond: [hasCogsExpr, netRevenueExpr, 0] },
+          },
+          costedOrders: {
+            $sum: { $cond: [hasCogsExpr, 1, 0] },
+          },
+          uncostedOrders: {
+            $sum: { $cond: [hasCogsExpr, 0, 1] },
+          },
           count: { $sum: 1 },
         },
       },
+      {
+        $project: {
+          _id: 0,
+          totalRevenue: 1,
+          totalCostOfGoodsSold: 1,
+          costedRevenue: 1,
+          grossProfit: {
+            $subtract: ["$costedRevenue", "$totalCostOfGoodsSold"],
+          },
+          costedOrders: 1,
+          uncostedOrders: 1,
+          count: 1,
+        },
+      },
     ]);
-    return result[0] || { totalRevenue: 0, count: 0 };
+    return (
+      result[0] || {
+        totalRevenue: 0,
+        totalCostOfGoodsSold: 0,
+        costedRevenue: 0,
+        grossProfit: 0,
+        costedOrders: 0,
+        uncostedOrders: 0,
+        count: 0,
+      }
+    );
   },
 
   async getDailyRevenue(startDate, endDate, branchId = null) {
@@ -496,13 +637,56 @@ receiptSchema.statics = {
     if (branchId)
       matchStage.branchId = new mongoose.Types.ObjectId(String(branchId));
 
+    const hasCogsExpr = {
+      $ne: [{ $ifNull: ["$totalCostOfGoodsSold", null] }, null],
+    };
+
+    const netRevenueExpr = {
+      $max: [
+        0,
+        { $subtract: ["$totalAmount", { $ifNull: ["$totalReturnedAmount", 0] }] },
+      ],
+    };
+    const netCogsExpr = {
+      $max: [
+        0,
+        {
+          $subtract: [
+            "$totalCostOfGoodsSold",
+            { $ifNull: ["$totalReturnedCostOfGoodsSold", 0] },
+          ],
+        },
+      ],
+    };
+
     return this.aggregate([
       { $match: matchStage },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-          revenue: { $sum: "$totalAmount" },
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+              timezone: "Asia/Ho_Chi_Minh",
+            },
+          },
+          revenue: { $sum: netRevenueExpr },
+          costOfGoodsSold: {
+            $sum: { $cond: [hasCogsExpr, netCogsExpr, 0] },
+          },
+          costedRevenue: {
+            $sum: { $cond: [hasCogsExpr, netRevenueExpr, 0] },
+          },
           orders: { $sum: 1 },
+        },
+      },
+      {
+        $project: {
+          _id: 1,
+          revenue: 1,
+          costOfGoodsSold: 1,
+          grossProfit: { $subtract: ["$costedRevenue", "$costOfGoodsSold"] },
+          orders: 1,
         },
       },
       { $sort: { _id: 1 } },
@@ -590,11 +774,30 @@ receiptSchema.statics = {
       },
     ]);
 
-    const allProducts = await mongoose
-      .model("Product")
-      .find({ status: "active" })
-      .select("_id name")
-      .lean();
+    let allProducts;
+    if (branchId) {
+      const branchDoc = await mongoose
+        .model("BranchProduct")
+        .findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) })
+        .select("products.productId products.status")
+        .lean();
+      const activeBranchProductIds = (branchDoc?.products || [])
+        .filter((p) => p.status !== "inactive")
+        .map((p) => p.productId);
+      allProducts = activeBranchProductIds.length
+        ? await mongoose
+            .model("Product")
+            .find({ _id: { $in: activeBranchProductIds }, status: "active" })
+            .select("_id name")
+            .lean()
+        : [];
+    } else {
+      allProducts = await mongoose
+        .model("Product")
+        .find({ status: "active" })
+        .select("_id name")
+        .lean();
+    }
     const soldProductsMap = new Map(
       soldProducts.map((p) => [p._id.toString(), p])
     );
