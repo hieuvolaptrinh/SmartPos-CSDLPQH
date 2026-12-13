@@ -32,11 +32,24 @@ const getSummary = async (period = "month", branchId = null, startDateStr = null
     countProductsPromise,
   ]);
 
+  const costedRevenue = revenueData.costedRevenue || 0;
+  const totalCostOfGoodsSold = revenueData.totalCostOfGoodsSold || 0;
+  const grossProfit = revenueData.grossProfit || 0;
+  const profitMargin =
+    costedRevenue > 0
+      ? Math.round((grossProfit / costedRevenue) * 1000) / 10
+      : 0;
+
   return {
     period,
     startDate,
     endDate,
     revenue: revenueData.totalRevenue || 0,
+    totalCostOfGoodsSold,
+    grossProfit,
+    profitMargin,
+    costedOrders: revenueData.costedOrders || 0,
+    uncostedOrders: revenueData.uncostedOrders || 0,
     totalImportCost: importData.totalAmount || 0,
     totalOrders: revenueData.count || 0,
     totalImportReceipts: importData.count || 0,
@@ -116,7 +129,7 @@ const getLowStockAlert = async (branchId) => {
   }
 };
 
-const getFullDashboard = async (period = "month", branchId = null, startDateStr = null, endDateStr = null) => {
+const getFullDashboard = async (period = "month", branchId = null, startDateStr = null, endDateStr = null, userRole = "admin") => {
   const [
     summary,
     dailyStats,
@@ -131,7 +144,9 @@ const getFullDashboard = async (period = "month", branchId = null, startDateStr 
     getTopProducts(period, branchId, 10, startDateStr, endDateStr),
     getLeastSellingProducts(period, branchId, 10, startDateStr, endDateStr),
     getPaymentMethodStats(period, branchId, startDateStr, endDateStr),
-    getRevenueByBranch(period, startDateStr, endDateStr),
+    userRole === "admin"
+      ? getRevenueByBranch(period, startDateStr, endDateStr)
+      : Promise.resolve([]),
     getSalesByCategory(period, branchId, startDateStr, endDateStr),
   ]);
 

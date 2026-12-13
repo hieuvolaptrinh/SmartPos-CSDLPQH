@@ -197,7 +197,8 @@ const getFullDashboard = async (req, res, next) => {
       period || "month",
       branchId,
       startDate || null,
-      endDate || null
+      endDate || null,
+      req.user?.role
     );
 
     res.status(StatusCodes.OK).json({

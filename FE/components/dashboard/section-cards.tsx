@@ -4,6 +4,7 @@ import {
   IconFileInvoice,
   IconPackage,
   IconShoppingCart,
+  IconTrendingUp,
 } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -67,6 +68,10 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
     }));
   };
 
+  const grossProfit = stats?.grossProfit || 0;
+  const totalCogs = stats?.totalCostOfGoodsSold || 0;
+  const profitMargin = stats?.profitMargin ?? 0;
+
   const cards = [
     {
       title: "Tổng doanh thu",
@@ -77,6 +82,18 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
       showTooltip: true,
+      tooltipDetail: null as string | null,
+    },
+    {
+      title: "Lợi nhuận gộp",
+      value: formatSmartCurrency(grossProfit),
+      rawValue: grossProfit,
+      subtitle: `Biên LN ${profitMargin}% • Giá vốn ${formatSmartCurrency(totalCogs)}`,
+      icon: IconTrendingUp,
+      iconBg: grossProfit >= 0 ? "bg-emerald-500/10" : "bg-destructive/10",
+      iconColor: grossProfit >= 0 ? "text-emerald-600" : "text-destructive",
+      showTooltip: true,
+      tooltipDetail: `Giá vốn: ${formatDetailedCurrency(totalCogs)}`,
     },
     {
       title: "Số lượng hóa đơn",
@@ -87,6 +104,7 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
       showTooltip: false,
+      tooltipDetail: null as string | null,
     },
     {
       title: "Chi phí nhập hàng",
@@ -97,6 +115,7 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
       showTooltip: true,
+      tooltipDetail: null as string | null,
     },
     {
       title: "Tổng sản phẩm",
@@ -107,6 +126,7 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
       iconBg: "bg-primary/10",
       iconColor: "text-primary",
       showTooltip: false,
+      tooltipDetail: null as string | null,
     },
   ];
 
@@ -116,8 +136,8 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
         <div className="flex items-center justify-between mb-4">
           <Skeleton className="h-5 w-32" />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[...Array(4)].map((_, index) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {[...Array(5)].map((_, index) => (
             <Card key={index} className="@container/card py-3.5 px-4 gap-1.5">
               <CardHeader className="flex flex-row items-center justify-between p-0 pb-1">
                 <Skeleton className="h-4 w-24" />
@@ -141,9 +161,10 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
         <h2 className="text-lg font-semibold">Tổng quan chỉ số</h2>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {cards.map((card, index) => {
-          const shouldShowTooltip = card.showTooltip && card.rawValue >= 1_000;
+          const shouldShowTooltip =
+            card.showTooltip && (Math.abs(card.rawValue) >= 1_000 || Boolean(card.tooltipDetail));
           const isOpen = openTooltips[index] || false;
           
           const valueDisplay = (
@@ -178,6 +199,9 @@ export function SectionCards({ stats, loading, period = "month", onPeriodChange 
                       </TooltipTrigger>
                       <TooltipContent side="top">
                         <p className="font-semibold">{formatDetailedCurrency(card.rawValue)}</p>
+                        {card.tooltipDetail && (
+                          <p className="text-xs opacity-90">{card.tooltipDetail}</p>
+                        )}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>

@@ -6,6 +6,11 @@ export interface DashboardSummary {
   startDate: string;
   endDate: string;
   revenue: number;
+  totalCostOfGoodsSold?: number;
+  grossProfit?: number;
+  profitMargin?: number;
+  costedOrders?: number;
+  uncostedOrders?: number;
   totalImportCost: number;
   totalOrders: number;
   totalImportReceipts: number;
@@ -15,6 +20,8 @@ export interface DashboardSummary {
 export interface DailyStats {
   _id: string; // date string YYYY-MM-DD
   revenue: number;
+  costOfGoodsSold?: number;
+  grossProfit?: number;
   orders: number;
 }
 
