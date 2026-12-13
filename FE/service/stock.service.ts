@@ -49,6 +49,38 @@ export interface BranchProductStats {
   lowStockCount: number;
 }
 
+export type AdjustmentReason =
+  | "stocktake"
+  | "damaged"
+  | "lost"
+  | "expired"
+  | "sample"
+  | "other";
+
+export interface StockAdjustment {
+  _id: string;
+  branchId: { _id: string; branchName: string } | string;
+  productId: { _id: string; name: string; barcode?: string; unit?: string } | string;
+  productName: string;
+  productCode: string;
+  previousStock: number;
+  newStock: number;
+  difference: number;
+  reason: AdjustmentReason;
+  note: string;
+  adjustedBy: { _id: string; userName: string; name?: string } | string;
+  createdAt: string;
+}
+
+export interface StockAdjustmentQueryParams {
+  branchId?: string;
+  productId?: string;
+  reason?: AdjustmentReason | "";
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
 const stockService = {
   /**
    * Get all stock with pagination and search
@@ -161,9 +193,33 @@ const stockService = {
       lastImportPrice?: number;
       productCode?: string;
       note?: string;
+      branchId?: string;
+      adjustmentReason?: AdjustmentReason;
+      adjustmentNote?: string;
     },
   ): Promise<ApiResponse<BranchProduct>> => {
     return apiPut<BranchProduct>(`/stock/${id}`, data);
+  },
+
+  /**
+   * Lấy lịch sử kiểm kho / điều chỉnh tồn kho
+   * GET /api/v1/stock/adjustments
+   */
+  getAdjustments: async (
+    params?: StockAdjustmentQueryParams,
+  ): Promise<ApiResponse<StockAdjustment[]> & { pagination?: Pagination }> => {
+    const searchParams = new URLSearchParams();
+    if (params?.branchId) searchParams.append("branchId", params.branchId);
+    if (params?.productId) searchParams.append("productId", params.productId);
+    if (params?.reason) searchParams.append("reason", params.reason);
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.page) searchParams.append("page", params.page.toString());
+    if (params?.limit) searchParams.append("limit", params.limit.toString());
+
+    const query = searchParams.toString();
+    return apiGet<StockAdjustment[]>(
+      `/stock/adjustments${query ? `?${query}` : ""}`,
+    );
   },
 
   /**

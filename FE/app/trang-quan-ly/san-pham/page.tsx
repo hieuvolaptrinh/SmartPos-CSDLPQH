@@ -48,7 +48,12 @@ import {
   Upload,
   Download,
   Loader2,
+  ClipboardCheck,
+  History,
 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StockAdjustmentDialog } from "@/components/stock/stock-adjustment-dialog";
+import { StockAdjustmentsTab } from "@/components/stock/stock-adjustments-tab";
 import exportService from "@/service/export.service";
 import { formatCurrency } from "@/utils/format.utils";
 import { StatsCard } from "@/components/common/stats-card";
@@ -100,6 +105,9 @@ export default function Page() {
   const [isDetailOpen, setIsDetailOpen] = React.useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [isProductFormOpen, setIsProductFormOpen] = React.useState(false);
+  const [adjustingItem, setAdjustingItem] = React.useState<IBranchProduct | null>(null);
+  const [isAdjustOpen, setIsAdjustOpen] = React.useState(false);
+  const [adjustmentRefreshKey, setAdjustmentRefreshKey] = React.useState(0);
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(
     null,
   );
@@ -417,6 +425,7 @@ export default function Page() {
       }
 
       setIsProductFormOpen(false);
+      setAdjustmentRefreshKey((k) => k + 1);
       fetchData();
       eventBus.emit(Events.DATA_CHANGED);
     } catch (error: unknown) {
@@ -428,6 +437,13 @@ export default function Page() {
   };
 
   const handleDeleteMany = (items: IBranchProduct[]) => {
+    const itemsWithStock = items.filter((item) => (item.stock ?? 0) > 0);
+    if (itemsWithStock.length > 0) {
+      toast.error(
+        `Không thể xóa ${itemsWithStock.length} sản phẩm đang còn tồn kho (> 0). Vui lòng điều chỉnh tồn kho về 0 trước khi xóa.`
+      );
+      return;
+    }
     setSelectedItems(items);
     setIsDeleteOpen(true);
   };
@@ -443,9 +459,9 @@ export default function Page() {
       setIsDeleteOpen(false);
       fetchData();
       eventBus.emit(Events.DATA_CHANGED);
-    } catch (error) {
-      console.error("Delete error:", error);
-      toast.error("Có lỗi xảy ra khi xóa");
+    } catch (error: any) {
+      toast.error(error?.message || "Không thể xóa sản phẩm khỏi kho");
+      setIsDeleteOpen(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -723,16 +739,33 @@ export default function Page() {
           const isAggregated = row.original.isAggregated;
 
           return (
-            <RowActions
-              onView={() => handleView(row.original)}
-              onEdit={
-                canEditProduct
-                  ? () => handleEditProduct(row.original)
-                  : undefined
-              }
-              editLabel="Chỉnh sửa"
-              disabled={isAnyRowSelected}
-            />
+            <div className="flex items-center gap-1">
+              <RowActions
+                onView={() => handleView(row.original)}
+                onEdit={
+                  canEditProduct
+                    ? () => handleEditProduct(row.original)
+                    : undefined
+                }
+                editLabel="Chỉnh sửa"
+                disabled={isAnyRowSelected}
+              />
+              {canEditProduct && !isAggregated && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-primary"
+                  title="Kiểm kho / Điều chỉnh tồn"
+                  disabled={isAnyRowSelected}
+                  onClick={() => {
+                    setAdjustingItem(row.original);
+                    setIsAdjustOpen(true);
+                  }}
+                >
+                  <ClipboardCheck className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           );
         },
       },
@@ -818,58 +851,92 @@ export default function Page() {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      {showStats && (
-        <div className={cn(
-          "grid grid-cols-2 lg:grid-cols-3",
-          isMobile ? "gap-2" : "gap-3 sm:gap-4"
-        )}>
-          <StatsCard
-            title="Tổng mặt hàng"
-            value={stats.totalItems}
-            icon={Package}
-            description="Số lượng mặt hàng đang quản lý"
-            compact={isMobile}
-          />
-          <StatsCard
-            title="Tổng số lượng"
-            value={stats.totalQuantity}
-            icon={Boxes}
-            description="Tổng số lượng sản phẩm tất cả các loại"
-            compact={isMobile}
-          />
-          <StatsCard
-            title="Sắp hết hàng"
-            value={stats.lowStockCount}
-            icon={AlertTriangle}
-            description="Sản phẩm dưới định mức tối thiểu"
-            trend={stats.lowStockCount > 0 ? "critical" : "neutral"}
-            compact={isMobile}
-          />
-        </div>
-      )}
+      <Tabs defaultValue="inventory" className="flex flex-1 flex-col gap-4">
+        <TabsList className="w-fit">
+          <TabsTrigger value="inventory" className="gap-2">
+            <Package className="h-4 w-4" />
+            Danh sách tồn kho
+          </TabsTrigger>
+          <TabsTrigger value="adjustments" className="gap-2">
+            <History className="h-4 w-4" />
+            Lịch sử kiểm kho
+          </TabsTrigger>
+        </TabsList>
 
-      <CommonTable
-        columns={columns}
-        data={data}
-        filterCol="productId"
-        filterPlaceholder="Tìm theo tên hoặc mã vạch (ID)..."
-        serverPagination={pagination}
-        onPageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
-        onSearch={setSearchTerm}
-        searchValue={searchTerm}
-        onBulkAction={handleDeleteMany}
-        bulkActionLabel="Xóa đã chọn"
-        bulkActionIcon="trash"
-        toolbarActions={toolbarActions}
-        columnVisibility={columnVisibility}
-        onColumnVisibilityChange={setColumnVisibility}
-        isLoading={loading}
-        getRowClassName={(row) => {
-          // Aggregated view: use Product.status (global status)
-          // Branch view: use BranchProduct.status (branch-specific status)
-          const status = row.isAggregated ? row.productId?.status : row.status;
-          return status === "inactive" ? "opacity-50" : "";
+        <TabsContent value="inventory" className="flex flex-1 flex-col gap-4 mt-0">
+          {/* Stats Cards */}
+          {showStats && (
+            <div className={cn(
+              "grid grid-cols-2 lg:grid-cols-3",
+              isMobile ? "gap-2" : "gap-3 sm:gap-4"
+            )}>
+              <StatsCard
+                title="Tổng mặt hàng"
+                value={stats.totalItems}
+                icon={Package}
+                description="Số lượng mặt hàng đang quản lý"
+                compact={isMobile}
+              />
+              <StatsCard
+                title="Tổng số lượng"
+                value={stats.totalQuantity}
+                icon={Boxes}
+                description="Tổng số lượng sản phẩm tất cả các loại"
+                compact={isMobile}
+              />
+              <StatsCard
+                title="Sắp hết hàng"
+                value={stats.lowStockCount}
+                icon={AlertTriangle}
+                description="Sản phẩm dưới định mức tối thiểu"
+                trend={stats.lowStockCount > 0 ? "critical" : "neutral"}
+                compact={isMobile}
+              />
+            </div>
+          )}
+
+          <CommonTable
+            columns={columns}
+            data={data}
+            filterCol="productId"
+            filterPlaceholder="Tìm theo tên hoặc mã vạch (ID)..."
+            serverPagination={pagination}
+            onPageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
+            onSearch={setSearchTerm}
+            searchValue={searchTerm}
+            onBulkAction={isAdmin ? handleDeleteMany : undefined}
+            bulkActionLabel="Xóa đã chọn"
+            bulkActionIcon="trash"
+            toolbarActions={toolbarActions}
+            columnVisibility={columnVisibility}
+            onColumnVisibilityChange={setColumnVisibility}
+            isLoading={loading}
+            getRowClassName={(row) => {
+              // Aggregated view: use Product.status (global status)
+              // Branch view: use BranchProduct.status (branch-specific status)
+              const status = row.isAggregated ? row.productId?.status : row.status;
+              return status === "inactive" ? "opacity-50" : "";
+            }}
+          />
+        </TabsContent>
+
+        <TabsContent value="adjustments" className="mt-0">
+          <StockAdjustmentsTab
+            branchId={isAdmin ? filterBranchId : user?.branchId}
+            isAdmin={isAdmin}
+            refreshKey={adjustmentRefreshKey}
+          />
+        </TabsContent>
+      </Tabs>
+
+      <StockAdjustmentDialog
+        open={isAdjustOpen}
+        onOpenChange={setIsAdjustOpen}
+        item={adjustingItem}
+        branchId={isAdmin ? filterBranchId : user?.branchId}
+        onSuccess={() => {
+          setAdjustmentRefreshKey((k) => k + 1);
+          fetchData();
         }}
       />
 

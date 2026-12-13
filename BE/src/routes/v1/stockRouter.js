@@ -28,6 +28,13 @@ Router.get(
   authorize("admin", "manager", "staff"),
   branchProductController.getStats,
 );
+// Get stock adjustment / stocktake audit history (branch scoped)
+Router.get(
+  "/adjustments",
+  authorize("admin", "manager", "staff"),
+  branchProductController.getAdjustments,
+);
+
 // Get aggregated stock by product (admin only - for "All branches" view)
 Router.get(
   "/aggregated",
@@ -66,8 +73,8 @@ Router.get(
   branchProductController.getAll,
 );
 
-// Create stock report (Staff & Manager)
-Router.post("/", authorize("manager", "staff"), branchProductController.create);
+// Create stock report (Admin, Manager & Staff)
+Router.post("/", authorize("admin", "manager", "staff"), branchProductController.create);
 
 // Create product with stock for specific branch (Admin & Manager)
 Router.post(
@@ -76,10 +83,10 @@ Router.post(
   branchProductController.createProductWithStock,
 );
 
-// Update stock (Admin, Manager & Staff)
+// Update stock (Admin & Manager only - modifies stock/FIFO/pricing)
 Router.put(
   "/:id",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   branchProductController.update,
 );
 
@@ -90,24 +97,24 @@ Router.patch(
   branchProductController.updateNote,
 );
 
-// Update sale price (Admin, Manager & Staff) - cập nhật giá bán theo chi nhánh
+// Update sale price (Admin & Manager only) - cập nhật giá bán theo chi nhánh
 Router.patch(
   "/:id/sale-price",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   branchProductController.updateSalePrice,
 );
 
-// Update min stock (Admin, Manager & Staff) - cập nhật định mức tối thiểu
+// Update min stock (Admin & Manager only) - cập nhật định mức tối thiểu
 Router.patch(
   "/:id/min-stock",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   branchProductController.updateMinStock,
 );
 
-// Update status (Admin, Manager & Staff) - cập nhật trạng thái bán
+// Update status (Admin & Manager only) - cập nhật trạng thái bán
 Router.patch(
   "/:id/status",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   branchProductController.updateStatus,
 );
 

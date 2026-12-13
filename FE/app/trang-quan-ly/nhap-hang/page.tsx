@@ -162,9 +162,8 @@ export default function Page() {
       setSelectedItems([]);
       setIsBulkCancelOpen(false);
       refetch();
-    } catch (error) {
-      console.error("Bulk cancel error:", error);
-      toast.error("Có lỗi xảy ra khi hủy phiếu");
+    } catch (error: any) {
+      toast.error(error?.message || "Có lỗi xảy ra khi hủy phiếu");
     } finally {
       setIsSubmitting(false);
     }
@@ -355,20 +354,21 @@ export default function Page() {
           const isCompleted = item.status === "completed";
           const isAnyRowSelected = table.getFilteredSelectedRowModel().rows.length > 0;
 
-          // Check nếu phiếu được tạo trong vòng 1 tiếng
+          // Check nếu phiếu được tạo trong vòng 1 tiếng (chỉ Admin/Manager được đánh dấu lỗi & xác nhận/hủy)
+          const canManageImport = isAdmin || isManager;
           const createdAt = new Date(item.createdAt);
           const now = new Date();
           const diffInMinutes = (now.getTime() - createdAt.getTime()) / (1000 * 60);
-          const canMarkError = isCompleted && diffInMinutes <= 60; // Cả staff và admin đều có thể đánh dấu lỗi
+          const canMarkError = canManageImport && isCompleted && diffInMinutes <= 60;
 
           return (
             <div className="flex items-center gap-2">
               <RowActions
                 onView={() => handleView(item)}
-                onAction={isPending ? () => handleConfirm(item) : undefined}
+                onAction={canManageImport && isPending ? () => handleConfirm(item) : undefined}
                 actionLabel="Xác nhận"
                 actionIcon="check"
-                onDelete={isPending ? () => handleCancel(item) : undefined}
+                onDelete={canManageImport && isPending ? () => handleCancel(item) : undefined}
                 disabled={isAnyRowSelected}
               />
               {canMarkError && (
@@ -522,7 +522,7 @@ export default function Page() {
               data={data}
               filterCol="code"
               filterPlaceholder="Tìm mã phiếu nhập..."
-              onBulkAction={handleDeleteMany}
+              onBulkAction={isAdmin || isManager ? handleDeleteMany : undefined}
               bulkActionLabel="Hủy đã chọn"
               bulkActionIcon="trash"
               toolbarActions={toolbarActions}

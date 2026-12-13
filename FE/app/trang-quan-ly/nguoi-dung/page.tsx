@@ -38,6 +38,7 @@ import { StatsCard } from "@/components/common/stats-card";
 import { useFilteredTableData } from "@/hooks/useFilteredTableData";
 import { useStats } from "@/hooks/useStats";
 import { useAuth } from "@/hooks/useAuth";
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 
 interface BranchOption {
   _id: string;
@@ -65,9 +66,17 @@ const getStatusLabel = (status: string) => {
 };
 
 export default function Page() {
+  return (
+    <ProtectedRoute allowedRoles={["admin", "manager"]}>
+      <UserPageContent />
+    </ProtectedRoute>
+  );
+}
+
+function UserPageContent() {
   // Get current user
   const { user: currentUser } = useAuth();
-  
+
   // Use custom hooks
   const {
     data,
@@ -189,9 +198,8 @@ export default function Page() {
       refetch();
       refetchStats();
       toast.success("Xóa người dùng thành công");
-    } catch (error) {
-      console.error("Delete error:", error);
-      toast.error("Có lỗi khi xóa người dùng");
+    } catch (error: any) {
+      toast.error(error?.message || "Có lỗi khi xóa người dùng");
     } finally {
       setIsSubmitting(false);
       setIsDeleteOpen(false);
@@ -221,9 +229,8 @@ export default function Page() {
       refetch();
       refetchStats();
       toast.success(`Đã khóa ${itemsToLock.length} người dùng thành công`);
-    } catch (error) {
-      console.error("Bulk lock error:", error);
-      toast.error("Có lỗi khi khóa người dùng");
+    } catch (error: any) {
+      toast.error(error?.message || "Có lỗi khi khóa người dùng");
     } finally {
       setIsSubmitting(false);
       setIsBulkActionOpen(false);
@@ -506,9 +513,8 @@ export default function Page() {
         onConfirm={confirmDelete}
         isSubmitting={isSubmitting}
         title="Xóa người dùng?"
-        description={`Bạn có chắc chắn muốn xóa người dùng "${
-          itemToDelete?.name || itemToDelete?.userName
-        }"? Hành động này không thể hoàn tác và tất cả dữ liệu liên quan sẽ bị xóa vĩnh viễn.`}
+        description={`Bạn có chắc chắn muốn xóa người dùng "${itemToDelete?.name || itemToDelete?.userName
+          }"? Hành động này không thể hoàn tác và tất cả dữ liệu liên quan sẽ bị xóa vĩnh viễn.`}
       />
 
       {/* Detail Modal - Xem chi tiết */}
@@ -519,9 +525,9 @@ export default function Page() {
         onEdit={
           selectedItem && !isAdminAccount(selectedItem)
             ? () => {
-                setIsDetailOpen(false);
-                handleEdit(selectedItem);
-              }
+              setIsDetailOpen(false);
+              handleEdit(selectedItem);
+            }
             : undefined
         }
       >
