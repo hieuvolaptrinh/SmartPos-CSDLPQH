@@ -17,5 +17,11 @@ Router.post("/logout", authMiddleware, authController.logout);
 Router.post("/refresh", refreshLimiter, authController.refreshToken);
 Router.post("/refresh_token", refreshLimiter, authController.refreshToken);
 Router.get("/me", authMiddleware, authController.me);
+Router.patch(
+  "/change-password",
+  authMiddleware,
+  authValidation.changePassword,
+  authController.changePassword
+);
 
 export const authRouter = Router;

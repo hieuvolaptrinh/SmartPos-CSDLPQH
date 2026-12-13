@@ -71,9 +71,23 @@ const me = async (req, res, next) => {
   }
 };
 
+const changePassword = async (req, res, next) => {
+  try {
+    const userId = req.user.userId;
+    const result = await authService.changePassword(userId, req.body);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const authController = {
   login,
   logout,
   refreshToken,
   me,
+  changePassword,
 };

@@ -126,8 +126,38 @@ const getMe = async (userId) => {
   }
 };
 
+const changePassword = async (userId, { currentPassword, newPassword }) => {
+  try {
+    const user = await User.findById(userId).select("+password");
+    if (!user) {
+      throw new ApiError(StatusCodes.NOT_FOUND, "Không tìm thấy tài khoản");
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      throw new ApiError(StatusCodes.BAD_REQUEST, "Mật khẩu hiện tại không chính xác");
+    }
+
+    if (currentPassword === newPassword) {
+      throw new ApiError(StatusCodes.BAD_REQUEST, "Mật khẩu mới phải khác mật khẩu hiện tại");
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    return { message: "Đổi mật khẩu thành công" };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      error.message || "Lỗi đổi mật khẩu"
+    );
+  }
+};
+
 export const authService = {
   login,
   logout,
   getMe,
+  changePassword,
 };

@@ -1,4 +1,4 @@
-import { apiPost } from "./api.service";
+import { apiPatch, apiPost } from "./api.service";
 import { ApiResponse } from "./api.config";
 
 export interface LoginRequest {
@@ -43,7 +43,18 @@ const authService = {
       skipRefresh: true,
     });
     return response;
-  }
+  },
+
+  /**
+   * Tự đổi mật khẩu
+   * PATCH /api/v1/auth/change-password
+   */
+  changePassword: async (data: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<ApiResponse> => {
+    return apiPatch("/auth/change-password", data);
+  },
 };
 
 export default authService;
