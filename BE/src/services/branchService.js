@@ -41,7 +41,7 @@ const getStats = async () => {
 const getById = async (id) => {
   try {
     if (!id || id.trim() === "") {
-      throw new ApiError(400, "Branch ID is required!");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
     return await Branch.findBranchById(id);
   } catch (error) {
@@ -53,7 +53,7 @@ const getById = async (id) => {
 const getByName = async (name) => {
   try {
     if (!name || name.trim() === "") {
-      throw new ApiError(400, "Search name is required!");
+      throw new ApiError(400, "Vui lòng nhập từ khóa tìm kiếm");
     }
     return await Branch.findBranchByName(name);
   } catch (error) {

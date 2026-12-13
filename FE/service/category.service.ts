@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, apiDelete } from "./api.service";
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "./api.service";
 import { ApiResponse } from "./api.config";
 
 export interface Category {
@@ -6,6 +6,7 @@ export interface Category {
   name: string;
   desc?: string;
   description?: string;
+  status?: "active" | "hidden";
   isActive?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -118,6 +119,17 @@ const categoryService = {
     data: UpdateCategoryRequest
   ): Promise<ApiResponse<Category>> => {
     return apiPut<Category>(`/category/${id}`, data);
+  },
+
+  /**
+   * Ẩn / Hiện danh mục (Admin only)
+   * PATCH /api/v1/category/:id/status
+   */
+  updateStatus: async (
+    id: string,
+    status: "active" | "hidden"
+  ): Promise<ApiResponse<Category>> => {
+    return apiPatch<Category>(`/category/${id}/status`, { status });
   },
 
   /**

@@ -19,7 +19,7 @@ export const authMiddleware = async (req, res, next) => {
   }
 
   if (!token) {
-    return next(new ApiError(401, "Unauthorized: No or invalid token"));
+    return next(new ApiError(401, "Vui lòng đăng nhập để tiếp tục"));
   }
 
   try {
@@ -31,7 +31,7 @@ export const authMiddleware = async (req, res, next) => {
       .lean();
 
     if (!user) {
-      return next(new ApiError(401, "Unauthorized: User no longer exists"));
+      return next(new ApiError(401, "Tài khoản không tồn tại hoặc đã bị xóa"));
     }
 
     if (user.status === "inactive") {
@@ -70,14 +70,14 @@ export const authMiddleware = async (req, res, next) => {
     if (error instanceof ApiError) {
       return next(error);
     }
-    return next(new ApiError(401, "Unauthorized: Invalid token"));
+    return next(new ApiError(401, "Phiên đăng nhập không hợp lệ hoặc đã hết hạn"));
   }
 };
 
 export const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
-      return next(new ApiError(403, "Forbidden: You do not have permission"));
+      return next(new ApiError(403, "Bạn không có quyền thực hiện thao tác này"));
     }
     next();
   };

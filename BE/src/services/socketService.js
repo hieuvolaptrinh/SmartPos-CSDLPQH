@@ -42,7 +42,7 @@ export const initializeSocket = (server) => {
 
       if (!token) {
         console.log("[Socket] Connection rejected: No token provided");
-        return next(new Error("Authentication required"));
+        return next(new Error("Vui lòng đăng nhập để tiếp tục"));
       }
 
       // Verify JWT token
@@ -60,7 +60,7 @@ export const initializeSocket = (server) => {
       next();
     } catch (error) {
       console.log(`[Socket] Authentication failed:`, error.message);
-      next(new Error("Authentication failed"));
+      next(new Error("Xác thực thất bại"));
     }
   });
 

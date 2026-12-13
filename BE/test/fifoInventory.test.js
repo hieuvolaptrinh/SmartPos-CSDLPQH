@@ -146,7 +146,7 @@ test("a failing second sale line does not decrement the first product", async ()
   const db = memoryStock([inventory()]);
   await assert.rejects(BranchProduct.reserveReceiptItems.call(db, branchId, [
     { productId, quantity: 1 }, { productId: id(), quantity: 1 },
-  ]), /Stock record not found/);
+  ]), /Không tìm thấy tồn kho/);
   assert.equal(db.writes, 0);
   assert.equal(db.read().products[0].stock, 20);
 });

@@ -6,7 +6,7 @@ const create = async (req, res, next) => {
     const category = await categoryService.create(req.body);
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "Category created successfully!",
+      message: "Tạo danh mục thành công!",
       data: category,
     });
   } catch (error) {
@@ -29,7 +29,7 @@ const getAll = async (req, res, next) => {
       const result = await categoryService.getAllPaginated(options);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get categories successfully",
+        message: "Lấy danh sách danh mục thành công",
         data: result.data,
         pagination: result.pagination,
       });
@@ -39,7 +39,7 @@ const getAll = async (req, res, next) => {
     const categories = await categoryService.getAll();
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get categories successfully",
+      message: "Lấy danh sách danh mục thành công",
       results: categories.length,
       data: categories,
     });
@@ -53,7 +53,7 @@ const getStats = async (req, res, next) => {
     const stats = await categoryService.getStats(req.query.branchId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get category stats successfully",
+      message: "Lấy thống kê danh mục thành công",
       data: stats,
     });
   } catch (error) {
@@ -66,7 +66,7 @@ const getById = async (req, res, next) => {
     const category = await categoryService.getById(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get category successfully",
+      message: "Lấy thông tin danh mục thành công",
       data: category,
     });
   } catch (error) {
@@ -79,7 +79,7 @@ const search = async (req, res, next) => {
     const categories = await categoryService.getByName(req.query.name);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Search categories successfully",
+      message: "Tìm kiếm danh mục thành công",
       results: categories.length,
       data: categories,
     });
@@ -93,7 +93,7 @@ const update = async (req, res, next) => {
     const category = await categoryService.update(req.params.id, req.body);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Category updated successfully!",
+      message: "Cập nhật danh mục thành công!",
       data: category,
     });
   } catch (error) {
@@ -106,7 +106,7 @@ const remove = async (req, res, next) => {
     await categoryService.deleteCategory(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Category deleted successfully!",
+      message: "Xóa danh mục thành công!",
     });
   } catch (error) {
     next(error);
@@ -119,7 +119,20 @@ const deleteMany = async (req, res, next) => {
     await categoryService.deleteMany(ids);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Categories deleted successfully!",
+      message: "Xóa các danh mục thành công!",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateStatus = async (req, res, next) => {
+  try {
+    const category = await categoryService.updateStatus(req.params.id, req.body.status);
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: category.status === "hidden" ? "Đã ẩn danh mục!" : "Đã hiện lại danh mục!",
+      data: category,
     });
   } catch (error) {
     next(error);
@@ -133,6 +146,7 @@ export const categoryController = {
   getById,
   search,
   update,
+  updateStatus,
   remove,
   deleteMany,
 };

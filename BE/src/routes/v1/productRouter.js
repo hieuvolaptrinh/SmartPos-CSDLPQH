@@ -18,24 +18,24 @@ Router.get("/barcode/:barcode", injectUserBranch({ requireBranchForWrite: false 
 Router.get("/category/:categoryId", productController.getByCategory);
 Router.get("/:id", injectUserBranch({ requireBranchForWrite: false }), productController.getById);
 
-// Admin and Manager can manage products (Staff can only manage stock via stock API)
+// Only Admin can manage global catalog products (Manager only manages branch stock/price)
 Router.post(
   "/",
-  authorize("admin", "manager"),
+  authorize("admin"),
   productValidation.create,
   productController.create
 );
 
 Router.put(
   "/:id",
-  authorize("admin", "manager"),
+  authorize("admin"),
   productValidation.update,
   productController.update
 );
 
 Router.patch(
   "/:id/price",
-  authorize("admin", "manager"),
+  authorize("admin"),
   productValidation.updatePrice,
   productController.updateSalePrice
 );

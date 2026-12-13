@@ -72,7 +72,7 @@ const getTopProducts = async (req, res, next) => {
 
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get top products successfully",
+      message: "Lấy sản phẩm bán chạy thành công",
       data: result,
     });
   } catch (error) {
@@ -172,7 +172,7 @@ const getLowStockAlert = async (req, res, next) => {
     if (!branchId && req.user?.role !== "admin") {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: "branchId is required",
+        message: "Vui lòng chọn chi nhánh",
       });
     }
 

@@ -7,7 +7,7 @@ const createdNew = async (req, res, next) => {
     const createdUser = await userService.createdNew(req.body, req.user);
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "User created successfully!",
+      message: "Tạo tài khoản thành công!",
       data: createdUser,
     });
   } catch (error) {
@@ -20,7 +20,7 @@ const detailUser = async (req, res, next) => {
     const user = await userService.getUserById(req.params.id, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get user details successfully",
+      message: "Lấy thông tin tài khoản thành công",
       data: user,
     });
   } catch (error) {
@@ -33,7 +33,7 @@ const searchUser = async (req, res, next) => {
     const users = await userService.getUserByName(req.query.name, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get user details successfully",
+      message: "Lấy thông tin tài khoản thành công",
       results: users.length,
       data: users,
     });
@@ -59,7 +59,7 @@ const getAllUser = async (req, res, next) => {
       const result = await userService.getAllUserPaginated(options, req.user);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get users successfully",
+        message: "Lấy danh sách tài khoản thành công",
         data: result.data,
         pagination: result.pagination,
       });
@@ -69,7 +69,7 @@ const getAllUser = async (req, res, next) => {
     const users = await userService.getAllUser(req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get users successfully",
+      message: "Lấy danh sách tài khoản thành công",
       result: users.length,
       data: users,
     });
@@ -83,7 +83,7 @@ const getStats = async (req, res, next) => {
     const stats = await userService.getStats(req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get user stats successfully",
+      message: "Lấy thống kê tài khoản thành công",
       data: stats,
     });
   } catch (error) {

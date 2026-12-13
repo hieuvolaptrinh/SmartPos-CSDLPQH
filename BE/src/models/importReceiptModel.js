@@ -339,7 +339,7 @@ importReceiptSchema.statics = {
       .populate("createdBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .lean();
-    if (!receipt) throw new Error("Import receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
     return receipt;
   },
 
@@ -390,7 +390,7 @@ importReceiptSchema.statics = {
       { status },
       { new: true, runValidators: true }
     );
-    if (!receipt) throw new Error("Import receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
     return receipt;
   },
 
@@ -430,13 +430,13 @@ importReceiptSchema.statics = {
       .populate("createdBy", "userName name")
       .populate("errorMarkedBy", "userName name");
 
-    if (!receipt) throw new Error("Import receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
     return receipt;
   },
 
   async deleteErrorReceipt(id) {
     const receipt = await this.findOneAndDelete({ _id: id, isError: true });
-    if (!receipt) throw new Error("Error receipt not found or not an error receipt");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập lỗi");
     return receipt;
   },
 };

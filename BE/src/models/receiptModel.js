@@ -21,7 +21,7 @@ const receiptProductSchema = new mongoose.Schema(
     salePrice: {
       type: Number,
       required: true,
-      min: [0, "Sale price cannot be negative"],
+      min: [0, "Giá bán không được âm"],
     },
     returnedQuantity: {
       type: Number,
@@ -53,7 +53,7 @@ const returnItemSchema = new mongoose.Schema(
     salePrice: {
       type: Number,
       required: true,
-      min: [0, "Sale price cannot be negative"],
+      min: [0, "Giá bán không được âm"],
     },
     refundAmount: {
       type: Number,
@@ -484,7 +484,7 @@ receiptSchema.statics = {
       .populate("createdBy", "userName name")
       .populate("markedErrorBy", "userName name")
       .lean();
-    if (!receipt) throw new Error("Receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy hóa đơn");
     return receipt;
   },
 
@@ -511,7 +511,7 @@ receiptSchema.statics = {
       updateData,
       { new: true, runValidators: true }
     );
-    if (!receipt) throw new Error("Receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy hóa đơn");
     return receipt;
   },
 
@@ -544,7 +544,7 @@ receiptSchema.statics = {
       { status },
       { new: true, runValidators: true }
     );
-    if (!receipt) throw new Error("Receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy hóa đơn");
     return receipt;
   },
 

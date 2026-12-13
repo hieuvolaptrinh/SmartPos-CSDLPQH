@@ -5,6 +5,7 @@ import { Product } from "../models/productModel.js";
 import { Category } from "../models/categoryModel.js";
 import { ImportReceipt } from "../models/importReceiptModel.js";
 import { BranchProduct } from "../models/branchProductModel.js";
+import { StockMovement } from "../models/stockMovementModel.js";
 import ApiError from "../utils/apiError.js";
 import { validateBranchAccess } from "../utils/branchSecurity.js";
 
@@ -490,7 +491,7 @@ const create = async (data, user) => {
 
 const confirm = async (id, user) => {
   const receipt = await ImportReceipt.findById(id);
-  if (!receipt) throw new ApiError(404, "Receipt not found");
+  if (!receipt) throw new ApiError(404, "Không tìm thấy hóa đơn");
   if (user) validateBranchAccess(user, receipt.branchId, "confirm import receipt");
   if (receipt.status !== "pending" || receipt.isError) throw new ApiError(409, "Phiếu nhập không ở trạng thái chờ xác nhận");
   const claimed = await ImportReceipt.findOneAndUpdate(
@@ -502,7 +503,30 @@ const confirm = async (id, user) => {
   try {
     await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, completedAt);
     applied = true;
-    return await ImportReceipt.findByIdAndUpdate(id, { $set: { status: "completed", completedAt } }, { new: true, runValidators: true });
+    const updatedReceipt = await ImportReceipt.findByIdAndUpdate(id, { $set: { status: "completed", completedAt } }, { new: true, runValidators: true });
+    try {
+      const actorId = user?.userId || user?._id || receipt.createdBy;
+      if (actorId && Array.isArray(receipt.listProduct) && receipt.listProduct.length > 0) {
+        await StockMovement.insertMany(
+          receipt.listProduct.map((item) => ({
+            branchId: receipt.branchId,
+            productId: item.productId,
+            productName: item.productName || "",
+            productCode: item.barcode || "",
+            type: "import",
+            qty: item.quantity,
+            unitCost: item.importPrice ?? null,
+            refId: receipt._id,
+            refCode: receipt.code || "",
+            note: `Nhập hàng theo phiếu ${receipt.code || ""}`.trim(),
+            createdBy: actorId,
+          })),
+        );
+      }
+    } catch (moveErr) {
+      console.error("[ImportReceipt] Failed to log stock movements:", moveErr.message);
+    }
+    return updatedReceipt;
   } catch (error) {
     // If lots have already been sold, rollback must fail visibly rather than
     // silently removing another receipt's stock. The receipt stays processing.
@@ -514,7 +538,7 @@ const confirm = async (id, user) => {
 
 const reverseImport = async (id, user, errorNote, markError = false) => {
   const receipt = await ImportReceipt.findById(id);
-  if (!receipt) throw new ApiError(404, "Receipt not found");
+  if (!receipt) throw new ApiError(404, "Không tìm thấy hóa đơn");
   validateBranchAccess(user, receipt.branchId, "reverse import receipt");
   if (!["pending", "completed"].includes(receipt.status) || receipt.isError) throw new ApiError(409, "Không thể hoàn tác phiếu nhập ở trạng thái hiện tại");
   const claimed = await ImportReceipt.findOneAndUpdate(
@@ -530,7 +554,32 @@ const reverseImport = async (id, user, errorNote, markError = false) => {
     const changes = markError
       ? { status: receipt.status, isError: true, errorNote: errorNote || "", errorMarkedAt: new Date(), errorMarkedBy: user.userId || user._id }
       : { status: "cancelled", ...(errorNote ? { cancelReason: errorNote } : {}) };
-    return await ImportReceipt.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
+    const updatedReceipt = await ImportReceipt.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
+    if (removed) {
+      try {
+        const actorId = user?.userId || user?._id || receipt.createdBy;
+        if (actorId && Array.isArray(receipt.listProduct) && receipt.listProduct.length > 0) {
+          await StockMovement.insertMany(
+            receipt.listProduct.map((item) => ({
+              branchId: receipt.branchId,
+              productId: item.productId,
+              productName: item.productName || "",
+              productCode: item.barcode || "",
+              type: "adjustment",
+              qty: -item.quantity,
+              unitCost: item.importPrice ?? null,
+              refId: receipt._id,
+              refCode: receipt.code || "",
+              note: markError ? `Đánh dấu lỗi phiếu nhập ${receipt.code || ""}` : `Hủy phiếu nhập ${receipt.code || ""}`,
+              createdBy: actorId,
+            })),
+          );
+        }
+      } catch (moveErr) {
+        console.error("[ImportReceipt] Failed to log reverse stock movements:", moveErr.message);
+      }
+    }
+    return updatedReceipt;
   } catch (error) {
     if (removed) await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, receipt.completedAt || receipt.createdAt);
     await ImportReceipt.updateStatus(id, receipt.status);
@@ -553,7 +602,7 @@ const getAllErrorReceipts = async (filter, user) => {
 const deleteErrorReceipt = async (id, user) => {
   const receipt = await ImportReceipt.findById(id);
   if (!receipt) {
-    throw new ApiError(404, "Receipt not found");
+    throw new ApiError(404, "Không tìm thấy hóa đơn");
   }
   validateBranchAccess(user, receipt.branchId, "delete error import receipt");
   if (!receipt.isError) {
@@ -589,7 +638,7 @@ const getById = async (id, user) => {
 
 const getByCode = async (code, user) => {
     const receipt = await ImportReceipt.findImportReceiptByCode(code);
-    if (!receipt) throw new ApiError(404, "Receipt not found");
+    if (!receipt) throw new ApiError(404, "Không tìm thấy hóa đơn");
     if (user) {
         validateBranchAccess(user, receipt.branchId?._id || receipt.branchId, "view receipt");
     }
@@ -598,7 +647,7 @@ const getByCode = async (code, user) => {
 
 const getByBarcode = async (barcode, user) => {
     const receipt = await ImportReceipt.findImportReceiptByBarcode(barcode);
-     if (!receipt) throw new ApiError(404, "Receipt not found");
+     if (!receipt) throw new ApiError(404, "Không tìm thấy hóa đơn");
     if (user) {
         validateBranchAccess(user, receipt.branchId?._id || receipt.branchId, "view receipt");
     }

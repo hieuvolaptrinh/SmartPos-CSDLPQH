@@ -46,6 +46,10 @@ const createdNew = async (reqBody, currentUser = null) => {
       }
     }
 
+    if (currentUser && (currentUser.userId || currentUser._id)) {
+      reqBody.createdBy = currentUser.userId || currentUser._id;
+    }
+
     return await User.createUser(reqBody);
   } catch (error) {
     // Throw original error to preserve MongoDB error codes
@@ -108,7 +112,7 @@ const getStats = async (currentUser = null) => {
 const getUserById = async (id, currentUser = null) => {
   try {
     if (!id || id.trim() === "") {
-      throw new ApiError(400, "Id is required!");
+      throw new ApiError(400, "Thiếu mã định danh");
     }
     const user = await User.findUserById(id);
     
@@ -129,7 +133,7 @@ const getUserById = async (id, currentUser = null) => {
 const getUserByName = async (name, currentUser = null) => {
   try {
     if (!name || name.trim() === "") {
-      throw new ApiError(400, "Search name is required!");
+      throw new ApiError(400, "Vui lòng nhập từ khóa tìm kiếm");
     }
     let users = await User.findUsersByName(name);
     

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import {
   SectionCards,
@@ -63,9 +64,18 @@ const periodLabels: Record<string, string> = {
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const isAdmin = user?.role === "admin";
+  const isStaff = user?.role === "staff";
   const userRole = user?.role || "staff";
+
+  // Staff không có quyền xem báo cáo Dashboard -> chuyển thẳng tới màn hình bán hàng POS
+  React.useEffect(() => {
+    if (!authLoading && isStaff) {
+      router.replace("/trang-quan-ly/hoa-don/tao-moi");
+    }
+  }, [authLoading, isStaff, router]);
 
   // Branch filter state (admin only)
   const [branches, setBranches] = React.useState<Branch[]>([]);

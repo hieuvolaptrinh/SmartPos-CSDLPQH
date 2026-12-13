@@ -14,18 +14,25 @@ Router.get("/", categoryController.getAll);
 Router.get("/search", categoryController.search);
 Router.get("/:id", categoryController.getById);
 
+// Only Admin can create, update, hide/show, or delete global categories
 Router.post(
   "/",
-  authorize("admin", "manager"),
+  authorize("admin"),
   categoryValidation.create,
   categoryController.create
 );
 
 Router.put(
   "/:id",
-  authorize("admin", "manager"),
+  authorize("admin"),
   categoryValidation.update,
   categoryController.update
+);
+
+Router.patch(
+  "/:id/status",
+  authorize("admin"),
+  categoryController.updateStatus
 );
 
 // Only Admin can delete global categories

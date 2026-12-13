@@ -91,6 +91,8 @@ export default function Page() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const isManager = user?.role === "manager";
+  const isStaff = user?.role === "staff";
+  const canSellPOS = isAdmin || isManager || isStaff;
   const isMobile = useIsMobile();
 
   // Use custom hooks
@@ -735,14 +737,16 @@ export default function Page() {
               <span className="sm:hidden">Xóa tháng</span>
             </Button>
           )}
-          <Button 
-            onClick={() => router.push("/trang-quan-ly/hoa-don/tao-moi")} 
-            className="flex-1 sm:flex-none"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            <span className="hidden sm:inline">Tạo hóa đơn</span>
-            <span className="sm:hidden">Tạo mới</span>
-          </Button>
+          {canSellPOS && (
+            <Button 
+              onClick={() => router.push("/trang-quan-ly/hoa-don/tao-moi")} 
+              className="flex-1 sm:flex-none"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              <span className="hidden sm:inline">Tạo hóa đơn</span>
+              <span className="sm:hidden">Tạo mới</span>
+            </Button>
+          )}
         </div>
       </div>
 

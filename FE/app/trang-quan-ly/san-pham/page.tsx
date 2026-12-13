@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   CommonTable,
   ServerPagination,
@@ -50,10 +51,16 @@ import {
   Loader2,
   ClipboardCheck,
   History,
+  Tag,
+  BookOpen,
+  BadgeDollarSign,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StockAdjustmentDialog } from "@/components/stock/stock-adjustment-dialog";
 import { StockAdjustmentsTab } from "@/components/stock/stock-adjustments-tab";
+import { SalePriceDialog } from "@/components/stock/sale-price-dialog";
+import { StockMovementsTab } from "@/components/stock/stock-movements-tab";
+import { PriceHistoryTab } from "@/components/stock/price-history-tab";
 import exportService from "@/service/export.service";
 import { formatCurrency } from "@/utils/format.utils";
 import { StatsCard } from "@/components/common/stats-card";
@@ -64,9 +71,12 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
 export default function Page() {
+  const router = useRouter();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
-  const canEditProduct = isAdmin || user?.role === "manager";
+  const isManager = user?.role === "manager";
+  const isStaff = user?.role === "staff";
+  const canEditProduct = isAdmin;
   const isMobile = useIsMobile();
 
   // Data state
@@ -107,6 +117,8 @@ export default function Page() {
   const [isProductFormOpen, setIsProductFormOpen] = React.useState(false);
   const [adjustingItem, setAdjustingItem] = React.useState<IBranchProduct | null>(null);
   const [isAdjustOpen, setIsAdjustOpen] = React.useState(false);
+  const [pricingItem, setPricingItem] = React.useState<IBranchProduct | null>(null);
+  const [isPriceDialogOpen, setIsPriceDialogOpen] = React.useState(false);
   const [adjustmentRefreshKey, setAdjustmentRefreshKey] = React.useState(0);
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(
     null,
@@ -322,7 +334,7 @@ export default function Page() {
       setIsSubmitting(true);
 
       if (editingProduct) {
-        // EDIT MODE
+        // EDIT MODE: Cập nhật thông tin sản phẩm dùng chung
         const productUpdateData: UpdateProductRequest = {
           name: formData.name,
           categoryId: formData.categoryId,
@@ -330,8 +342,6 @@ export default function Page() {
           barcode: formData.barcode,
           desc: formData.desc,
           images: formData.images,
-          // CRITICAL: Only update Product.status if NOT editing branch-specific
-          // Product.status = global status, only updated when editing product itself (not branch)
           status: editingBranchProductId ? undefined : formData.status,
         };
 
@@ -346,26 +356,28 @@ export default function Page() {
         await productService.update(editingProduct._id, productUpdateData);
 
         if (editingBranchProductId) {
-          // BRANCH-SPECIFIC UPDATE
+          // Cập nhật cấu hình chi nhánh (giá bán, ghi chú, tồn kho, trạng thái bán tại chi nhánh)
           const invData = formData as InventoryProductFormData;
           const noteVal =
             invData.note !== undefined ? invData.note : invData.desc;
           const updateData: any = {
-            salePrice: invData.currentSalePrice,
-            lastImportPrice: invData.importPrice,
             note: noteVal,
           };
 
-          // Include stock (quantity) if provided
-          if (invData.quantity !== undefined) {
-            updateData.stock = invData.quantity;
+          if (invData.currentSalePrice !== undefined && invData.currentSalePrice !== null) {
+            updateData.salePrice = Number(invData.currentSalePrice);
+          }
+          if (invData.importPrice !== undefined && invData.importPrice !== null) {
+            updateData.lastImportPrice = Number(invData.importPrice);
+          }
+          if (invData.quantity !== undefined && invData.quantity !== null) {
+            updateData.stock = Number(invData.quantity);
           }
 
-          // Admin needs to send branchId for write operations
           const branchIdForUpdate =
             isAdmin && (editingProduct as any)._editingBranchId
               ? (editingProduct as any)._editingBranchId
-              : undefined;
+              : filterBranchId || undefined;
 
           if (branchIdForUpdate) {
             updateData.branchId = branchIdForUpdate;
@@ -373,7 +385,6 @@ export default function Page() {
 
           await stockService.update(editingBranchProductId, updateData);
 
-          // CRITICAL: Update BranchProduct.status separately (branch-specific status)
           if (formData.status) {
             await stockService.updateStatus(
               editingBranchProductId,
@@ -382,46 +393,24 @@ export default function Page() {
             );
           }
 
-          toast.success("Cập nhật sản phẩm & cấu hình chi nhánh thành công!");
+          toast.success("Cập nhật sản phẩm & giá bán chi nhánh thành công!");
         } else {
-          // PRODUCT-ONLY UPDATE (global status was updated above)
           toast.success("Cập nhật thông tin sản phẩm thành công!");
         }
       } else {
-        // CREATE MODE
-        const inventoryData = formData as InventoryProductFormData;
-        const noteVal =
-          inventoryData.note !== undefined
-            ? inventoryData.note
-            : inventoryData.desc;
-        const targetBranchId =
-          inventoryData.branchId || (!isAdmin ? user?.branchId : filterBranchId);
-
-        if (canEditProduct && targetBranchId) {
-          await stockService.createProductWithStock({
-            name: inventoryData.name,
-            barcode: inventoryData.barcode,
-            categoryId: inventoryData.categoryId,
-            unit: inventoryData.unit,
-            currentSalePrice: inventoryData.currentSalePrice,
-            status: inventoryData.status,
-            desc: noteVal,
-            note: noteVal,
-            images: inventoryData.images,
-            branchId: targetBranchId,
-            salePrice: inventoryData.currentSalePrice,
-            importPrice: inventoryData.importPrice,
-            stock: inventoryData.quantity, // Initial stock quantity
-          });
-          toast.success("Thêm sản phẩm vào kho chi nhánh thành công!");
-        } else {
-          await productService.create({
-            ...(formData as CreateProductRequest),
-            desc: noteVal,
-            note: noteVal,
-          });
-          toast.success("Thêm sản phẩm thành công!");
-        }
+        // CREATE MODE: Admin tạo sản phẩm dùng chung -> tự đồng bộ tồn kho 0 & chưa đặt giá tới mọi chi nhánh
+        const createData = formData as CreateProductRequest;
+        await productService.create({
+          name: createData.name,
+          barcode: createData.barcode,
+          categoryId: createData.categoryId,
+          unit: createData.unit,
+          currentSalePrice: 0,
+          status: createData.status || "active",
+          desc: createData.desc || "",
+          images: createData.images,
+        });
+        toast.success("Đã thêm sản phẩm mới (đồng bộ về tất cả chi nhánh với tồn kho 0)");
       }
 
       setIsProductFormOpen(false);
@@ -680,25 +669,51 @@ export default function Page() {
               header: "Giá bán",
               cell: ({ row }: { row: { original: IBranchProduct } }) => {
                 const salePrice = row.original.salePrice;
+                if (salePrice == null) {
+                  return (
+                    <Badge
+                      variant="secondary"
+                      className="text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                    >
+                      Chưa đặt giá
+                    </Badge>
+                  );
+                }
                 return (
                   <span className="font-medium text-primary">
-                    {formatCurrency(salePrice || 0)}
+                    {formatCurrency(salePrice)}
                   </span>
                 );
               },
             } as ColumnDef<IBranchProduct>,
-            {
-              accessorKey: "lastImportPrice",
-              header: "Giá nhập gần nhất",
-              cell: ({ row }: { row: { original: IBranchProduct } }) => {
-                const lastImportPrice = row.original.lastImportPrice;
-                return (
-                  <span className="text-sm text-muted-foreground">
-                    {lastImportPrice ? formatCurrency(lastImportPrice) : "—"}
-                  </span>
-                );
-              },
-            } as ColumnDef<IBranchProduct>,
+            ...(!isStaff
+              ? [
+                  {
+                    accessorKey: "avgCost",
+                    header: "Giá vốn BQ",
+                    cell: ({ row }: { row: { original: IBranchProduct } }) => {
+                      const avgCost = row.original.avgCost || row.original.lastImportPrice;
+                      return (
+                        <span className="text-sm text-muted-foreground">
+                          {avgCost ? formatCurrency(Math.round(avgCost)) : "—"}
+                        </span>
+                      );
+                    },
+                  } as ColumnDef<IBranchProduct>,
+                  {
+                    accessorKey: "lastImportPrice",
+                    header: "Giá nhập gần nhất",
+                    cell: ({ row }: { row: { original: IBranchProduct } }) => {
+                      const lastImportPrice = row.original.lastImportPrice;
+                      return (
+                        <span className="text-sm text-muted-foreground">
+                          {lastImportPrice ? formatCurrency(lastImportPrice) : "—"}
+                        </span>
+                      );
+                    },
+                  } as ColumnDef<IBranchProduct>,
+                ]
+              : []),
           ]
         : []),
       ...(!showBranchCountColumn
@@ -750,27 +765,42 @@ export default function Page() {
                 editLabel="Chỉnh sửa"
                 disabled={isAnyRowSelected}
               />
-              {canEditProduct && !isAggregated && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-primary"
-                  title="Kiểm kho / Điều chỉnh tồn"
-                  disabled={isAnyRowSelected}
-                  onClick={() => {
-                    setAdjustingItem(row.original);
-                    setIsAdjustOpen(true);
-                  }}
-                >
-                  <ClipboardCheck className="h-4 w-4" />
-                </Button>
+              {(isAdmin || isManager) && !isAggregated && (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-primary"
+                    title="Đặt / Đổi giá bán"
+                    disabled={isAnyRowSelected}
+                    onClick={() => {
+                      setPricingItem(row.original);
+                      setIsPriceDialogOpen(true);
+                    }}
+                  >
+                    <Tag className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-primary"
+                    title="Kiểm kho / Điều chỉnh tồn"
+                    disabled={isAnyRowSelected}
+                    onClick={() => {
+                      setAdjustingItem(row.original);
+                      setIsAdjustOpen(true);
+                    }}
+                  >
+                    <ClipboardCheck className="h-4 w-4" />
+                  </Button>
+                </>
               )}
             </div>
           );
         },
       },
     ],
-    [showBranchCountColumn, canEditProduct],
+    [showBranchCountColumn, canEditProduct, isAdmin, isManager, isStaff],
   );
 
   const toolbarActions = React.useMemo(
@@ -822,21 +852,23 @@ export default function Page() {
             <span className="hidden sm:inline">{showStats ? "Ẩn thống kê" : "Hiện thống kê"}</span>
             <span className="sm:hidden">{showStats ? "Ẩn" : "Hiện"}</span>
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportExcel}
-            disabled={isExporting}
-            className="flex-shrink-0"
-          >
-            {isExporting ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="mr-2 h-4 w-4" />
-            )}
-            <span className="hidden sm:inline">Xuất Excel</span>
-            <span className="sm:hidden">Xuất</span>
-          </Button>
+          {!isStaff && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportExcel}
+              disabled={isExporting}
+              className="flex-shrink-0"
+            >
+              {isExporting ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="mr-2 h-4 w-4" />
+              )}
+              <span className="hidden sm:inline">Xuất Excel</span>
+              <span className="sm:hidden">Xuất</span>
+            </Button>
+          )}
           {canEditProduct && (
             <Button 
               size="sm"
@@ -852,16 +884,26 @@ export default function Page() {
       </div>
 
       <Tabs defaultValue="inventory" className="flex flex-1 flex-col gap-4">
-        <TabsList className="w-fit">
-          <TabsTrigger value="inventory" className="gap-2">
-            <Package className="h-4 w-4" />
-            Danh sách tồn kho
-          </TabsTrigger>
-          <TabsTrigger value="adjustments" className="gap-2">
-            <History className="h-4 w-4" />
-            Lịch sử kiểm kho
-          </TabsTrigger>
-        </TabsList>
+        {!isStaff && (
+          <TabsList className="w-fit flex-wrap h-auto">
+            <TabsTrigger value="inventory" className="gap-2">
+              <Package className="h-4 w-4" />
+              Danh sách tồn kho
+            </TabsTrigger>
+            <TabsTrigger value="movements" className="gap-2">
+              <BookOpen className="h-4 w-4" />
+              Sổ kho
+            </TabsTrigger>
+            <TabsTrigger value="price-history" className="gap-2">
+              <BadgeDollarSign className="h-4 w-4" />
+              Lịch sử giá
+            </TabsTrigger>
+            <TabsTrigger value="adjustments" className="gap-2">
+              <History className="h-4 w-4" />
+              Lịch sử kiểm kho
+            </TabsTrigger>
+          </TabsList>
+        )}
 
         <TabsContent value="inventory" className="flex flex-1 flex-col gap-4 mt-0">
           {/* Stats Cards */}
@@ -920,6 +962,22 @@ export default function Page() {
           />
         </TabsContent>
 
+        <TabsContent value="movements" className="mt-0">
+          <StockMovementsTab
+            branchId={isAdmin ? filterBranchId : user?.branchId}
+            isAdmin={isAdmin}
+            refreshKey={adjustmentRefreshKey}
+          />
+        </TabsContent>
+
+        <TabsContent value="price-history" className="mt-0">
+          <PriceHistoryTab
+            branchId={isAdmin ? filterBranchId : user?.branchId}
+            isAdmin={isAdmin}
+            refreshKey={adjustmentRefreshKey}
+          />
+        </TabsContent>
+
         <TabsContent value="adjustments" className="mt-0">
           <StockAdjustmentsTab
             branchId={isAdmin ? filterBranchId : user?.branchId}
@@ -928,6 +986,17 @@ export default function Page() {
           />
         </TabsContent>
       </Tabs>
+
+      <SalePriceDialog
+        open={isPriceDialogOpen}
+        onOpenChange={setIsPriceDialogOpen}
+        item={pricingItem}
+        branchId={isAdmin ? filterBranchId : user?.branchId}
+        onSuccess={() => {
+          setAdjustmentRefreshKey((k) => k + 1);
+          fetchData();
+        }}
+      />
 
       <StockAdjustmentDialog
         open={isAdjustOpen}
@@ -963,11 +1032,10 @@ export default function Page() {
         categories={categories}
         onSubmit={handleProductFormSubmit}
         isSubmitting={isSubmitting}
-        isInventoryMode={!editingProduct || !!editingBranchProductId}
+        isInventoryMode={!!editingBranchProductId}
         branches={branches}
         isAdmin={isAdmin}
         defaultBranchId={isAdmin ? filterBranchId : user?.branchId}
-        // Aggregated edit mode: chỉ cho sửa thông tin chung, không cho sửa giá
         isAggregatedEdit={!!editingProduct && !editingBranchProductId}
       />
     </div>

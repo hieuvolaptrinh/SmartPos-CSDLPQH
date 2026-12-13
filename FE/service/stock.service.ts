@@ -8,7 +8,8 @@ export interface BranchProduct {
   productCode?: string; // Mã sản phẩm tùy chỉnh theo chi nhánh
   stock: number;
   minStock: number;
-  salePrice: number; // Giá bán theo chi nhánh
+  salePrice: number | null; // Giá bán theo chi nhánh (null nếu chưa đặt giá)
+  avgCost?: number; // Giá vốn bình quân theo chi nhánh
   lastImportPrice?: number; // Giá nhập gần nhất
   status?: "active" | "inactive"; // Trạng thái bán tại chi nhánh
   note?: string | null; // Ghi chú cho sản phẩm
@@ -79,6 +80,41 @@ export interface StockAdjustmentQueryParams {
   search?: string;
   page?: number;
   limit?: number;
+}
+
+export type StockMovementType = "import" | "sale" | "return" | "adjustment";
+
+export interface StockMovement {
+  _id: string;
+  branchId: { _id: string; branchName: string } | string;
+  productId: { _id: string; name: string; barcode?: string; unit?: string } | string;
+  productName: string;
+  productCode: string;
+  type: StockMovementType;
+  qty: number;
+  previousStock?: number | null;
+  newStock?: number | null;
+  unitCost?: number | null;
+  refId?: string | null;
+  refCode?: string;
+  note?: string;
+  createdBy: { _id: string; userName: string; name?: string } | string;
+  createdAt: string;
+}
+
+export interface PriceHistoryItem {
+  _id: string;
+  branchId: { _id: string; branchName: string } | string;
+  productId: { _id: string; name: string; barcode?: string; unit?: string } | string;
+  productName: string;
+  productCode: string;
+  oldPrice: number | null;
+  newPrice: number;
+  avgCostAtChange?: number | null;
+  isBelowCost?: boolean;
+  changedBy: { _id: string; userName: string; name?: string } | string;
+  changedAt: string;
+  createdAt: string;
 }
 
 const stockService = {
@@ -223,6 +259,56 @@ const stockService = {
   },
 
   /**
+   * Lấy sổ kho (mọi biến động nhập, bán, trả, kiểm kho)
+   * GET /api/v1/stock/movements
+   */
+  getMovements: async (params?: {
+    branchId?: string;
+    productId?: string;
+    type?: StockMovementType | "";
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ApiResponse<StockMovement[]> & { pagination?: Pagination }> => {
+    const searchParams = new URLSearchParams();
+    if (params?.branchId) searchParams.append("branchId", params.branchId);
+    if (params?.productId) searchParams.append("productId", params.productId);
+    if (params?.type) searchParams.append("type", params.type);
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.page) searchParams.append("page", params.page.toString());
+    if (params?.limit) searchParams.append("limit", params.limit.toString());
+
+    const query = searchParams.toString();
+    return apiGet<StockMovement[]>(
+      `/stock/movements${query ? `?${query}` : ""}`,
+    );
+  },
+
+  /**
+   * Lấy lịch sử thay đổi giá bán theo chi nhánh
+   * GET /api/v1/stock/price-history
+   */
+  getPriceHistory: async (params?: {
+    branchId?: string;
+    productId?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ApiResponse<PriceHistoryItem[]> & { pagination?: Pagination }> => {
+    const searchParams = new URLSearchParams();
+    if (params?.branchId) searchParams.append("branchId", params.branchId);
+    if (params?.productId) searchParams.append("productId", params.productId);
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.page) searchParams.append("page", params.page.toString());
+    if (params?.limit) searchParams.append("limit", params.limit.toString());
+
+    const query = searchParams.toString();
+    return apiGet<PriceHistoryItem[]>(
+      `/stock/price-history${query ? `?${query}` : ""}`,
+    );
+  },
+
+  /**
    * Lấy tồn kho theo chi nhánh với pagination và search
    * GET /api/v1/stock/branch/:branchId
    */
@@ -362,11 +448,11 @@ const stockService = {
     id: string,
     salePrice: number,
     branchId?: string,
-  ): Promise<ApiResponse<BranchProduct>> => {
+  ): Promise<ApiResponse<BranchProduct> & { warning?: string | null }> => {
     return apiPatch<BranchProduct>(`/stock/${id}/sale-price`, {
       salePrice,
       branchId,
-    });
+    }) as Promise<ApiResponse<BranchProduct> & { warning?: string | null }>;
   },
 
   /**

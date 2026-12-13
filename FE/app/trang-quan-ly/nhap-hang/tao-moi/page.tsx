@@ -46,7 +46,16 @@ export default function CreateImportReceiptPage() {
   const searchParams = useSearchParams();
   const { user } = useAuthContext();
   const isAdmin = user?.role === "admin";
-  const canCreateProduct = isAdmin || user?.role === "manager";
+  const isManager = user?.role === "manager";
+  // Chỉ Admin mới được tạo sản phẩm mới; Manager chỉ tạo phiếu nhập từ sản phẩm đã có
+  const canCreateProduct = isAdmin;
+
+  React.useEffect(() => {
+    if (user && !isAdmin && !isManager) {
+      toast.info("Nhân viên không có quyền tạo phiếu nhập hàng");
+      router.replace("/trang-quan-ly/hoa-don/tao-moi");
+    }
+  }, [user, isManager, isAdmin, router]);
 
   const [branches, setBranches] = React.useState<Branch[]>([]);
   const [selectedBranch, setSelectedBranch] = React.useState<string>("");
