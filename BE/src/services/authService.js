@@ -1,16 +1,20 @@
 import { jwtConfig } from "../config/jwt.js";
 import { User } from "../models/userModel.js";
+import { Branch } from "../models/branchModel.js";
 import jwt from "jsonwebtoken";
 import ApiError from "../utils/apiError.js";
 import { StatusCodes } from "http-status-codes";
 
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const login = async (reqBody) => {
   try {
     const { userName, password } = reqBody;
+    const escapedUserName = escapeRegex(userName.trim());
     
-    // Tìm user theo userName (case-insensitive)
+    // Tìm user theo userName (case-insensitive, escaped regex)
     const user = await User.findOne({
-      userName: { $regex: new RegExp(`^${userName}$`, "i") },
+      userName: { $regex: new RegExp(`^${escapedUserName}$`, "i") },
     }).select("+password");
     
     if (!user) {
@@ -37,12 +41,25 @@ const login = async (reqBody) => {
       );
     }
 
-    // Check if staff has branch assigned (admin doesn't need branch)
-    if (user.role === "staff" && !user.branchId) {
-      throw new ApiError(
-        StatusCodes.FORBIDDEN,
-        "Tài khoản của bạn chưa được phân công chi nhánh. Vui lòng liên hệ quản trị viên để được cấp quyền truy cập."
-      );
+    // Check if manager/staff has branch assigned and branch is active (admin doesn't need branch)
+    if (user.role !== "admin") {
+      if (!user.branchId) {
+        throw new ApiError(
+          StatusCodes.FORBIDDEN,
+          "Tài khoản của bạn chưa được phân công chi nhánh. Vui lòng liên hệ quản trị viên để được cấp quyền truy cập."
+        );
+      }
+
+      const activeBranch = await Branch.exists({
+        _id: user.branchId,
+        isDeleted: { $ne: true },
+      });
+      if (!activeBranch) {
+        throw new ApiError(
+          StatusCodes.FORBIDDEN,
+          "Chi nhánh của bạn đã ngưng hoạt động. Vui lòng liên hệ quản trị viên."
+        );
+      }
     }
 
     // Tạo JWT Token

@@ -29,16 +29,16 @@ export const refreshLimiter = createLimiter(
   "Too many refresh attempts, please try again later"
 );
 
-// Register - 3 lần trong 1 giờ
+// Register / create user - 30 lần trong 1 giờ (đủ cho admin/manager tạo nhiều nhân viên)
 export const registerLimiter = createLimiter(
   60 * 60 * 1000,
-  3,
+  30,
   "Too many registration attempts, please try again later"
 );
 
 // General auth - 100 lần trong 1 phút
 export const authLimiter = createLimiter(
   1 * 60 * 1000,
-  10000,
+  100,
   "Too many requests to auth endpoints"
 );

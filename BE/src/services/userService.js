@@ -34,9 +34,13 @@ const createdNew = async (reqBody, currentUser = null) => {
     }
 
     if (reqBody.userName) {
-      const existingUser = await User.findOne({ userName: reqBody.userName.trim() }).lean();
+      const trimmedUserName = reqBody.userName.trim();
+      const escapedUserName = trimmedUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const existingUser = await User.findOne({
+        userName: { $regex: new RegExp(`^${escapedUserName}$`, "i") },
+      }).lean();
       if (existingUser) {
-        throw new ApiError(400, `Tên đăng nhập "${reqBody.userName.trim()}" đã tồn tại`);
+        throw new ApiError(400, `Tên đăng nhập "${trimmedUserName}" đã tồn tại`);
       }
     }
 
@@ -51,11 +55,15 @@ const getAllUser = async (currentUser = null) => {
   try {
     // Manager can only see users in their branch
     if (currentUser && currentUser.role === "manager") {
+      if (!currentUser.branchId) {
+        throw new ApiError(403, "Tài khoản quản lý chưa được phân công chi nhánh");
+      }
       return await User.find({ branchId: currentUser.branchId }).lean();
     }
     const users = await User.findAllUsers();
     return users;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -64,10 +72,14 @@ const getAllUserPaginated = async (options = {}, currentUser = null) => {
   try {
     // Manager can only see users in their branch
     if (currentUser && currentUser.role === "manager") {
+      if (!currentUser.branchId) {
+        throw new ApiError(403, "Tài khoản quản lý chưa được phân công chi nhánh");
+      }
       options.branchId = currentUser.branchId;
     }
     return await User.findAllUsersPaginated(options);
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -76,6 +88,9 @@ const getStats = async (currentUser = null) => {
   try {
     // Manager can only see stats for their branch
     if (currentUser && currentUser.role === "manager") {
+      if (!currentUser.branchId) {
+        throw new ApiError(403, "Tài khoản quản lý chưa được phân công chi nhánh");
+      }
       const total = await User.countDocuments({ branchId: currentUser.branchId });
       const active = await User.countDocuments({ branchId: currentUser.branchId, status: "active" });
       const inactive = await User.countDocuments({ branchId: currentUser.branchId, status: "inactive" });
@@ -83,6 +98,7 @@ const getStats = async (currentUser = null) => {
     }
     return await User.getUserStats();
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -96,13 +112,14 @@ const getUserById = async (id, currentUser = null) => {
     
     // Manager can only view users in their branch
     if (currentUser && currentUser.role === "manager") {
-      if (!user.branchId || user.branchId.toString() !== currentUser.branchId.toString()) {
+      if (!currentUser.branchId || !user.branchId || user.branchId.toString() !== currentUser.branchId.toString()) {
         throw new ApiError(403, "Bạn không có quyền xem người dùng này");
       }
     }
     
     return user;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -116,11 +133,15 @@ const getUserByName = async (name, currentUser = null) => {
     
     // Manager can only see users in their branch
     if (currentUser && currentUser.role === "manager") {
+      if (!currentUser.branchId) {
+        throw new ApiError(403, "Tài khoản quản lý chưa được phân công chi nhánh");
+      }
       users = users.filter(u => u.branchId && u.branchId.toString() === currentUser.branchId.toString());
     }
     
     return users;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -149,6 +170,16 @@ const updateUser = async (id, data, currentUser = null) => {
     if (currentUser) {
       // Manager restrictions
       if (currentUser.role === "manager") {
+        if (!currentUser.branchId) {
+          throw new ApiError(403, "Tài khoản quản lý chưa được phân công chi nhánh");
+        }
+        // Manager cannot modify admin or other manager accounts
+        if (
+          (userToUpdate.role === "admin" || userToUpdate.role === "manager") &&
+          String(currentUser.userId) !== String(id)
+        ) {
+          throw new ApiError(403, "Manager không thể chỉnh sửa tài khoản admin hoặc manager khác");
+        }
         // Manager can only update users in their branch
         if (!userToUpdate.branchId || userToUpdate.branchId.toString() !== currentUser.branchId.toString()) {
           throw new ApiError(403, "Bạn không có quyền chỉnh sửa người dùng này");
@@ -186,12 +217,26 @@ const updateUser = async (id, data, currentUser = null) => {
       safeData.branchId = null;
     }
 
-    // Validate branchId nếu có
+    const effectiveRole = safeData.role || userToUpdate.role;
+    const effectiveBranchId =
+      safeData.branchId !== undefined ? safeData.branchId : userToUpdate.branchId;
+
+    if (["manager", "staff"].includes(effectiveRole) && !effectiveBranchId) {
+      throw new ApiError(
+        400,
+        "Tài khoản Quản lý (Manager) và Nhân viên (Staff) bắt buộc phải thuộc một chi nhánh"
+      );
+    }
+
+    // Validate branchId nếu có (phải còn hoạt động)
     if (safeData.branchId) {
       const { Branch } = await import("../models/branchModel.js");
-      const branch = await Branch.findById(safeData.branchId);
+      const branch = await Branch.findOne({
+        _id: safeData.branchId,
+        isDeleted: { $ne: true },
+      });
       if (!branch) {
-        throw new ApiError(400, "Chi nhánh không tồn tại");
+        throw new ApiError(400, "Chi nhánh không tồn tại hoặc đã ngưng hoạt động");
       }
     }
 
@@ -229,18 +274,20 @@ const deleteUser = async (id, currentUser = null) => {
       }
     }
 
-    // Referential integrity check: Do not hard-delete user if they have created receipts/import receipts
+    // Referential integrity check: Do not hard-delete user if they have any audit/transaction history
     const { Receipt } = await import("../models/receiptModel.js");
     const { ImportReceipt } = await import("../models/importReceiptModel.js");
-    const [hasReceipts, hasImportReceipts] = await Promise.all([
-      Receipt.exists({ createdBy: id }),
-      ImportReceipt.exists({ createdBy: id }),
+    const { StockAdjustment } = await import("../models/stockAdjustmentModel.js");
+    const [hasReceipts, hasImportReceipts, hasStockAdjustments] = await Promise.all([
+      Receipt.exists({ $or: [{ createdBy: id }, { markedErrorBy: id }] }),
+      ImportReceipt.exists({ $or: [{ createdBy: id }, { errorMarkedBy: id }] }),
+      StockAdjustment.exists({ adjustedBy: id }),
     ]);
 
-    if (hasReceipts || hasImportReceipts) {
+    if (hasReceipts || hasImportReceipts || hasStockAdjustments) {
       throw new ApiError(
         400,
-        "Không thể xóa người dùng đã phát sinh hóa đơn hoặc phiếu nhập kho để đảm bảo toàn vẹn lịch sử giao dịch. Vui lòng chuyển trạng thái sang Tạm khóa (Inactive)!"
+        "Không thể xóa người dùng đã phát sinh hóa đơn, phiếu nhập kho hoặc lịch sử kiểm kho để đảm bảo toàn vẹn dữ liệu. Vui lòng chuyển trạng thái sang Tạm khóa (Inactive)!"
       );
     }
     
@@ -263,10 +310,15 @@ const toggleUserStatus = async (id, currentUser = null) => {
       throw new ApiError(403, "Không thể khóa tài khoản admin hệ thống");
     }
 
+    // Không cho phép tự khóa tài khoản của chính mình
+    if (currentUser && String(currentUser.userId) === String(id)) {
+      throw new ApiError(403, "Không thể tự khóa tài khoản của chính mình");
+    }
+
     // Manager restrictions
     if (currentUser && currentUser.role === "manager") {
       // Manager can only toggle users in their branch
-      if (!user.branchId || user.branchId.toString() !== currentUser.branchId.toString()) {
+      if (!currentUser.branchId || !user.branchId || user.branchId.toString() !== currentUser.branchId.toString()) {
         throw new ApiError(403, "Bạn không có quyền thay đổi trạng thái người dùng này");
       }
       // Manager cannot toggle other managers or admins
@@ -299,13 +351,17 @@ const bulkToggleStatus = async (ids, status, currentUser = null) => {
     // Lấy danh sách users để kiểm tra
     const users = await User.find({ _id: { $in: ids } }).lean();
 
-    // Lọc ra admin account và apply manager restrictions
+    // Lọc ra admin account, chính mình và apply manager restrictions
     let validIds = users
       .filter((u) => !(u.userName === "admin" && u.role === "admin"))
+      .filter((u) => !(currentUser && String(u._id) === String(currentUser.userId)))
       .map((u) => u);
 
     // Manager restrictions
     if (currentUser && currentUser.role === "manager") {
+      if (!currentUser.branchId) {
+        throw new ApiError(403, "Tài khoản quản lý chưa được phân công chi nhánh");
+      }
       validIds = validIds.filter(u => 
         u.branchId && 
         u.branchId.toString() === currentUser.branchId.toString() &&

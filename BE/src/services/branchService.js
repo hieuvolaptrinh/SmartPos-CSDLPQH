@@ -45,6 +45,7 @@ const getById = async (id) => {
     }
     return await Branch.findBranchById(id);
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -56,6 +57,7 @@ const getByName = async (name) => {
     }
     return await Branch.findBranchByName(name);
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -103,16 +105,25 @@ const checkHasRelatedData = async (branchId) => {
     const { ImportReceipt } = await import("../models/importReceiptModel.js");
     const { BranchProduct } = await import("../models/branchProductModel.js");
     const { User } = await import("../models/userModel.js");
+    const { StockAdjustment } = await import("../models/stockAdjustmentModel.js");
 
     // Check song song - chỉ cần biết có tồn tại hay không (nhanh hơn countDocuments)
-    const [hasReceipts, hasImportReceipts, hasStock, hasUsers] = await Promise.all([
-      Receipt.exists({ branchId }),
-      ImportReceipt.exists({ branchId }),
-      BranchProduct.exists({ branchId }),
-      User.exists({ branchId }),
-    ]);
+    const [hasReceipts, hasImportReceipts, hasStock, hasUsers, hasStockAdjustments] =
+      await Promise.all([
+        Receipt.exists({ branchId }),
+        ImportReceipt.exists({ branchId }),
+        BranchProduct.exists({ branchId }),
+        User.exists({ branchId }),
+        StockAdjustment.exists({ branchId }),
+      ]);
 
-    const hasData = !!(hasReceipts || hasImportReceipts || hasStock || hasUsers);
+    const hasData = !!(
+      hasReceipts ||
+      hasImportReceipts ||
+      hasStock ||
+      hasUsers ||
+      hasStockAdjustments
+    );
 
     return {
       hasData,
@@ -121,6 +132,7 @@ const checkHasRelatedData = async (branchId) => {
         importReceipts: !!hasImportReceipts,
         stock: !!hasStock,
         users: !!hasUsers,
+        stockAdjustments: !!hasStockAdjustments,
       },
     };
   } catch (error) {
@@ -145,6 +157,7 @@ const hardDelete = async (id) => {
       if (details.importReceipts) relatedItems.push("phiếu nhập");
       if (details.stock) relatedItems.push("tồn kho");
       if (details.users) relatedItems.push("nhân viên");
+      if (details.stockAdjustments) relatedItems.push("lịch sử kiểm kho");
       
       throw new ApiError(
         400,

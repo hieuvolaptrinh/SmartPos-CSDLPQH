@@ -26,14 +26,17 @@ const branchSchema = new mongoose.Schema(
     PAYOS_CLIENT_ID: {
       type: Schema.Types.String,
       trim: true,
+      select: false,
     },
     PAYOS_API_KEY: {
       type: Schema.Types.String,
       trim: true,
+      select: false,
     },
     PAYOS_CHECKSUM_KEY: {
       type: Schema.Types.String,
       trim: true,
+      select: false,
     },
     // Soft delete fields
     isDeleted: {
@@ -57,6 +60,9 @@ branchSchema.index({ isDeleted: 1 }); // Index for soft delete queries
 // Instance method
 branchSchema.methods.toJSON = function () {
   const obj = this.toObject();
+  delete obj.PAYOS_CLIENT_ID;
+  delete obj.PAYOS_API_KEY;
+  delete obj.PAYOS_CHECKSUM_KEY;
   return obj;
 };
 
@@ -88,9 +94,10 @@ branchSchema.statics = {
 
     // Search by name or address
     if (search && search.trim()) {
+      const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       query.$or = [
-        { branchName: { $regex: search, $options: "i" } },
-        { address: { $regex: search, $options: "i" } },
+        { branchName: { $regex: escapedSearch, $options: "i" } },
+        { address: { $regex: escapedSearch, $options: "i" } },
       ];
     }
 
@@ -125,9 +132,10 @@ branchSchema.statics = {
 
   async findBranchByName(name, includeDeleted = false) {
     const filter = includeDeleted ? {} : { isDeleted: { $ne: true } };
+    const escapedName = String(name).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return this.find({
       ...filter,
-      branchName: new RegExp(name, "i"),
+      branchName: new RegExp(escapedName, "i"),
     }).lean();
   },
 
