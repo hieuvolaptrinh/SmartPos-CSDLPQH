@@ -1,0 +1,65 @@
+[{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "hàng hóa",
+  "desc": "",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.861Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:50:59.861Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "bánh kẹo",
+  "desc": "",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.862Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:50:59.862Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Kẹo bánh",
+  "desc": "",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.862Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:50:59.862Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "gia dụng",
+  "desc": "",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.862Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:50:59.862Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5caa35ac248404f767313"
+  },
+  "name": "abc",
+  "desc": "abcq",
+  "createdAt": {
+    "$date": "2026-10-31T11:01:55.261Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T11:01:55.261Z"
+  }
+}]

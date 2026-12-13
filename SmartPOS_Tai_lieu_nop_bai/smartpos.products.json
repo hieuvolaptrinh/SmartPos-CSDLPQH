@@ -1,0 +1,4605 @@
+[{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de8c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Cốc TT có quai delizb -21B",
+  "desc": "",
+  "barcode": "6953440597149",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/0eed542819dc4ada85182a39aea13e69.jpeg"
+  ],
+  "currentSalePrice": 69000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.925Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de8d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Cốc thuỷ tinh chấm đẹp viền vàng KB162-2BR 360ml",
+  "desc": "",
+  "barcode": "6933890394451",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/fe182966337a48beb507b7983eb5e411.jpeg"
+  ],
+  "currentSalePrice": 139000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de8e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bộ 6 cốc tổ ong viền vàng lùn",
+  "desc": "",
+  "barcode": "6933890394437",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/12adda4ff74146e0aa18883d581ea46d.jpeg"
+  ],
+  "currentSalePrice": 119000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de8f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bộ thực phẩm cn 6532 vn",
+  "desc": "",
+  "barcode": "8936195690202",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/42b26d0b719a4435abb526b83d98436a.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de90"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "hủ tăm heo",
+  "desc": "",
+  "unit": "cái",
+  "images": [],
+  "currentSalePrice": 23000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de91"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Vỉ 4 móc dính dán tường táo jh-6010",
+  "desc": "",
+  "barcode": "6972966951013",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/e5d007dddc084f12b936a45f5fb39074.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de92"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Cành lựu tài lộc lớn 7 quả",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/c001214f044a4519894bff63efc9fbfb.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de93"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "đế chưng dưa",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/9b4db5d56d49446c9bdd9d6da47e9a0d.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de94"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "úp ly",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/aecf61c3b4484368b5cd42e31fec5bd9.jpeg"
+  ],
+  "currentSalePrice": 85000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de95"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Móc dán inox 9",
+  "desc": "",
+  "barcode": "6973327130207",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/ac5c36a4e54b467b8a5321a93c53d694.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de96"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "khăn lau tay",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/150a49a13dcb4ff2baa3a030ce9df8d9.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.926Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de97"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "chậu lúa đào",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/7347cdda6aba4192b691b9ff77bcb8e8.jpeg"
+  ],
+  "currentSalePrice": 55000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de98"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "chậu đào tết",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2026/01/25/tuongnhinoibo/03bc4fd52033418e879ee148e347594c.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de99"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Tết bánh Ritaz hoa sen",
+  "desc": "",
+  "barcode": "9556562000572",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/24/tuongnhinoibo/d29f937a55bf440c9fcb6b1b7384d8d9.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de9a"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước mắm đặc sản cao cấp cốt nhĩ tôm 40%",
+  "desc": "",
+  "barcode": "8938539891290",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/23/tuongnhinoibo/e93da7ec378143748c9cd7e3c66f0e15.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de9b"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Phở vị bò_65g",
+  "desc": "",
+  "barcode": "8934566002227",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/23/tuongnhinoibo/9311e8f57b2345809139e5ebb1d93cc4.jpeg"
+  ],
+  "currentSalePrice": 8000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de9c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Hộp quà Tết sữa đậu nành",
+  "desc": "",
+  "barcode": "8935001001027",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/21/tuongnhinoibo/75a5507318ad4feea752647ea088dd74.jpeg"
+  ],
+  "currentSalePrice": 55000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de9d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Hộp Bình An nước yến Ngân Nhĩ 24 lon x 240ml",
+  "desc": "",
+  "barcode": "8935001000921",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/21/tuongnhinoibo/41ba40ad0f52452aa392773d70bd72e6.jpeg"
+  ],
+  "currentSalePrice": 55000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de9e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "set tô dĩa ngũ cốc",
+  "desc": "",
+  "barcode": "8936024242121",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/21/tuongnhinoibo/45e4639bedf64202a2c1b6529dd62e58.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047de9f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "óc chó 300g",
+  "desc": "",
+  "barcode": "óc chó 300g",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/21/tuongnhinoibo/ec0cb5ac509549f2b42b4d1b3f254263.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea0"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh quy bơ Danisa 681g",
+  "desc": "",
+  "barcode": "8996001303078",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/21/tuongnhinoibo/069a711197e745edb5a41852abfe7a9e.jpeg"
+  ],
+  "currentSalePrice": 185000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea1"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "bánh linh chi",
+  "desc": "",
+  "barcode": "6974530810535",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/21/tuongnhinoibo/cf08fbdfae7d4659b07ebcc33c3826c0.jpeg"
+  ],
+  "currentSalePrice": 16000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea2"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh Goody chip sôcôla 144g",
+  "desc": "",
+  "barcode": "8934609202447",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/20/tuongnhinoibo/b0f03553c3f04771930b3e4d29d598a3.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea3"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Rong biển màu xanh lá vị BBQ",
+  "desc": "",
+  "barcode": "6973360420839",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/20/tuongnhinoibo/3cd62a67e96f4fa08ce75cabc7e3657b.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea4"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh que vị dâu Socola gap hộp 15g",
+  "desc": "",
+  "barcode": "8852047333250",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/20/tuongnhinoibo/ef54851c59174d8da3f6c919a8d97d3d.jpeg"
+  ],
+  "currentSalePrice": 52000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea5"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh Soda Ăn Kiêng",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/20/tuongnhinoibo/eebd144b6b0142afa9a8df9c8f5a5927.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea6"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Set 5 Thạch Mini",
+  "desc": "",
+  "barcode": "6971624971080",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/19/tuongnhinoibo/3eab985cef6542e7b94da4fe2a28fae0.jpeg"
+  ],
+  "currentSalePrice": 8000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea7"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mứt Tết",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/18/tuongnhinoibo/03eb543a3bf646f7baf1b4cd8a1efd93.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea8"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "MacCoffee cổ điển",
+  "desc": "",
+  "barcode": "8936024241506",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/18/tuongnhinoibo/ba44de87a96a4915bebad445d7776fee.jpeg"
+  ],
+  "currentSalePrice": 49000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dea9"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Kẹo BAMBO ổi 300g",
+  "desc": "",
+  "barcode": "4897050114346",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/7aa06effa8364a7ba361a30618efb876.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deaa"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thịt kho sallafood",
+  "desc": "",
+  "barcode": "8938551526200",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/2eaf230e84144b8599019a925fb4089b.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deab"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Cá Thu Luộc",
+  "desc": "",
+  "barcode": "4942355258001",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/33b202ad5d58444d91b7a567f623e89b.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deac"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Yến đường phèn lọ 70ml",
+  "desc": "",
+  "barcode": "8938557457782",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/74b07541ad784effbcb01d690820b423.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dead"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Yến Tứ vị lọ 70ml",
+  "desc": "",
+  "barcode": "8938557457829",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/842d48cc7d7546fe91ea6a0ed7861262.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deae"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Lon cá nục chiên sốt chua cay salla",
+  "desc": "",
+  "barcode": "8938551526118",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/8a8c1b2ebfdc4270b4b0a7f283cbdc25.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deaf"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Lon xíu cá nục sốt cà salla",
+  "desc": "",
+  "barcode": "8938551526101",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/4f00fe2555814d2898a7a46dc1ac6ab4.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb0"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy butter Cookies",
+  "desc": "",
+  "barcode": "9555701501772",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/d655166a792f4ddea70f684ad8f7d5a6.jpeg"
+  ],
+  "currentSalePrice": 65000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb1"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Phồng tôm Manora vị tôm 200g",
+  "desc": "",
+  "barcode": "8850155012029",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/d771bb06811041c290d86077235dfa88.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb2"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Hat nem 3 mien 900g",
+  "desc": "",
+  "barcode": "8936048472993",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/16/tuongnhinoibo/f6675e937f074dc8aa8aadba7175342a.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb3"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Dầu hào Lee Kum Kee 510g",
+  "desc": "",
+  "barcode": "078895155327",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/ab2428e8690042dba1c8e544604c2b48.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb4"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "kẹo Cá Chép 120g",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/ecd23bb30fbd4a67ad68f03988d6e149.jpeg"
+  ],
+  "currentSalePrice": 22000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb5"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh mì",
+  "desc": "",
+  "barcode": "8938563020093",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/7092cf1bffdc43bfba660d13a106f3f5.jpeg"
+  ],
+  "currentSalePrice": 6000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb6"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh que dâu 2 lóc",
+  "desc": "",
+  "barcode": "840205765836",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/40ae6bff224e42f8a281e9ad9bf82e4e.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb7"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Rong biển ăn liền",
+  "desc": "",
+  "barcode": "8809060473302",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/5eb26e3799374ce4bb6f89df4257cbf3.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb8"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mì que cha du nhỏ",
+  "desc": "",
+  "barcode": "8938563020130",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/78ff90a51919443fbbdc865e3d7a81b9.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deb9"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Ca Cao Việt Đô",
+  "desc": "",
+  "barcode": "893859915209",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/c0432184a06e4240a0b4f754e1c2ace7.jpeg"
+  ],
+  "currentSalePrice": 9000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deba"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh quế cuộn vị sữa dừa",
+  "desc": "",
+  "barcode": "8938552473060",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/f0b5a05799d543829960f631284da7d5.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047debb"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh quế cuộn dong food gói 240g sầu riêng",
+  "desc": "",
+  "barcode": "8938552473138",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/e93ff7ec79dc4a53934c25f8a1250a5b.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.927Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047debc"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh quế cuộn vị khoai môn",
+  "desc": "",
+  "barcode": "8938552473077",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/85de86f84da24729b1ba4ea5dbc18d2d.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047debd"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh quế cuộn vị trứng muối 240g",
+  "desc": "",
+  "barcode": "8938552473084",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/956b6fc3e3ca4ce2bb1cb9b3d15cd8c3.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047debe"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh cá Marine bổ sung canxi đỏ xanh",
+  "desc": "",
+  "barcode": "8936036021172",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/c5ae4c3480964720aad8b36b8a918312.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047debf"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Trà Lipton túi lọc nhỏ",
+  "desc": "",
+  "barcode": "6221155079275",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/a94456b103b94f70980c9ce15ec32ad6.png"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec0"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Kẹo socola hộp giấy hongya Golden chocolate hộp 208g",
+  "desc": "",
+  "barcode": "4897045428748",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/3d3b5e8b3b904bb3bc677b61f6532994.jpeg"
+  ],
+  "currentSalePrice": 55000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec1"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Tipo hộp 250g",
+  "desc": "",
+  "barcode": "8934760219193",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/15/tuongnhinoibo/8058eb4e179a4ac8a1515070a4d16606.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec2"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Combo 5 Chân gà rút xương",
+  "desc": "",
+  "barcode": "8935345100288",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/975f469c363a4655a3c413d3d31e2d47.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec3"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "set quà 459k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/843158dc4d59432d8d6a16a04238c060.jpeg"
+  ],
+  "currentSalePrice": 459000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec4"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Combo 5 Chân gà tương cay 33g",
+  "desc": "",
+  "barcode": "8935345100387",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/06b5f99100f14ee293f023b390556c56.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec5"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Socola 8VIEN",
+  "desc": "",
+  "barcode": "6978186490912",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/c91a91499b614bdfaaca117542be4c5c.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec6"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bia sư tử fizer hathaco 1L",
+  "desc": "",
+  "barcode": "8938556038890",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/ed718aca7de840659d184e598a76f9b9.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec7"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy bảng cửu chương",
+  "desc": "",
+  "barcode": "6974385320401",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/9dafa2fcd2fc43f38ad23b2b6498d638.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec8"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Tương ớt Tường An unicook 310g",
+  "desc": "",
+  "barcode": "8936035103084",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/57581483097140139a27bda717159e8b.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dec9"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh Xốp phô mai richesse ahh' 150g -richesse ahh' cheese wafer 150g",
+  "desc": "",
+  "barcode": "8993175541008",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/2fb94e50c1d44848907927e980413df1.jpeg"
+  ],
+  "currentSalePrice": 24000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deca"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Banh Nabati ahh so hop 90G-0126",
+  "desc": "",
+  "barcode": "8993175568845",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/14/tuongnhinoibo/bb93396b25f74dc59046f2922721cc9f.jpeg"
+  ],
+  "currentSalePrice": 24000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047decb"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy bơ Danisa hộp 132g",
+  "desc": "",
+  "barcode": "8996001306260",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/13/tuongnhinoibo/5aaf78fc537943e6b0e2a52832b6a38a.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047decc"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy nướng Nga 400g",
+  "desc": "",
+  "barcode": "4601713000866",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/13/tuongnhinoibo/78ab51e7164d41ca9d0cd61389451c3c.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047decd"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Kẹo cứng lọ 200g",
+  "desc": "",
+  "barcode": "4897050114292",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/13/tuongnhinoibo/44cae13e09534428892d841f7948b4b0.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dece"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh majetic đồng tiền vàng",
+  "desc": "",
+  "barcode": "8936047442447",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/12/tuongnhinoibo/f2f506bbdd99429297f261b8923b962b.jpeg"
+  ],
+  "currentSalePrice": 89000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047decf"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mứt Dừa",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/12/tuongnhinoibo/0fb9d974e2d6469bac42895fc64e164e.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded0"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy kẹp nhân trái cây gaodian vị Matcha chanh 232g",
+  "desc": "",
+  "barcode": "4897130354686",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/12/tuongnhinoibo/229b6c3b1f7d45c99e90a1f86eb74641.png"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded1"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Khánh Hòa yến chưng Tứ vị 35%",
+  "desc": "",
+  "barcode": "8938557457133",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/12/tuongnhinoibo/d36293c8eab44c20af9984b2fb110555.jpeg"
+  ],
+  "currentSalePrice": 89000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded2"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "set quà 379k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/11/tuongnhinoibo/8ca06a05a9ba4b9cb74d6d643ce4c239.jpeg"
+  ],
+  "currentSalePrice": 379000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded3"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Socola thổ 180GR draft premium",
+  "desc": "",
+  "barcode": "8680052607352",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/11/tuongnhinoibo/ac8de34975eb481690177f62d749f83c.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded4"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "socola hộp thiết",
+  "desc": "",
+  "barcode": "2051323739",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/11/tuongnhinoibo/7c57826f9d44446c8c71930189e762ad.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded5"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh gpr Gold love 340g",
+  "desc": "",
+  "barcode": "9555701509396",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/11/tuongnhinoibo/7e2e7301c9de414c8e8712a944574ed3.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded6"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh gạo Want Want 52g",
+  "desc": "",
+  "barcode": "8935302300270",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/11/tuongnhinoibo/c95945945b4a40c3a626a22ff53bb00c.jpeg"
+  ],
+  "currentSalePrice": 5000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded7"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Mì bò hầm oppa 65g",
+  "desc": "",
+  "barcode": "8936049053412",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/11/tuongnhinoibo/5949cbf279e04e5fb8d8645fee7028e4.jpeg"
+  ],
+  "currentSalePrice": 5000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded8"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Bánh Choco PN 280g",
+  "desc": "",
+  "barcode": "8935006359413",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/10/tuongnhinoibo/9fabefe5499d4e59ad9bcea280597169.jpeg"
+  ],
+  "currentSalePrice": 55000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047ded9"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Bánh ht quy Dominate XANH140G",
+  "desc": "",
+  "barcode": "4897119511888",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/09/tuongnhinoibo/729f86c473f3420eb1c0a6d01335cae8.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deda"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bún gạo khô 9999 gói 500g",
+  "desc": "",
+  "barcode": "8938556193049",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/09/tuongnhinoibo/9dcc3646b6264efd8cea60fa768a719a.jpeg"
+  ],
+  "currentSalePrice": 22000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dedb"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Đường phèn tinh khiết Lam Sơn lasuco 500GR x 50",
+  "desc": "",
+  "barcode": "8934751015049",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/09/tuongnhinoibo/6e83eaabe9304a89b3e5703a89cefa74.jpeg"
+  ],
+  "currentSalePrice": 16000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dedc"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Lăn khử mùi X-Men For Boss perfumed fragrance no.9 50ml",
+  "desc": "",
+  "barcode": "8935136874206",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/09/tuongnhinoibo/a6359655955a4a11a19789d64cecc91b.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dedd"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Romano xịt khử mùi t.thân Classic 150ml",
+  "desc": "",
+  "barcode": "8935212811699",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/09/tuongnhinoibo/0abb9fd783184e54a2e2eb9dd6ad36a4.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dede"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Xịt khử mùi Xmen for Boss Legend 150ml",
+  "desc": "",
+  "barcode": "8935136863538",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/09/tuongnhinoibo/615e9331e8b84d408ecc8f816900ecf2.jpeg"
+  ],
+  "currentSalePrice": 69000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dedf"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Móc Inox",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/8198c6f731684aaeaa06148882b4c555.png"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee0"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh gạo cuộn Want Want 180g",
+  "desc": "",
+  "barcode": "8935302300461",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/eec2612f1e2346bd84bda15c6875f33f.jpeg"
+  ],
+  "currentSalePrice": 22000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee1"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Banh gao cuon",
+  "desc": "",
+  "barcode": "8935302301628",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/df25cab6d0224152b673520b6e6939e0.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee2"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "bộ làm vườn",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/a92be16299ef434493193e7456c5649a.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee3"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "tạp dề",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/278b7dd24b4740498948b1e40b8cdaf3.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee4"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "kéo đỏ nhựa mini",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/6b87d2c0a291485ea9f16aaf8a6e4a19.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.928Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee5"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "quét bụi nhựa",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/29983c32d389457abb05decd8020abe0.jpeg"
+  ],
+  "currentSalePrice": 7000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee6"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "câu chúc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/bb8c5ccd83a44b0999873b92ac8a902b.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee7"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "liễn quạt",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/7d1dca19207247769f9386803613c264.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee8"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "liễn táo",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/53520e7ab50f4148bbf273775e090bc0.jpeg"
+  ],
+  "currentSalePrice": 49000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047dee9"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Khay Đá",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/bdf6693eef924b8abe30282918b40c2e.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deea"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thảm",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/ba204d60886b48548125674fd6783b69.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deeb"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bào Cầm Tay",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/0700086e9b4d464c88b8b8d6b7925c9e.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deec"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Lâu Kính",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/5489bc0f3df74f398f3f3200ebf53036.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deed"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Dép",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/bbcde4ab5c264c79a0cea6bbdae0944b.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deee"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Cosia thạch uống trái cây gấp đôi Vitamin C 130ml",
+  "desc": "",
+  "barcode": "6950561104713",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/a4c8a33469894ec89c5a88dc0027c6da.jpeg"
+  ],
+  "currentSalePrice": 5000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deef"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "Thạch mino pop boba bổ sung vitamin d 75gr*60",
+  "desc": "",
+  "barcode": "6950561104614",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/e5bf8bfc6d8d4a3aaad2db729df22cad.jpeg"
+  ],
+  "currentSalePrice": 3000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def0"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Khăn giấy rút TOP gia gấu trúc 1000T",
+  "desc": "",
+  "barcode": "8936214081110",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/48b5c71e36904f559d366cf9a6b70a6d.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def1"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Phở Bò Hủ Tiếu Vietdo",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/51945201fcf544f9acaac058285ec927.jpeg"
+  ],
+  "currentSalePrice": 129000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def2"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "Hủ tiếu nam vang vietdo và phở",
+  "desc": "",
+  "barcode": "8938509915414",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/5888e7f5d8fa46e7832280767be96c70.jpeg"
+  ],
+  "currentSalePrice": 13000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def3"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Mì trộn 1 gói",
+  "desc": "",
+  "barcode": "8998866631174",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/08/tuongnhinoibo/88c98ff9d2614c828e4b851e5f97f4d1.jpeg"
+  ],
+  "currentSalePrice": 7000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def4"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước Trái Cây",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/07/tuongnhinoibo/70724c524df645669adfb8be1bef0218.png"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def5"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước tăng lực Sting lon 235ml nhỏ",
+  "desc": "",
+  "barcode": "8934588232695",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/07/tuongnhinoibo/4f4c24602bf346ce9cb25e53efb83c14.jpeg"
+  ],
+  "currentSalePrice": 42000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def6"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Nabati ahh phô mai dâu 90g",
+  "desc": "",
+  "barcode": "8993175566834",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/07/tuongnhinoibo/ffa9225e4e1641d29fe0802176aeb65f.jpeg"
+  ],
+  "currentSalePrice": 24000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def7"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Chà Là khô Malaysia",
+  "desc": "",
+  "barcode": "6132518730033",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/07/tuongnhinoibo/89b834ee2c7444a8be9b00ab55c43f09.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def8"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh bông lan hấp vị vị sầu riêng",
+  "desc": "",
+  "barcode": "6977514871232",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/5bf5b0bc5141418088b2028300d5e961.jpeg"
+  ],
+  "currentSalePrice": 5000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047def9"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh Pía đậu xanh sầu riêng 250g",
+  "desc": "",
+  "barcode": "8938510807159",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/849b2a6113e14df68f52d3b0b4502de8.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047defa"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh Pía số 10",
+  "desc": "",
+  "barcode": "8938510807654",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/1f26d935c9574ba58e321dea2b13c0a4.jpeg"
+  ],
+  "currentSalePrice": 22000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047defb"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bàn chải shogole 2839",
+  "desc": "",
+  "barcode": "6932898728398",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/058e123e108d4aa3a7b5c03f8876498c.jpeg"
+  ],
+  "currentSalePrice": 16000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047defc"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mút rửa chén aiqi clean 1860",
+  "desc": "",
+  "barcode": "6971912920226",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/67ea772ed1ef47acb9ae24aaa425d7ee.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047defd"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Khay đá 14 viên Hofaco",
+  "desc": "",
+  "barcode": "8936036833409",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/9d2dab1c97934010ad0f78688aabdd8d.jpeg"
+  ],
+  "currentSalePrice": 19000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047defe"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "Móc dán tường trong 0538 Hải Đăng phương Thắng",
+  "desc": "",
+  "barcode": "6931924305381",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/ebf76cdcfeee41c1abe194621e3cc302.jpeg"
+  ],
+  "currentSalePrice": 22000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047deff"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bàn chải chà móng 6290",
+  "desc": "",
+  "barcode": "6971067562906",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/8a53169dd9234fb6a80377dbdf02bde3.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df00"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Tài Lộc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/06/tuongnhinoibo/e519463104694de6a60f6982b05aa82e.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df01"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước mắm Cana 25°n chai PET 500ml",
+  "desc": "",
+  "barcode": "8936187330468",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/05/tuongnhinoibo/f04fc4c9097e43abb20ade5dd43a826c.png"
+  ],
+  "currentSalePrice": 18000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df02"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Chanh đào mật ong dae dong",
+  "desc": "",
+  "barcode": "8801555100632",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/05/tuongnhinoibo/3bb977a6337b43e9841a34439a035807.jpeg"
+  ],
+  "currentSalePrice": 105000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df03"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Táo Đỏ Hộp",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/04/tuongnhinoibo/45d9fd7bec794341aa26350ce53572f3.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df04"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Kem đánh răng pasta del capitano 1905 75ml than hoạt tính",
+  "desc": "",
+  "barcode": "8002140037559",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/04/tuongnhinoibo/7a5be2330d1a467eaf75b13582d2db17.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df05"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Maccadamia Australia 1958 -sweet chilli 110g",
+  "desc": "",
+  "barcode": "9353990051103",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/04/tuongnhinoibo/16b80d6a895b4760a17bc1e49431956e.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df06"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh bông lan cuộn socola-hạt chia",
+  "desc": "",
+  "barcode": "8938506260197",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/03/tuongnhinoibo/d7765fafb9d949028617d0eb4d791632.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df07"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh ruốc chà bông lucho",
+  "desc": "",
+  "barcode": "8938562654077",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/03/tuongnhinoibo/b2f22e6aaa1042149f3826714688b3d6.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df08"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Gội Sunsilk Thái đen 325ml",
+  "desc": "",
+  "barcode": "8851932480338",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/03/tuongnhinoibo/2260cb83dd1644008054fa90645cf5f0.jpeg"
+  ],
+  "currentSalePrice": 65000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df09"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Dầu xả Sunsilk 450ml",
+  "desc": "",
+  "barcode": "8851932354257",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/03/tuongnhinoibo/00d49cab94624dc3a05d8d7e95600e51.jpeg"
+  ],
+  "currentSalePrice": 65000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df0a"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh tươi Karo 6 chiếc/túi",
+  "desc": "",
+  "barcode": "8938506170892",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/03/tuongnhinoibo/818f5a97c88441f898ba8b088cff9b24.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.929Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df0b"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "Nabati 330g",
+  "desc": "",
+  "barcode": "8993175559270",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/02/tuongnhinoibo/da420190071043cb9ef02e21de4b21c2.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df0c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "set quà 279k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/01/tuongnhinoibo/bb2a1385ee104f96813eea8ff86fc9da.jpeg",
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/01/tuongnhinoibo/5f8aba175c8d4467a5a1755e0cfab50c.jpeg"
+  ],
+  "currentSalePrice": 279000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df0d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "set quà 299k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2026/01/01/tuongnhinoibo/459cfa5e7b0d44d3844a19683559b4d4.jpeg"
+  ],
+  "currentSalePrice": 299000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df0e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Nước Me Thái 4 lốc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/e231bd8c5393423c9a1840d458af8552.jpeg"
+  ],
+  "currentSalePrice": 159000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df0f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước me thái",
+  "desc": "",
+  "barcode": "8938564791015",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/596421ef70aa4af5a984657a08810da5.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df10"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mì Jumbo Koreno vị kim Chi",
+  "desc": "",
+  "barcode": "8936028640800",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/dae89f06978a4082b123ffd601b8dde0.jpeg"
+  ],
+  "currentSalePrice": 75000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df11"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thạch uống kidsfun vị sữa chua",
+  "desc": "",
+  "barcode": "6950561104652",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/2abdb71d0e1648a6bef1d5089742dd26.jpeg"
+  ],
+  "currentSalePrice": 3000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df12"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Đường tinh luện Lam Sơn Thanh",
+  "desc": "",
+  "barcode": "8934751001028",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/8ef7a235cf5c494a969d35b299527057.jpeg"
+  ],
+  "currentSalePrice": 26000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df13"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh tráng siêu mỏng Senta 120g",
+  "desc": "",
+  "barcode": "8934777940400",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/f81e05932fce4fcfaad996bd2ef8af66.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df14"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước 7UP lon cao 320ml",
+  "desc": "",
+  "barcode": "8934588020117",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/b4224a8ca52146158aa9d945d8e9a346.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df15"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Pepsi không calo 4 lốc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/029f0ae38c054b34a938d50704e6d4c7.jpeg"
+  ],
+  "currentSalePrice": 175000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df16"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Pepsi không calo 320ml",
+  "desc": "",
+  "barcode": "8934588660115",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/bb93e91d82404644b9bdcd44f8e4f2d7.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df17"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Cà phê hòa tan k -coffee delight 3 IN1",
+  "desc": "",
+  "barcode": "8936109120061",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/2db98768d23847de88d12bab96420357.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df18"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Vinamilk sữa đậu nành 12 lốc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/0485762d8cba420f967e283bb2dd4976.jpeg"
+  ],
+  "currentSalePrice": 205000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df19"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Sữa đậu nành cao can xi Vinamilk",
+  "desc": "",
+  "barcode": "8934673701273",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/17bee321c2ae4e059ff7be7aae0eb599.jpeg"
+  ],
+  "currentSalePrice": 18000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df1a"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Hạt nêm nấm Hương Maggi",
+  "desc": "",
+  "barcode": "8934804023359",
+  "unit": "cái",
+  "images": [
+    "https://cdn1-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/91ef3688a26e4a7787d9a74ba105a1ab.jpeg"
+  ],
+  "currentSalePrice": 49000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df1b"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bia Sài Gòn Xanh 330ml",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/31/tuongnhinoibo/549078332b614d59b65974bb137f5538.jpeg"
+  ],
+  "currentSalePrice": 345000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df1c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Nước mắm cá cơm R2 bếp ngon chai",
+  "desc": "",
+  "barcode": "8936211624594",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/8f39aecd2e87428ea23f454807c3d44c.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df1d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Sữa Canxi",
+  "desc": "",
+  "barcode": "8934841903119",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/2a74417512894ffb98c5262ff2ac286c.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df1e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh yến mạch ăn sáng oat krunch vị socola 156g",
+  "desc": "",
+  "barcode": "9556439887497",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/2a36d52b59ab4ea184f39e1bd2680466.jpeg"
+  ],
+  "currentSalePrice": 23000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df1f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Bánh quy kẹp socola Lexus 150g",
+  "desc": "",
+  "barcode": "9556439881228",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/7a9d6cee9f2f48dfbc67ebfc4f73f028.jpeg"
+  ],
+  "currentSalePrice": 23000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df20"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Hạt nêm ông táo 1kg",
+  "desc": "",
+  "barcode": "8936186340253",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/e8fbacf476144557be9a8333cd46c16a.jpeg"
+  ],
+  "currentSalePrice": 35000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df21"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh lễ Solite vị lá dứa",
+  "desc": "",
+  "barcode": "8934680047272",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/95cd0860b9784925b0d56e40d5c7d59e.jpeg"
+  ],
+  "currentSalePrice": 7000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df22"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh Nabati 330g",
+  "desc": "",
+  "barcode": "8993175565424",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/432eeb71eb504f0b98d4f31eebbc70c7.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df23"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Chocolatepie",
+  "desc": "",
+  "barcode": "8993175566049",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/cb6944dbb99c4341a9a19495664e78ce.jpeg"
+  ],
+  "currentSalePrice": 26000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df24"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Banh que Nabati rolls 50g",
+  "desc": "",
+  "barcode": "8993175569286",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/8e28864ab1d2443a81e2d47b96f755a3.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df25"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bột ngọt A-one 900g",
+  "desc": "",
+  "barcode": "8934684012061",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/84a96376b7f64f0e8de80f3b28607d24.jpeg"
+  ],
+  "currentSalePrice": 49000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df26"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Banh que Nabati rolls 50g",
+  "desc": "",
+  "barcode": "8993175567589",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/e40c9c28d7224c4c996d735a59dc50e2.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df27"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mì chính A-one 350g",
+  "desc": "",
+  "barcode": "8934684012047",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/da0af44c1fe9481ebf1e4aed6aae0cf8.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df28"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy hạnh nhân dominatle H120G",
+  "desc": "",
+  "barcode": "4897119512564",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/368e319c1a2d4020abd67e6f93347eed.jpeg"
+  ],
+  "currentSalePrice": 45000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df29"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Banh quy kep kem hong",
+  "desc": "",
+  "barcode": "4897130350503",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/971d6973f47847f5af37e8339be09b58.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.930Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df2a"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Bánh quy kem chanh",
+  "desc": "",
+  "barcode": "4897130350497",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/c6f3b552345f454eb6b75246616503a6.jpeg"
+  ],
+  "currentSalePrice": 32000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df2b"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Tim ailisha socola",
+  "desc": "",
+  "barcode": "4801486450268",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/0e830b8bd9924024813cfa7b529fee20.jpeg"
+  ],
+  "currentSalePrice": 39000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df2c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Sữa Moozi 12 Lốc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/bd0f63adaf6b44ecb689ae9e8d2fb462.jpeg"
+  ],
+  "currentSalePrice": 229000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df2d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Sữa Moozi",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/c35f18126b5a4070a4aadd1ef900cc99.jpeg"
+  ],
+  "currentSalePrice": 21000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df2e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "5h Sữa con bò",
+  "desc": "",
+  "barcode": "8809350881701",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/8a3ebfcc1bcb4ea29375648edabc31c2.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df2f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mì khô gà cay Samyang gói 140g",
+  "desc": "",
+  "barcode": "8801073110502",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/9bd57128ef74461c8b4a74a144089f0a.jpeg",
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/3e80a6340c064a7c9e7ccfd0bd22ade5.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df30"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mì khô gà cay Samyang vị phô mai gói 140g",
+  "desc": "",
+  "barcode": "8801073113268",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/797fb9933edd496db504ad3cc8e2a0e3.jpeg"
+  ],
+  "currentSalePrice": 26000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df31"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Nuoc túi óc chó +đậu đen + hạnh nhân",
+  "desc": "",
+  "barcode": "8801033799815",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/30/tuongnhinoibo/8175b85598b44f20820bcc640816162d.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df32"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "set quà tết 329k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/29/tuongnhinoibo/efb36f028ea24e0ab012acbf1b66b7b9.jpeg",
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/29/tuongnhinoibo/812d43e6a65e43d7b6e7111021141b0a.png"
+  ],
+  "currentSalePrice": 329000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df33"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Mì sedaap trộn",
+  "desc": "",
+  "barcode": "8998866631143",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/29/tuongnhinoibo/a065141024a5412aa7d31e856b730836.jpeg"
+  ],
+  "currentSalePrice": 28000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df34"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "giỏ quà tết 159k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/64bf0be1b57549fd8f7cf308d0a546f8.jpeg",
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/45a67efa15e046199e513e87ca9c4b10.jpeg",
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/a5403e3483104f9b83211733f5772947.jpeg",
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/623a73572f814152a2e1d3b1e3bcf528.jpeg"
+  ],
+  "currentSalePrice": 159000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df35"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "quà tết 199k anh lá",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/684293fbea6e48ea90eef2a72f82ca67.jpeg"
+  ],
+  "currentSalePrice": 199000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df36"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "quà tết xanh 210k",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/7217cf0cf45b438f9c9ee86e7f866dbe.jpeg"
+  ],
+  "currentSalePrice": 210000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df37"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Kẹo Gừng",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/8624b4aa2325483abd00c1b78f36db53.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df38"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Hạt hướng dương vị đường đen Chacheer",
+  "desc": "",
+  "barcode": "8859559601914",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/84901bc436a24de2b799c4c8fac1c655.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df39"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Max Klenn",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/53a60f74a6fd40d78ec6564e5bebed44.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df3a"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Sữa Nuvi 12 Lốc",
+  "desc": "",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/b6ef225c78e44257a9e85e1cd3a1ec8a.jpeg"
+  ],
+  "currentSalePrice": 0,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df3b"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Sữa Nuvi hộp 100ml",
+  "desc": "",
+  "barcode": "8935049020615",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/38c0a2bed0a246dc9fa0dc3e3d050f7f.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df3c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Quà Tặng 0 Đồng Sữa chua Gotz hoa quả",
+  "desc": "",
+  "barcode": "8936076550854",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/a5a78362f7114e8ebadc251842523afb.jpeg"
+  ],
+  "currentSalePrice": 0,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df3d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Ngũ cốc Nhật Calbee 700g",
+  "desc": "",
+  "barcode": "4901330742836",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/0f30b9bd59a0491885fa7cff2af61fde.jpeg"
+  ],
+  "currentSalePrice": 139000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df3e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Set 2 Oreo",
+  "desc": "",
+  "barcode": "6901668053121",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/1d29f844064f4d1dbbf5c8a6e7e05d81.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df3f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Mực Bento đỏ",
+  "desc": "",
+  "barcode": "8935342400480",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/ee26c202875c4d0dab61efe973557deb.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df40"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Yến Khánh Hoà 35%",
+  "desc": "",
+  "barcode": "8938557457768",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/9fdb626f91f64b49ac17ce5a977b1170.jpeg"
+  ],
+  "currentSalePrice": 89000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df41"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Combo 3 Bánh Xốp trứng",
+  "desc": "",
+  "barcode": "8936006342641",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/0986278d75064b709bd61449db20e21b.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df42"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "2 gói miếng cay lớn",
+  "desc": "",
+  "barcode": "6958345711294",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/28/tuongnhinoibo/cead23ca8e7f48cfa341eca4b07d4b5b.jpeg"
+  ],
+  "currentSalePrice": 7000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df43"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "Mù tạt tươi S&B wasabi 43g",
+  "desc": "",
+  "barcode": "4901002066550",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/27/tuongnhinoibo/4890e9d325034a27b25ecaa8838ab302.jpeg"
+  ],
+  "currentSalePrice": 22000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df44"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Thùng Sữa Kun Túi Thạch Jelly Sương Sáo 24 Túi",
+  "desc": "",
+  "barcode": "28936025775264",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/27/tuongnhinoibo/fc963b6aa2f4484fab3fb1c9cc625e0c.jpeg"
+  ],
+  "currentSalePrice": 69000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df45"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "Kun túi thạch Jelly sương sáo 110ml",
+  "desc": "",
+  "barcode": "8936025775260",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/27/tuongnhinoibo/f9a56ecd9fa4438db444096cbf78f2db.jpeg"
+  ],
+  "currentSalePrice": 4000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df46"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "chà là lạc đà hộp vàng đỏ",
+  "desc": "",
+  "barcode": "8938540539792",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/a416413f288741c68ebae76a1dc11f7c.jpeg"
+  ],
+  "currentSalePrice": 49000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df47"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Hạt dưa lon 500GR",
+  "desc": "",
+  "barcode": "8936132230096",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/aa863bdc89b742a788ea8870b54bee57.jpeg"
+  ],
+  "currentSalePrice": 79000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df48"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Hạt bí rang Toàn Phát 500g",
+  "desc": "",
+  "barcode": "8936132230201",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/12d7323842994b90b3ce13542b505017.jpeg"
+  ],
+  "currentSalePrice": 65000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df49"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Hạt hướng dương Toàn Phát",
+  "desc": "",
+  "barcode": "8936132230089",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/84cb5a42838043b280dd04173ef31853.jpeg"
+  ],
+  "currentSalePrice": 49000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df4a"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Bánh Layer cake chery",
+  "desc": "",
+  "barcode": "8936217401328",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/bbe3c4454bce42a1b2917afbb0c1fe3f.jpeg"
+  ],
+  "currentSalePrice": 25000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df4b"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Nho mỹ raisins 500g",
+  "desc": "",
+  "barcode": "8936240410175",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/e97f3e77669f4f87913df7bd2b60900c.jpeg"
+  ],
+  "currentSalePrice": 59000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df4c"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Hạt nêm vị bò Nhật",
+  "desc": "",
+  "barcode": "4942355230915",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/c33b374a0cf54dd4b7c64d15d2d98021.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df4d"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de89"
+  },
+  "name": "Khẩu Trang",
+  "desc": "",
+  "barcode": "9358066000009",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/9e3e85e8de7f4437b538d742962db468.jpeg"
+  ],
+  "currentSalePrice": 12000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df4e"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "BÁNH MÌ HỒNG KONG",
+  "desc": "",
+  "barcode": "6911988080028",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/4edf43ed541b4537b7f30d3ad9fd5fb0.jpeg"
+  ],
+  "currentSalePrice": 10000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df4f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Kẹo cứng bim & xuka vị nho 250g",
+  "desc": "",
+  "barcode": "4895235549419",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/7dab07e7604843a088739a18d3d6d2b8.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df50"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de88"
+  },
+  "name": "Kẹo cứng bim & xuka vị dâu 250g",
+  "desc": "",
+  "barcode": "4895235549426",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/491fbd2206684e09b6395570d2004bcc.jpeg"
+  ],
+  "currentSalePrice": 15000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df51"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Sữa tắm hương chanh 1lít 3",
+  "desc": "",
+  "barcode": "6947364320150",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/9971a4c534c94162b35e6bc253c70722.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5ba038379ee8e5047df52"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Sữa tắm hoa hồng 1lít3",
+  "desc": "",
+  "barcode": "6947364320174",
+  "unit": "cái",
+  "images": [
+    "https://cdn2-retail-images.kiotviet.vn/2025/12/25/tuongnhinoibo/3235d2ec53c74234beea97784efc7c94.jpeg"
+  ],
+  "currentSalePrice": 29000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T09:50:59.931Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.593Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5bd068379ee8e5047e175"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "Ford Mustang",
+  "desc": "xe quá đẳng cấp luôn",
+  "barcode": "982842003",
+  "unit": "phần",
+  "images": [
+    "https://res.cloudinary.com/duc6z828y/image/upload/v1793441031/SmartPOS/wppptnhu9tqyty4crfxw.jpg"
+  ],
+  "currentSalePrice": 120000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T10:03:50.656Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T10:14:49.880Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5cb375ac248404f767485"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de86"
+  },
+  "name": "ford everest",
+  "desc": "quá là xịn",
+  "barcode": "2243442342",
+  "unit": "phần",
+  "images": [
+    "https://res.cloudinary.com/duc6z828y/image/upload/v1793444665/SmartPOS/pqw18mwkpgrzqyhu0cv5.jpg"
+  ],
+  "currentSalePrice": 150000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T11:04:23.714Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T11:04:23.714Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5d1e09298e825f70f416f"
+  },
+  "categoryId": {
+    "$oid": "6ae5ba038379ee8e5047de87"
+  },
+  "name": "alo 123",
+  "desc": "quá đẳng cấp",
+  "barcode": "208428408",
+  "unit": "lon",
+  "images": [
+    "https://res.cloudinary.com/duc6z828y/image/upload/v1793446369/SmartPOS/qg3famzeaskvohmrcaq2.png"
+  ],
+  "currentSalePrice": 150000,
+  "status": "active",
+  "createdAt": {
+    "$date": "2026-10-31T11:32:48.692Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T11:32:48.692Z"
+  }
+}]
