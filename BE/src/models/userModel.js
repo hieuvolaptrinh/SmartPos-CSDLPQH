@@ -44,12 +44,8 @@ const userSchema = new mongoose.Schema(
           // Query updates receive the hash. Document saves validate before hashing.
           return (this instanceof mongoose.Query ? bcryptHashPattern : passwordPattern).test(pwd);
         },
-<<<<<<< HEAD
-        message: passwordValidationMessage,
-=======
         message:
           "Mật khẩu phải chứa ít nhất một chữ cái và một chữ số, không có khoảng trắng",
->>>>>>> 5955090 (feat: implement multi-branch RBAC spec, stock ledger, price history, and Vietnamese messages)
       },
       select: false,
     },
