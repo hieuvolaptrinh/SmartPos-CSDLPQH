@@ -87,11 +87,25 @@ const getPaymentMethodStats = async (period = "month", branchId = null, startDat
   return Receipt.getRevenueByPaymentMethod(startDate, endDate, branchId);
 };
 
-const getLowStockAlert = async (branchId) => {
-  if (!branchId) return [];
+const getLowStockAlert = async (branchId = null) => {
   try {
-    const result = await BranchProduct.aggregate([
-      { $match: { branchId: new mongoose.Types.ObjectId(String(branchId)) } },
+    const pipeline = [];
+    if (branchId) {
+      pipeline.push({
+        $match: { branchId: new mongoose.Types.ObjectId(String(branchId)) },
+      });
+    }
+    pipeline.push(
+      {
+        $lookup: {
+          from: "branches",
+          localField: "branchId",
+          foreignField: "_id",
+          as: "branchInfo",
+        },
+      },
+      { $unwind: "$branchInfo" },
+      { $match: { "branchInfo.isDeleted": { $ne: true } } },
       { $unwind: "$products" },
       {
         $match: {
@@ -108,9 +122,18 @@ const getLowStockAlert = async (branchId) => {
         },
       },
       { $unwind: "$productInfo" },
+      { $match: { "productInfo.status": { $ne: "inactive" } } },
       {
         $project: {
-          _id: "$products.productId",
+          _id: {
+            $concat: [
+              { $toString: "$branchId" },
+              ":",
+              { $toString: "$products.productId" },
+            ],
+          },
+          branchId: "$branchId",
+          branchName: "$branchInfo.branchName",
           productId: "$products.productId",
           barcode: "$productInfo.barcode",
           productCode: "$productInfo.barcode",
@@ -120,8 +143,11 @@ const getLowStockAlert = async (branchId) => {
           unit: "$productInfo.unit",
         },
       },
-      { $sort: { stock: 1 } },
-    ]);
+      { $sort: { stock: 1, minStock: -1 } },
+      { $limit: 50 }
+    );
+
+    const result = await BranchProduct.aggregate(pipeline);
     return result;
   } catch (error) {
     console.error("Error in getLowStockAlert:", error);

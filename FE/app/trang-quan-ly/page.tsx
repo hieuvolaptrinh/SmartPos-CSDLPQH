@@ -10,6 +10,7 @@ import {
   ChartSalesByCategory,
   TableTopProducts,
 } from "@/components/dashboard";
+import { TableLowStockAlert } from "@/components/dashboard/table-low-stock-alert";
 import dashboardService, {
   DashboardSummary,
   DailyStats,
@@ -17,6 +18,7 @@ import dashboardService, {
   BranchRevenue,
   CategorySales,
   PaymentMethodStats,
+  LowStockProduct,
 } from "@/service/dashboard.service";
 import branchService, { Branch } from "@/service/branch.service";
 import { eventBus, Events } from "@/lib/data-events";
@@ -89,6 +91,7 @@ export default function DashboardPage() {
   const [revenueByBranch, setRevenueByBranch] = React.useState<BranchRevenue[]>([]);
   const [salesByCategory, setSalesByCategory] = React.useState<CategorySales[]>([]);
   const [paymentStats, setPaymentStats] = React.useState<PaymentMethodStats[]>([]);
+  const [lowStockItems, setLowStockItems] = React.useState<LowStockProduct[]>([]);
   const [userBranch, setUserBranch] = React.useState<Branch | null>(null);
 
   // Fetch branches (admin gets all branches, staff/manager gets their branch info)
@@ -133,6 +136,7 @@ export default function DashboardPage() {
         isAdmin ? dashboardService.getRevenueByBranch({ period }) : Promise.resolve(null),
         dashboardService.getSalesByCategory({ period, branchId: effectiveBranchId }),
         dashboardService.getPaymentStats({ period, branchId: effectiveBranchId }),
+        dashboardService.getLowStockAlert(effectiveBranchId),
       ]);
 
       // Process results
@@ -153,6 +157,9 @@ export default function DashboardPage() {
       }
       if (results[5].status === "fulfilled" && results[5].value?.data) {
         setPaymentStats(results[5].value.data);
+      }
+      if (results[6].status === "fulfilled" && results[6].value?.data) {
+        setLowStockItems(results[6].value.data);
       }
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
@@ -324,7 +331,16 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Hàng 4: Bảng xếp hạng sản phẩm bán chạy Full Width */}
+            {/* Hàng 4: Cảnh báo hàng sắp hết */}
+            <div>
+              <TableLowStockAlert
+                data={lowStockItems}
+                loading={loading}
+                showBranch={isAdmin && !effectiveBranchId}
+              />
+            </div>
+
+            {/* Hàng 5: Bảng xếp hạng sản phẩm bán chạy Full Width */}
             <div>
               <TableTopProducts data={topProducts} loading={loading} period={period} />
             </div>
@@ -345,6 +361,13 @@ export default function DashboardPage() {
 
           {/* TAB 3: HIỆU QUẢ SẢN PHẨM */}
           <TabsContent value="products" className="space-y-6 focus-visible:outline-none">
+            <div>
+              <TableLowStockAlert
+                data={lowStockItems}
+                loading={loading}
+                showBranch={isAdmin && !effectiveBranchId}
+              />
+            </div>
             <div>
               <TableTopProducts data={topProducts} loading={loading} period={period} />
             </div>

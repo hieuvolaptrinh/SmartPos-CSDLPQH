@@ -46,6 +46,12 @@ Router.get(
 );
 
 Router.get(
+  "/low-stock",
+  authorize("admin", "manager", "staff"),
+  dashboardController.getLowStockAlert
+);
+
+Router.get(
   "/low-stock/:branchId",
   authorize("admin", "manager", "staff"),
   checkBranchAccess, // Manager/Staff can only access their own branch
