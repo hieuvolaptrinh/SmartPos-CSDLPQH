@@ -13,10 +13,10 @@ const connectedClients = new Map(); // Map of socket.id -> { socketId, userId, u
  * Initialize Socket.IO server
  * @param {object} server - HTTP server instance
  */
-export const initializeSocket = (server) => {
+export const initializeSocket = (server, origin = process.env.CLIENT_URL || "https://smartpos.vndtech.vn") => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_URL || "https://smartpos.vndtech.vn",
+      origin,
       credentials: true,
       methods: ["GET", "POST"],
     },
