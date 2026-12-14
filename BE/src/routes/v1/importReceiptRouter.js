@@ -55,10 +55,10 @@ Router.get(
 );
 
 
-// Admin & Manager can create, confirm, cancel, or mark-error import receipts
+// Only managers can operate on branch import receipts
 Router.post(
   "/",
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: true }),
   receiptValidation.createImportReceipt,
   importReceiptController.create
@@ -66,20 +66,20 @@ Router.post(
 
 Router.patch(
   "/:id/confirm",
-  authorize("admin", "manager"),
+  authorize("manager"),
   importReceiptController.confirm
 );
 
 Router.patch(
   "/:id/cancel",
-  authorize("admin", "manager"),
+  authorize("manager"),
   importReceiptController.cancel
 );
 
 // Mark as error - Admin & Manager, with branch access check
 Router.patch(
   "/:id/mark-error",
-  authorize("admin", "manager"),
+  authorize("manager"),
   validateRecordBranchAccess(async (req) => {
     const receipt = await importReceiptService.getById(req.params.id);
     return receipt?.branchId;
@@ -90,7 +90,7 @@ Router.patch(
 // Delete error receipt - Admin & Manager, with branch access check
 Router.delete(
   "/errors/:id",
-  authorize("admin", "manager"),
+  authorize("manager"),
   validateRecordBranchAccess(async (req) => {
     const receipt = await importReceiptService.getById(req.params.id);
     return receipt?.branchId;

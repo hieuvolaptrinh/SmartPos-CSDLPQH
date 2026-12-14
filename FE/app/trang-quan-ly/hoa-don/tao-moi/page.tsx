@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,10 @@ import { optimisticPrint, instantPrintReceipt } from "@/utils/optimistic-print";
 import { playSuccessSound, speakPaymentSuccess } from "@/utils/audio";
 
 export default function CreateReceiptPage() {
+  return <ProtectedRoute allowedRoles={["manager", "staff"]}><PointOfSale /></ProtectedRoute>;
+}
+
+function PointOfSale() {
   const router = useRouter();
   const { user } = useAuthContext();
   const isAdmin = user?.role === "admin";
@@ -43,7 +49,7 @@ export default function CreateReceiptPage() {
     removeItem,
     clearCart,
     totalAmount,
-  } = useCart();
+  } = useCart(user?.role === "staff" ? user.branchId : undefined);
 
   // === Branches Hook ===
   const { branches, selectedBranch, setSelectedBranch, currentBranch } =

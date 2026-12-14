@@ -1,3 +1,4 @@
+import { scopedBranchId } from "../middlewares/branchMiddleware.js";
 import { StatusCodes } from "http-status-codes";
 import { branchProductService } from "../services/branchProductService.js";
 import ApiError from "../utils/apiError.js";
@@ -32,7 +33,7 @@ const getByBranch = async (req, res, next) => {
 
 const getStats = async (req, res, next) => {
   try {
-    const { branchId } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
     const stats = await branchProductService.getStats(branchId);
     res.status(StatusCodes.OK).json({
@@ -142,15 +143,19 @@ const checkAvailability = async (req, res, next) => {
     // Permission check handled by middleware
 
     const { quantity } = req.query;
+    const requested = quantity === undefined ? 1 : Number(quantity);
+    if (!Number.isSafeInteger(requested) || requested < 1) {
+      throw new ApiError(400, "Số lượng phải là số nguyên dương");
+    }
     const result = await branchProductService.checkStockAvailability(
       branchId,
       productId,
-      parseInt(quantity) || 1,
+      requested,
     );
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Kiểm tra khả dụng tồn kho thành công",
-      data: result,
+      data: req.user.role === "staff" ? { available: result.available } : result,
     });
   } catch (error) {
     next(error);
@@ -159,7 +164,8 @@ const checkAvailability = async (req, res, next) => {
 
 const getAll = async (req, res, next) => {
   try {
-    const { branchId, search, page, limit, lowStockOnly } = req.query;
+    const { search, page, limit, lowStockOnly } = req.query;
+    const branchId = scopedBranchId(req);
 
     // branchId is already injected for staff by middleware
     const options = {
@@ -279,7 +285,9 @@ const updateNote = async (req, res, next) => {
 const updateSalePrice = async (req, res, next) => {
   try {
     const { salePrice, branchId } = req.body;
-    const { record, warning } = await branchProductService.updateSalePrice(
+    const { record, warning } = req.params.productId
+      ? await branchProductService.setProductSalePrice(req.params.productId, salePrice, req.user)
+      : await branchProductService.updateSalePrice(
       req.params.id,
       salePrice,
       req.user,
@@ -360,7 +368,8 @@ const createProductWithStock = async (req, res, next) => {
 
 const getAdjustments = async (req, res, next) => {
   try {
-    const { branchId, productId, reason, search, page, limit } = req.query;
+    const { productId, reason, search, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
     const result = await branchProductService.getAdjustments(
       {
         branchId,
@@ -385,7 +394,8 @@ const getAdjustments = async (req, res, next) => {
 
 const getMovements = async (req, res, next) => {
   try {
-    const { branchId, productId, type, search, page, limit } = req.query;
+    const { productId, type, search, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
     const result = await branchProductService.getMovements(
       {
         branchId,
@@ -410,7 +420,8 @@ const getMovements = async (req, res, next) => {
 
 const getPriceHistory = async (req, res, next) => {
   try {
-    const { branchId, productId, search, page, limit } = req.query;
+    const { productId, search, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
     const result = await branchProductService.getPriceHistory(
       {
         branchId,

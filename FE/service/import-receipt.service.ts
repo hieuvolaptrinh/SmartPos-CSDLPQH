@@ -11,6 +11,8 @@ export interface ImportReceiptItem {
 }
 
 export interface ImportReceipt {
+  priceWarnings?: string[];
+  proposedPrices?: Array<{ productId: string; salePrice: number; oldPrice?: number | null }>;
   _id: string;
   code: string;
   barcode: string;
@@ -80,6 +82,18 @@ export interface ImportReceiptStats {
 export interface ErrorReceiptStats {
   totalErrorReceipts: number;
   totalErrorValue: number;
+}
+
+export interface ImportReceiptPreview {
+  total: number;
+  totalQuantity: number;
+  totalAmount: number;
+  validationErrors: string[];
+  items: Array<{
+    row: number; barcode: string; name: string;
+    quantity: number | null; importPrice: number | null;
+    currentPrice?: number | null; salePrice: number | null; projectedAvgCost?: number;
+  }>;
 }
 
 const importReceiptService = {
@@ -280,16 +294,18 @@ const importReceiptService = {
    * Import phiếu nhập từ Excel
    * POST /api/v1/import/receipt
    */
-  importExcel: async (
-    file: File,
-    branchId?: string
-  ): Promise<any> => {
+  previewExcel: async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    if (branchId) {
-      formData.append("branchId", branchId);
-    }
-    return apiPost<any>("/import/receipt", formData);
+    return apiPost<ImportReceiptPreview>("/import/receipt/preview", formData);
+  },
+
+  importExcel: async (file: File, applyPrices: boolean, importKey: string) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("applyPrices", String(applyPrices));
+    formData.append("importKey", importKey);
+    return apiPost<ImportReceipt>("/import/receipt", formData);
   },
 };
 

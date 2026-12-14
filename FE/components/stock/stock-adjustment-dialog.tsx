@@ -54,6 +54,7 @@ export function StockAdjustmentDialog({
 }: StockAdjustmentDialogProps) {
   const [newStock, setNewStock] = React.useState<string>("");
   const [reason, setReason] = React.useState<AdjustmentReason>("stocktake");
+  const [sourceReceiptCode, setSourceReceiptCode] = React.useState("");
   const [note, setNote] = React.useState<string>("");
   const [submitting, setSubmitting] = React.useState(false);
 
@@ -62,6 +63,7 @@ export function StockAdjustmentDialog({
       setNewStock(String(item.stock ?? 0));
       setReason("stocktake");
       setNote("");
+      setSourceReceiptCode("");
     }
   }, [open, item]);
 
@@ -101,6 +103,8 @@ export function StockAdjustmentDialog({
 
       await stockService.update(item._id, {
         stock: parsedNewStock,
+        expectedStock: currentStock,
+        sourceReceiptCode: sourceReceiptCode.trim() || undefined,
         adjustmentReason: reason,
         adjustmentNote: note.trim(),
         ...(extractedBranchId ? { branchId: extractedBranchId } : {}),
@@ -168,6 +172,11 @@ export function StockAdjustmentDialog({
             />
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="source-import-receipt">Mã phiếu nhập liên quan (nếu có)</Label>
+            <Input id="source-import-receipt" value={sourceReceiptCode}
+              onChange={event => setSourceReceiptCode(event.target.value)} />
+          </div>
           <div className="space-y-2">
             <Label htmlFor="adjustment-reason">Lý do điều chỉnh</Label>
             <Select

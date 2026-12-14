@@ -28,6 +28,7 @@ const receiptProductSchema = new mongoose.Schema(
       default: 0,
       min: [0, "Returned quantity cannot be negative"],
     },
+    costingMethod: { type: String, enum: ["weighted-average", "fifo"] },
     stockAllocations: { type: [stockAllocationSchema], default: undefined },
     costOfGoodsSold: { type: Number, default: null, min: 0 },
   },
@@ -405,6 +406,7 @@ receiptSchema.statics = {
       page = 1,
       limit = 20,
       includeErrors = false,
+      createdBy,
     } = options;
 
     // Auto-expire pending transfer payments older than 15 minutes
@@ -433,6 +435,8 @@ receiptSchema.statics = {
     const query = {
       status: { $ne: "draft" }, // Always exclude draft from list
     };
+
+    if (createdBy) query.createdBy = createdBy;
 
     if (!includeErrors) {
       query.isError = false;

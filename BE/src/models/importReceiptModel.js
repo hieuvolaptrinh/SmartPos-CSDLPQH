@@ -86,6 +86,12 @@ const importReceiptSchema = new mongoose.Schema(
       enum: ["pending", "processing", "completed", "cancelled"],
       default: "pending",
     },
+    importKey: { type: String },
+    proposedPrices: {
+      type: [{ _id: false, productId: Schema.Types.ObjectId, salePrice: Number, oldPrice: Number }],
+      default: undefined,
+    },
+    priceWarnings: { type: [String], default: undefined },
     completedAt: { type: Date, default: null },
     cancelReason: {
       type: String,
@@ -125,6 +131,10 @@ const importReceiptSchema = new mongoose.Schema(
   }
 );
 
+importReceiptSchema.index({ branchId: 1, importKey: 1 }, {
+  unique: true,
+  partialFilterExpression: { importKey: { $type: "string" } },
+});
 importReceiptSchema.index({ branchId: 1 });
 importReceiptSchema.index({ createdBy: 1 });
 importReceiptSchema.index({ status: 1 });

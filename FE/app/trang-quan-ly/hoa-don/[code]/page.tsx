@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
+
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -31,6 +33,7 @@ import { printReceipt } from "@/utils/print-direct";
 export default function ReceiptDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuth();
   const code = params.code as string;
 
   const [receipt, setReceipt] = React.useState<Receipt | null>(null);
@@ -182,7 +185,7 @@ export default function ReceiptDetailPage() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl font-semibold">Hóa đơn {receipt.code}</h1>
-              {receipt.isError && (
+              {user?.role === "manager" && receipt.isError && (
                 <Badge variant="destructive">
                   <AlertTriangle className="h-3 w-3 mr-1" />
                   Hóa đơn lỗi
@@ -221,7 +224,7 @@ export default function ReceiptDetailPage() {
           </Button>
 
           {/* Normal receipt - show mark error button */}
-          {!receipt.isError && receipt.status !== "cancelled" && (
+          {user?.role === "manager" && !receipt.isError && receipt.status === "pending" && (
             <Button
               variant="destructive"
               onClick={() => setShowMarkErrorDialog(true)}

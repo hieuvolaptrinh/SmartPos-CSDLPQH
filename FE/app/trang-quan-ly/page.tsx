@@ -133,7 +133,7 @@ export default function DashboardPage() {
 
   // Main fetch function for all dashboard data
   const fetchDashboardData = React.useCallback(async () => {
-    if (!user) return;
+    if (!user || isStaff) return;
 
     setLoading(true);
 
@@ -176,7 +176,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [user, period, effectiveBranchId, isAdmin]);
+  }, [user, period, effectiveBranchId, isAdmin, isStaff]);
 
   // Fetch data when dependencies change
   React.useEffect(() => {

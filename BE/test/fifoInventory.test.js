@@ -210,7 +210,7 @@ test("manual receipt service ignores injected totals and completed status", asyn
   assert.equal(receipt.status, "pending");
 });
 
-test("Excel requires a purchase price and a nonnegative integer quantity", async () => {
+test("Excel requires a purchase price and a positive integer quantity", async () => {
   const buffer = rows => {
     const book = xlsx.utils.book_new();
     xlsx.utils.book_append_sheet(book, xlsx.utils.json_to_sheet(rows), "Import");
@@ -221,9 +221,8 @@ test("Excel requires a purchase price and a nonnegative integer quantity", async
     { "Tên hàng": "B", "Nhóm hàng": "Test", "Số lượng": -1, "Giá vốn": 10000 },
   ]));
   assert.ok(preview.validationErrors.some(e => e.includes("Giá vốn")));
-  assert.ok(preview.validationErrors.some(e => e.includes("nguyên không âm")));
+  assert.ok(preview.validationErrors.some(e => e.includes("nguyên dương")));
   const valid = await importReceiptService.previewImportReceipt(buffer([
-    { "Tên hàng": "C", "Nhóm hàng": "Test", "Số lượng": 0, "Giá vốn": 10000 },
     { "Tên hàng": "A", "Nhóm hàng": "Test", "Số lượng": 10, "Giá vốn": 10000 },
     { "Tên hàng": "B", "Nhóm hàng": "Test", "Số lượng": 10, "Giá vốn": 20000 },
   ]));
@@ -284,8 +283,8 @@ test("cancelled imports cannot be confirmed again", async t => {
   assert.equal(movement.mock.callCount(), 0);
 });
 
-test("cash receipt persists FIFO allocations and cost instead of the latest import price", async t => {
-  const db = memoryStock([inventory()]);
+test("cash receipt keeps FIFO lot allocations and snapshots weighted-average cost", async t => {
+  const db = memoryStock([{ ...inventory(), avgCost: 15000 }]);
   const receiptId = id();
   let saved;
   t.mock.method(Branch, "findBranchById", async () => ({ _id: branchId }));
@@ -299,7 +298,8 @@ test("cash receipt persists FIFO allocations and cost instead of the latest impo
   });
   const receipt = await receiptService.create({ branchId, paymentMethod: "cash", listProduct: [{ productId, quantity: 12, salePrice: 30000 }] }, { role: "admin", userId: id() });
   assert.equal(receipt.totalAmount, 360000);
-  assert.equal(receipt.totalCostOfGoodsSold, 140000);
+  assert.equal(receipt.totalCostOfGoodsSold, 180000);
+  assert.equal(receipt.listProduct[0].costingMethod, "weighted-average");
   assert.deepEqual(receipt.listProduct[0].stockAllocations.map(a => a.quantity), [10, 2]);
 });
 
@@ -317,7 +317,7 @@ test("cash receipt persistence failure restores all original lots", async t => {
 });
 
 test("legacy snapshot is compared without adding Mongoose defaults", async () => {
-  const snapshot = { _id: id(), branchId, products: [{ _id: id(), productId, stock: 3 }] };
+  const snapshot = { _id: id(), branchId, products: [{ _id: id(), productId, stock: 3, avgCost: 0 }] };
   let written;
   const db = {
     findOne: () => ({ lean: async () => snapshot }),
@@ -334,6 +334,26 @@ test("legacy snapshot is compared without adding Mongoose defaults", async () =>
   assert.equal(written[0].stock, 2);
   assert.equal(written[0].stockLots[0].remainingQuantity, 2);
   assert.equal(items[0].costOfGoodsSold, null);
+});
+
+test("changing the price matches the branch when stock rows share an ID", async () => {
+  const sharedRowId = id();
+  const secondBranch = id();
+  const rows = [branchId, secondBranch].map(branch => ({ branch, price: null }));
+  const model = {
+    async findOneAndUpdate(filter, update) {
+      assert.equal(filter.products.$elemMatch._id, sharedRowId);
+      const row = rows.find(entry => entry.branch === filter.branchId && entry.price === filter.products.$elemMatch.salePrice);
+      if (!row) return null;
+      row.price = update.$set["products.$.salePrice"];
+      return row;
+    },
+  };
+
+  const changePrice = BranchProduct.schema.statics.updateSalePrice.bind(model);
+  await changePrice(branchId, sharedRowId, 12000, null);
+  await changePrice(secondBranch, sharedRowId, 15000, null);
+  assert.deepEqual(rows.map(row => row.price), [12000, 15000]);
 });
 
 test("paid transfer receipt stores FIFO cost and duplicate payment checks do not resell", async t => {
@@ -359,7 +379,7 @@ test("paid transfer receipt stores FIFO cost and duplicate payment checks do not
   assert.equal(db.read().products[0].stock, 8);
 });
 
-test("failed cancellation of a consumed import preserves receipt status and inventory", async t => {
+test("cancelling a completed import requires an adjustment and preserves inventory", async t => {
   const product = inventory();
   consumeLots(product, 1);
   const db = memoryStock([product]);
@@ -368,7 +388,7 @@ test("failed cancellation of a consumed import preserves receipt status and inve
   t.mock.method(ImportReceipt, "findOneAndUpdate", async () => { receipt.status = "processing"; return receipt; });
   t.mock.method(ImportReceipt, "updateStatus", async (_id, status) => { receipt.status = status; });
   t.mock.method(BranchProduct, "bulkDecreaseStock", (...args) => BranchProduct.schema.statics.bulkDecreaseStock.call(db, ...args));
-  await assert.rejects(importReceiptService.cancel(firstReceipt, { role: "admin" }), /đã được xuất/);
+  await assert.rejects(importReceiptService.cancel(firstReceipt, { role: "manager", branchId }), /điều chỉnh tồn kho/);
   assert.equal(receipt.status, "completed");
   assert.equal(db.read().products[0].stock, 19);
 });

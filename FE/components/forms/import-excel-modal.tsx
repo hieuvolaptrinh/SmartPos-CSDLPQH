@@ -35,7 +35,7 @@ import importService, {
   ImportPreviewResult,
   ImportResult,
 } from "@/service/import.service";
-import { formatCurrency } from "@/utils/format.utils";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // Updated to support new ImportResult structure with parsed, skipped fields
 
@@ -50,6 +50,7 @@ export function ImportExcelModal({
   onOpenChange,
   onSuccess,
 }: ImportExcelModalProps) {
+  const [updateExisting, setUpdateExisting] = React.useState(false);
   const [file, setFile] = React.useState<File | null>(null);
   const [preview, setPreview] = React.useState<ImportPreviewResult | null>(null);
   const [importResult, setImportResult] = React.useState<ImportResult | null>(null);
@@ -67,6 +68,7 @@ export function ImportExcelModal({
   };
 
   const handleReset = () => {
+    setUpdateExisting(false);
     setFile(null);
     setPreview(null);
     setImportResult(null);
@@ -118,7 +120,7 @@ export function ImportExcelModal({
       setStep("importing");
       setImportProgress(`Đang import ${preview.total} sản phẩm...`);
       
-      const result = await importService.importProducts(file);
+      const result = await importService.importProducts(file, updateExisting);
       setImportResult(result);
       setStep("result");
 
@@ -151,14 +153,12 @@ export function ImportExcelModal({
         "Nhóm hàng": "Điện thoại",
         "Mã vạch": "8934567890123",
         "Tên hàng": "iPhone 15 Pro Max",
-        "Giá bán": "29990000",
         "Hình ảnh": "https://example.com/image1.jpg,https://example.com/image2.jpg",
       },
       {
         "Nhóm hàng": "Laptop",
         "Mã vạch": "8934567890124",
         "Tên hàng": "MacBook Pro M3",
-        "Giá bán": "45990000",
         "Hình ảnh": "https://example.com/macbook.jpg",
       },
     ];
@@ -231,7 +231,7 @@ export function ImportExcelModal({
                 <AlertDescription className="block">
                   <strong>Lưu ý:</strong> File Excel cần có các cột:{" "}
                   <strong>Nhóm hàng</strong>, <strong>Mã vạch</strong>,{" "}
-                  <strong>Tên hàng</strong>, <strong>Giá bán</strong>,{" "}
+                  <strong>Tên hàng</strong>,{" "}
                   <strong>Hình ảnh</strong> (URL, ngăn cách bằng dấu phẩy). Mã vạch và hình ảnh có thể để trống. Sản phẩm trùng mã vạch sẽ được cập nhật.
                 </AlertDescription>
               </Alert>
@@ -241,6 +241,11 @@ export function ImportExcelModal({
           {/* Step 2: Preview */}
           {step === "preview" && preview && (
             <div className="space-y-4">
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={updateExisting} onCheckedChange={checked => setUpdateExisting(checked === true)} />
+                Cập nhật thông tin chung cho {preview.existingCount} dòng có mã đã tồn tại
+              </label>
+              <p className="text-sm text-muted-foreground">File chỉ cập nhật danh mục và sản phẩm. Các cột giá và tồn kho được bỏ qua.</p>
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-semibold">Xem trước dữ liệu</h3>
@@ -262,10 +267,10 @@ export function ImportExcelModal({
               {/* Categories */}
               <div>
                 <Label className="text-xs text-muted-foreground">
-                  Loại sản phẩm ({preview.categories.length})
+                  Danh mục mới ({preview.newCategories.length})
                 </Label>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {preview.categories.map((cat, idx) => (
+                  {preview.newCategories.map((cat, idx) => (
                     <Badge key={idx} variant="secondary">
                       {cat}
                     </Badge>
@@ -300,7 +305,7 @@ export function ImportExcelModal({
                       <TableHead>Loại</TableHead>
                       <TableHead>Mã vạch</TableHead>
                       <TableHead>Tên sản phẩm</TableHead>
-                      <TableHead>Giá bán</TableHead>
+                      <TableHead>Đơn vị</TableHead>
                       <TableHead>Hình ảnh</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -315,7 +320,7 @@ export function ImportExcelModal({
                           {item.barcode || "---"}
                         </TableCell>
                         <TableCell className="font-medium">{item.name}</TableCell>
-                        <TableCell>{formatCurrency(item.price)}</TableCell>
+                        <TableCell>{item.unit || "cái"}</TableCell>
                         <TableCell className="text-xs">
                           {item.images.length > 0 ? (
                             <Badge variant="secondary">{item.images.length} ảnh</Badge>

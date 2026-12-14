@@ -1,8 +1,13 @@
+import { scopedBranchId } from "../middlewares/branchMiddleware.js";
 import { StatusCodes } from "http-status-codes";
 import { productService } from "../services/productService.js";
 
-const getLookupBranchId = (req) =>
-  req.user.role === "admin" ? req.query.branchId : req.user.branchId;
+const staffProductView = (req, product) => {
+  if (req.user.role !== "staff") return product;
+  const { _id, name, barcode, categoryId, unit, images, status, stock, salePrice, productCode, branchStatus } = product;
+  return { _id, name, barcode, categoryId, unit, images, status, inStock: stock == null ? undefined : stock > 0,
+    salePrice, currentSalePrice: salePrice, productCode, branchStatus };
+};
 
 const create = async (req, res, next) => {
   try {
@@ -10,7 +15,7 @@ const create = async (req, res, next) => {
     res.status(StatusCodes.CREATED).json({
       success: true,
       message: "Tạo sản phẩm thành công!",
-      data: product,
+      data: staffProductView(req, product),
     });
   } catch (error) {
     next(error);
@@ -34,7 +39,7 @@ const getAll = async (req, res, next) => {
       return res.status(StatusCodes.OK).json({
         success: true,
         message: "Lấy danh sách sản phẩm thành công",
-        data: result.data,
+        data: result.data.map(product => staffProductView(req, product)),
         pagination: result.pagination,
       });
     }
@@ -47,7 +52,7 @@ const getAll = async (req, res, next) => {
       success: true,
       message: "Lấy danh sách sản phẩm thành công",
       results: products.length,
-      data: products,
+      data: products.map(product => staffProductView(req, product)),
     });
   } catch (error) {
     next(error);
@@ -82,7 +87,7 @@ const getStats = async (req, res, next) => {
 
 const getCategoryStats = async (req, res, next) => {
   try {
-    const stats = await productService.getCategoryStats(req.query.branchId);
+    const stats = await productService.getCategoryStats(scopedBranchId(req));
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Lấy thống kê danh mục thành công",
@@ -96,12 +101,12 @@ const getCategoryStats = async (req, res, next) => {
 
 const getById = async (req, res, next) => {
   try {
-    const branchId = getLookupBranchId(req);
+    const branchId = scopedBranchId(req);
     const product = await productService.getById(req.params.id, branchId);
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Lấy thông tin sản phẩm thành công",
-      data: product,
+      data: staffProductView(req, product),
     });
   } catch (error) {
     next(error);
@@ -110,12 +115,12 @@ const getById = async (req, res, next) => {
 
 const getByBarcode = async (req, res, next) => {
   try {
-    const branchId = getLookupBranchId(req);
+    const branchId = scopedBranchId(req);
     const product = await productService.getByBarcode(req.params.barcode, branchId);
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Lấy thông tin sản phẩm thành công",
-      data: product,
+      data: staffProductView(req, product),
     });
   } catch (error) {
     next(error);
@@ -125,13 +130,13 @@ const getByBarcode = async (req, res, next) => {
 const search = async (req, res, next) => {
   try {
     const { name } = req.query;
-    const branchId = getLookupBranchId(req);
+    const branchId = scopedBranchId(req);
     const products = await productService.getByName(name, branchId, req.query.inStockOnly === "true", req.query.branchOnly === "true");
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Tìm kiếm sản phẩm thành công",
       results: products.length,
-      data: products,
+      data: products.map(product => staffProductView(req, product)),
     });
   } catch (error) {
     next(error);
@@ -145,7 +150,7 @@ const getByCategory = async (req, res, next) => {
       success: true,
       message: "Lấy sản phẩm theo danh mục thành công",
       results: products.length,
-      data: products,
+      data: products.map(product => staffProductView(req, product)),
     });
   } catch (error) {
     next(error);
@@ -158,7 +163,7 @@ const update = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Cập nhật sản phẩm thành công!",
-      data: product,
+      data: staffProductView(req, product),
     });
   } catch (error) {
     next(error);
@@ -174,7 +179,7 @@ const updateSalePrice = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Cập nhật giá bán thành công!",
-      data: product,
+      data: staffProductView(req, product),
     });
   } catch (error) {
     next(error);

@@ -55,6 +55,7 @@ const stockAdjustmentSchema = new mongoose.Schema(
       maxlength: [500, "Adjustment note max 500 characters"],
       default: "",
     },
+    sourceReceiptCode: { type: String, trim: true },
     adjustedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",

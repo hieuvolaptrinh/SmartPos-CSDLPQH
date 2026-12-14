@@ -59,11 +59,4 @@ Router.post(
   userController.bulkToggleStatus
 );
 
-Router.delete(
-  "/:id",
-  authMiddleware,
-  authorize("admin", "manager"),
-  userController.deleteUser
-);
-
 export const userRouter = Router;

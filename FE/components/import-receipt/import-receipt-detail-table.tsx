@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/utils/format.utils";
-import Barcode from "react-barcode";
+import { ProductBarcode } from "@/components/common/product-barcode";
 import { ImportReceiptItem } from "@/service/import-receipt.service";
 
 interface ImportReceiptDetailTableProps {
@@ -36,21 +36,17 @@ export function ImportReceiptDetailTable({ products, totalAmount }: ImportReceip
           {paginatedProducts.map((p, index) => (
             <tr key={index} className="border-b last:border-0 hover:bg-muted/50">
               <td className="p-3 py-4">
-                {p.barcode ? (
-                  <div className="max-w-[120px]">
-                    <Barcode 
-                      value={p.barcode}
-                      width={1}
-                      height={30}
-                      fontSize={11}
-                      displayValue={true}
-                      margin={0}
-                      background="transparent"
-                    />
-                  </div>
-                ) : (
-                  <span className="text-muted-foreground">---</span>
-                )}
+                <div className="max-w-[120px]">
+                  <ProductBarcode
+                    value={p.barcode}
+                    width={1}
+                    height={30}
+                    fontSize={11}
+                    displayValue={true}
+                    margin={0}
+                    background="transparent"
+                  />
+                </div>
               </td>
               <td className="p-3 py-4 align-middle">{p.productName}</td>
               <td className="p-3 py-4 text-right align-middle">{p.quantity}</td>
