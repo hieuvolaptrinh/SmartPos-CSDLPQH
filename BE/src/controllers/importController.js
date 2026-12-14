@@ -91,11 +91,11 @@ const importReceipt = async (req, res, next) => {
     if (importKey && !/^[a-f0-9-]{36}$/i.test(importKey)) throw new ApiError(400, "Mã yêu cầu không hợp lệ");
     const receipt = await importReceiptService.importReceiptFromExcel(req.file.buffer, req.user, {
       importKey,
-      applyPrices: applyPrices === "true",
+      applyPrices: applyPrices == null || applyPrices === "true",
     });
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "Đã tạo phiếu nháp. Kiểm tra và xác nhận để nhập kho.",
+      message: "Đã nhập kho và hoàn tất phiếu nhập.",
       data: receipt,
     });
   } catch (error) {

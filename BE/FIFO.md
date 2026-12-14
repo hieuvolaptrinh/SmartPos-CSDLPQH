@@ -2,7 +2,8 @@
 
 Xuất và hoàn kho vẫn theo lô FIFO. Hóa đơn mới chốt giá vốn bình quân khi mặt hàng đã có giá vốn bình quân xác định. Dữ liệu cũ thiếu bình quân dùng giá của lô đã xuất nếu xác định được. Hóa đơn đã chốt giữ giá vốn lịch sử.
 
-Mỗi lần xác nhận phiếu nhập (kể cả Excel) tạo một lô cho mỗi dòng hàng,
+Mỗi lần hoàn tất phiếu nhập tạo một lô cho mỗi dòng hàng. Với Excel, thao tác **Nhập kho** trong popup xem trước hoàn tất phiếu ngay.
+Mỗi lô
 gồm `lotId`, `importReceiptId`, `receivedAt`, `quantity`, `remainingQuantity`
 và `importPrice`. Giá của lô đã nhập không thay đổi khi nhập lô mới.
 FIFO sử dụng thời điểm nhập kho thực tế (`completedAt`), không dùng ngày tạo

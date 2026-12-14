@@ -88,18 +88,19 @@ const previewImportReceipt = async (fileBuffer, branchId) => {
   };
 };
 
-const importReceiptFromExcel = async (fileBuffer, user, { applyPrices = false, importKey } = {}) => {
-  if (importKey) {
-    const existingReceipt = await ImportReceipt.findOne({ branchId: user.branchId, importKey });
-    if (existingReceipt) return existingReceipt;
-  }
+const importReceiptFromExcel = async (fileBuffer, user, { applyPrices = true, importKey } = {}) => {
+  const request = importKey ? { branchId: user.branchId, importKey } : null;
+  const existing = request ? await ImportReceipt.findOne(request) : null;
+  if (existing) return finishExcelImport(existing, user);
+
   const preview = await previewImportReceipt(fileBuffer, user.branchId);
   if (preview.validationErrors.length) throw new ApiError(400, preview.validationErrors.slice(0, 5).join(" | "));
   const prices = applyPrices ? [...new Map(preview.items
     .filter(item => item.salePrice !== null && item.salePrice !== item.currentPrice)
     .map(item => [String(item.productId), { productId: item.productId, salePrice: item.salePrice, oldPrice: item.currentPrice }])).values()] : [];
+  let receipt;
   try {
-    return await create({
+    receipt = await create({
       branchId: user.branchId,
       supplierName: "Nhập từ Excel",
       importKey,
@@ -107,12 +108,19 @@ const importReceiptFromExcel = async (fileBuffer, user, { applyPrices = false, i
       proposedPrices: prices,
     }, user);
   } catch (error) {
-    if (error.code === 11000 && importKey) {
-      const existingReceipt = await ImportReceipt.findOne({ branchId: user.branchId, importKey });
-      if (existingReceipt) return existingReceipt;
-    }
-    throw error;
+    if (error.code !== 11000 || !request) throw error;
+    receipt = await ImportReceipt.findOne(request);
+    if (!receipt) throw error;
   }
+  return finishExcelImport(receipt, user);
+};
+
+const finishExcelImport = (receipt, user) => {
+  if (receipt.status === "completed") return receipt;
+  if (receipt.status === "processing") {
+    throw new ApiError(409, "Phiếu đang được nhập kho. Vui lòng chờ rồi thử lại.");
+  }
+  return confirm(receipt._id, user);
 };
 
 // ============ SERVICE LOGIC ============
@@ -199,7 +207,9 @@ const confirm = async (id, user) => {
   if (!claimed) throw new ApiError(409, "Phiếu nhập đang được xử lý");
   let applied = false;
   const completedAt = new Date();
-  let completedReceipt;
+  const completeReceipt = (priceWarnings = []) => ImportReceipt.findByIdAndUpdate(id, {
+    $set: { status: "completed", completedAt, ...(priceWarnings.length ? { priceWarnings } : {}) },
+  }, { new: true, runValidators: true });
   try {
     await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, completedAt);
     applied = true;
@@ -218,7 +228,7 @@ const confirm = async (id, user) => {
         createdBy: actorId,
       })));
     }
-    completedReceipt = await ImportReceipt.findByIdAndUpdate(id, { $set: { status: "completed", completedAt } }, { new: true, runValidators: true });
+    if (!receipt.proposedPrices?.length) return await completeReceipt();
   } catch (error) {
     if (applied) {
       await BranchProduct.bulkDecreaseStock(receipt.branchId, receipt.listProduct, receipt._id);
@@ -232,28 +242,34 @@ const confirm = async (id, user) => {
 
   const priceWarnings = [];
   if (receipt.proposedPrices?.length) {
-    for (const proposal of receipt.proposedPrices) {
+    const inventory = await BranchProduct.findOne({ branchId: receipt.branchId }, "products._id products.productId").lean()
+      .catch(error => {
+        console.error("[ImportReceipt] Lỗi đọc kho khi áp dụng giá bán:", error.message);
+        return null;
+      });
+    const itemIds = new Map((inventory?.products || []).map(item => [String(item.productId), item._id]));
+    const productNames = new Map(receipt.listProduct.map(item => [String(item.productId), item.productName]));
+    const applyPrice = async (proposal) => {
       try {
-        const inventory = await BranchProduct.findOne({ branchId: receipt.branchId });
-        const item = inventory?.products.find(row => String(row.productId) === String(proposal.productId));
-        if (!item) throw new ApiError(409, "Sản phẩm không còn trong kho chi nhánh");
+        const itemId = itemIds.get(String(proposal.productId));
+        if (!itemId) throw new ApiError(409, "Không tìm thấy dòng tồn kho để đổi giá");
         const { warning } = await branchProductService.updateSalePrice(
-          item._id, proposal.salePrice, user, null, proposal.oldPrice ?? null,
+          itemId, proposal.salePrice, user, null, proposal.oldPrice ?? null,
         );
-        if (warning) priceWarnings.push(warning);
+        return warning;
       } catch (error) {
-        const line = receipt.listProduct.find(item => String(item.productId) === String(proposal.productId));
-        priceWarnings.push(`Chưa áp dụng giá cho ${line?.productName || proposal.productId}. ${error.message}`);
+        const productName = productNames.get(String(proposal.productId)) || proposal.productId;
+        return `Chưa áp dụng giá cho ${productName}. ${error.message}`;
       }
-    }
-    try {
-      return await ImportReceipt.findByIdAndUpdate(id, { $set: { priceWarnings } }, { new: true });
-    } catch (error) {
-      console.error("[ImportReceipt] Lỗi lưu kết quả cập nhật giá:", error.message);
-      return { ...receipt.toObject(), status: "completed", completedAt, priceWarnings };
+    };
+
+    const batchSize = 6;
+    for (let offset = 0; offset < receipt.proposedPrices.length; offset += batchSize) {
+      const results = await Promise.all(receipt.proposedPrices.slice(offset, offset + batchSize).map(applyPrice));
+      priceWarnings.push(...results.filter(Boolean));
     }
   }
-  return completedReceipt;
+  return completeReceipt(priceWarnings);
 };
 
 const reverseImport = async (id, user, errorNote, markError = false) => {

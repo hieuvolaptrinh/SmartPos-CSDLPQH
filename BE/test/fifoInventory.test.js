@@ -283,6 +283,29 @@ test("cancelled imports cannot be confirmed again", async t => {
   assert.equal(movement.mock.callCount(), 0);
 });
 
+test("retrying an Excel import finishes its pending receipt and never adds stock twice", async t => {
+  const user = { role: "manager", branchId, userId: id() };
+  const importKey = "2e687f40-54fe-4568-94ef-b3f10c53c27d";
+  const receipt = { _id: firstReceipt, branchId, status: "pending", isError: false,
+    listProduct: [{ productId, quantity: 10, importPrice: 10000 }] };
+  t.mock.method(ImportReceipt, "findOne", async filter => {
+    assert.deepEqual(filter, { branchId, importKey });
+    return { ...receipt };
+  });
+  t.mock.method(ImportReceipt, "findById", async () => ({ ...receipt }));
+  t.mock.method(ImportReceipt, "findOneAndUpdate", async (_filter, update) => Object.assign(receipt, update.$set));
+  t.mock.method(ImportReceipt, "findByIdAndUpdate", async (_id, update) => Object.assign(receipt, update.$set));
+  const movement = t.mock.method(BranchProduct, "bulkIncreaseStock", async () => {});
+
+  const completed = await importReceiptService.importReceiptFromExcel(null, user, { importKey });
+  const replay = await importReceiptService.importReceiptFromExcel(null, user, { importKey });
+
+  assert.equal(completed.status, "completed");
+  assert.equal(replay.status, "completed");
+  assert.equal(replay._id, firstReceipt);
+  assert.equal(movement.mock.callCount(), 1);
+});
+
 test("cash receipt keeps FIFO lot allocations and snapshots weighted-average cost", async t => {
   const db = memoryStock([{ ...inventory(), avgCost: 15000 }]);
   const receiptId = id();

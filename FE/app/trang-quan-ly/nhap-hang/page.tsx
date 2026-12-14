@@ -751,21 +751,11 @@ function ImportReceiptsPage() {
               <h4 className="mb-3 font-medium">
                 Danh sách sản phẩm ({selectedItem.listProduct.length})
               </h4>
-              {selectedItem.listProduct.length > 100 ? (
-                <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-center">
-                  <p className="text-yellow-800 font-medium">
-                    Danh sách sản phẩm quá dài ({selectedItem.listProduct.length} sản phẩm).
-                  </p>
-                  <p className="text-sm text-yellow-700 mt-1">
-                    Vui lòng xem chi tiết trong file Excel gốc hoặc xuất dữ liệu để kiểm tra.
-                  </p>
-                </div>
-              ) : (
-                <ImportReceiptDetailTable 
-                  products={selectedItem.listProduct} 
-                  totalAmount={selectedItem.totalAmount}
-                />
-              )}
+              <ImportReceiptDetailTable
+                key={selectedItem._id}
+                products={selectedItem.listProduct}
+                totalAmount={selectedItem.totalAmount}
+              />
             </div>
           </div>
         )}

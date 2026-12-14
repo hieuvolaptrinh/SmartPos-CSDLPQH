@@ -52,7 +52,7 @@ Ví dụ, cùng SKU `SP001`, Admin chọn A thì thấy tồn 20 và giá bán 1
 ### Nhập hàng, kiểm kho và điều chỉnh
 
 - Manager lập phiếu cho chi nhánh mình. Mỗi dòng ghi sản phẩm, số lượng và đơn giá nhập thực tế. Phiếu đang chờ xác nhận chưa làm tăng tồn.
-- Manager có thể tạo phiếu bằng Excel ở trang **Nhập hàng**. File dùng SKU đã có, kể cả SKU đang tồn 0. Hệ thống báo theo dòng nếu mã thiếu, sai hoặc chưa tồn tại. **Đề xuất** nếu file có giá bán, Manager có thể chọn áp dụng giá đó cho chi nhánh mình ở bước xác nhận và xem trước các giá sẽ đổi. Giá bán để trống thì giữ giá hiện tại. Giá nhập được lưu theo dòng phiếu và giá bán được ghi vào lịch sử đổi giá.
+- Manager có thể tạo phiếu bằng Excel ở trang **Nhập hàng**. File dùng SKU đã có, kể cả SKU đang tồn 0. Hệ thống báo theo dòng nếu mã thiếu, sai hoặc chưa tồn tại. Sau khi xem trước, Manager bấm **Nhập kho** để hoàn tất phiếu và tăng tồn ngay. Theo mặc định, hệ thống áp dụng giá bán trong tệp cho chi nhánh và ghi lịch sử đổi giá. Manager có thể bỏ chọn trong popup để chỉ cập nhật tồn kho. Ô giá bán để trống thì giữ giá hiện tại.
 - Khi xác nhận, tồn tăng, giá vốn bình quân được tính lại theo từng mặt hàng và hệ thống ghi sổ kho. Giá vốn bình quân mới bằng `(tồn cũ × giá vốn cũ + số lượng nhập × giá nhập) / (tồn cũ + số lượng nhập)`.
 - Phiếu đã hoàn tất được giữ làm chứng từ gốc. Nếu nhập sai, Manager lập phiếu điều chỉnh tham chiếu phiếu gốc. **Đề xuất** lưu lý do, chênh lệch số lượng, người thực hiện và thời điểm cho mỗi lần kiểm kho hoặc điều chỉnh.
 - Nhập, bán, trả hàng và kiểm kho đều có biến động tương ứng trong sổ kho. Xác nhận lặp lại cùng một giao dịch chỉ được làm thay đổi tồn một lần.

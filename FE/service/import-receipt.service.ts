@@ -305,7 +305,7 @@ const importReceiptService = {
     formData.append("file", file);
     formData.append("applyPrices", String(applyPrices));
     formData.append("importKey", importKey);
-    return apiPost<ImportReceipt>("/import/receipt", formData);
+    return apiPost<ImportReceipt>("/import/receipt", formData, { timeout: 120000 });
   },
 };
 

@@ -21,7 +21,7 @@ export function ImportReceiptDetailTable({ products, totalAmount }: ImportReceip
   }, [products, page]);
 
   return (
-    <div className="border rounded-lg overflow-hidden">
+    <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
         <thead className="bg-muted">
           <tr>
