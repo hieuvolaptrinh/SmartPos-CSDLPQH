@@ -79,6 +79,13 @@ export default function Page() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const isManager = user?.role === "manager";
+  const isStaff = user?.role === "staff";
+
+  React.useEffect(() => {
+    if (isStaff) {
+      router.replace("/trang-quan-ly/hoa-don/tao-moi");
+    }
+  }, [isStaff, router]);
 
   // Use custom hooks - Backend will auto-inject branchId for staff via middleware
   const { 
@@ -354,7 +361,7 @@ export default function Page() {
           const isCompleted = item.status === "completed";
           const isAnyRowSelected = table.getFilteredSelectedRowModel().rows.length > 0;
 
-          // Check nếu phiếu được tạo trong vòng 1 tiếng (chỉ Admin/Manager được đánh dấu lỗi & xác nhận/hủy)
+          // Admin và Manager được xác nhận/hủy/đánh dấu lỗi phiếu nhập
           const canManageImport = isAdmin || isManager;
           const createdAt = new Date(item.createdAt);
           const now = new Date();
@@ -448,8 +455,8 @@ export default function Page() {
     <div className="flex flex-1 flex-col gap-4 p-2 sm:p-4 pt-0">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">Quản lý nhập hàng</h1>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          {(isAdmin || isManager) && (
+        {(isAdmin || isManager) && (
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               onClick={() => setIsImportExcelOpen(true)}
@@ -459,13 +466,13 @@ export default function Page() {
               <span className="hidden sm:inline">Nhập Excel</span>
               <span className="sm:hidden">Nhập</span>
             </Button>
-          )}
-          <Button onClick={handleCreate} className="flex-1 sm:flex-none">
-            <Plus className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Tạo phiếu nhập</span>
-            <span className="sm:hidden">Tạo phiếu</span>
-          </Button>
-        </div>
+            <Button onClick={handleCreate} className="flex-1 sm:flex-none">
+              <Plus className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Tạo phiếu nhập</span>
+              <span className="sm:hidden">Tạo phiếu</span>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Tabs */}

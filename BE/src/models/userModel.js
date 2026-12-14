@@ -44,7 +44,8 @@ const userSchema = new mongoose.Schema(
           // Query updates receive the hash. Document saves validate before hashing.
           return (this instanceof mongoose.Query ? bcryptHashPattern : passwordPattern).test(pwd);
         },
-        message: passwordValidationMessage,
+        message:
+          "Mật khẩu phải chứa ít nhất một chữ cái và một chữ số, không có khoảng trắng",
       },
       select: false,
     },
@@ -62,6 +63,11 @@ const userSchema = new mongoose.Schema(
       type: Schema.Types.String,
       enum: ["active", "inactive"],
       default: "active",
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     refresh_token: {
       type: String,
@@ -120,7 +126,7 @@ userSchema.statics = {
   async findUserById(id) {
     const user = await this.findById(id).lean();
     if (!user) {
-      throw new Error("User not found");
+      throw new Error("Không tìm thấy người dùng");
     }
     return user;
   },
@@ -197,7 +203,7 @@ userSchema.statics = {
       runValidators: true,
     });
     if (!user) {
-      throw new Error("Not found!");
+      throw new Error("Không tìm thấy dữ liệu");
     }
     return user;
   },

@@ -17,7 +17,7 @@ const fileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new ApiError(400, "Only image and Excel files are allowed!"), false);
+    cb(new ApiError(400, "Chỉ hỗ trợ tải lên tệp hình ảnh hoặc Excel!"), false);
   }
 };
 

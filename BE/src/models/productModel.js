@@ -39,7 +39,7 @@ const productSchema = new mongoose.Schema(
     currentSalePrice: {
       type: Number,
       required: [true, "Sale price is required!"],
-      min: [0, "Sale price cannot be negative"],
+      min: [0, "Giá bán không được âm"],
       default: 0,
     },
     status: {
@@ -168,7 +168,7 @@ productSchema.statics = {
     const product = await this.findOne({ _id: id })
       .populate("categoryId", "name")
       .lean();
-    if (!product) throw new Error("Product not found");
+    if (!product) throw new Error("Không tìm thấy sản phẩm");
     return product;
   },
 
@@ -215,7 +215,7 @@ productSchema.statics = {
           }
         }
       } catch {
-        if (branchOnly || inStockOnly) throw new Error("Unable to load branch inventory");
+        if (branchOnly || inStockOnly) throw new Error("Không thể tải dữ liệu tồn kho chi nhánh");
         // Lỗi query BranchProduct - tiếp tục search bình thường
       }
     }
@@ -235,7 +235,7 @@ productSchema.statics = {
       new: true,
       runValidators: true,
     }).populate("categoryId", "name");
-    if (!product) throw new Error("Product not found");
+    if (!product) throw new Error("Không tìm thấy sản phẩm");
     return product;
   },
 
@@ -249,7 +249,7 @@ productSchema.statics = {
 
   async deleteProduct(id) {
     const product = await this.findByIdAndDelete(id);
-    if (!product) throw new Error("Product not found");
+    if (!product) throw new Error("Không tìm thấy sản phẩm");
     return product;
   },
 

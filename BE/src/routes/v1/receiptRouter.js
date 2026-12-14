@@ -22,14 +22,14 @@ Router.post("/webhook/payos", receiptController.handlePayosWebhook);
 // PROTECTED ROUTES (Auth required) - Apply authMiddleware individually
 // ============================================================================
 
-// QR Preview routes
-Router.post("/preview-qr", authMiddleware, injectUserBranch(), receiptController.createQRPreview);
-Router.post("/cancel-preview", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.cancelQRPreview);
-Router.post("/confirm-preview", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.confirmQRPreview);
-Router.get("/preview-qr/:orderCode", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.getQRPreview);
-Router.put("/preview-qr/:orderCode", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.updateQRPreview);
+// QR Preview routes (POS selling - Admin, Manager & Staff)
+Router.post("/preview-qr", authMiddleware, authorize("admin", "manager", "staff"), injectUserBranch(), receiptController.createQRPreview);
+Router.post("/cancel-preview", authMiddleware, authorize("admin", "manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.cancelQRPreview);
+Router.post("/confirm-preview", authMiddleware, authorize("admin", "manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.confirmQRPreview);
+Router.get("/preview-qr/:orderCode", authMiddleware, authorize("admin", "manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.getQRPreview);
+Router.put("/preview-qr/:orderCode", authMiddleware, authorize("admin", "manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.updateQRPreview);
 
-// Mark receipt as error - Admin and Manager only (prevents staff self-voiding cash sales)
+// Mark receipt as error - Admin & Manager
 Router.patch(
   "/:id/mark-error",
   authMiddleware,
@@ -42,7 +42,7 @@ Router.patch(
   receiptController.markError
 );
 
-// Cancel receipt - Admin and Manager only
+// Cancel receipt - Admin & Manager
 Router.patch(
   "/:id/cancel",
   authMiddleware,
@@ -51,7 +51,7 @@ Router.patch(
   receiptController.cancel
 );
 
-// Partial / full return items on a completed receipt - Admin and Manager only
+// Partial / full return items on a completed receipt - Admin & Manager
 Router.post(
   "/:id/return",
   authMiddleware,
@@ -161,7 +161,7 @@ Router.get(
   receiptController.getById
 );
 
-// Create receipt (all authenticated staff can sell)
-Router.post("/", authMiddleware, injectUserBranch(), receiptValidation.createReceipt, receiptController.create);
+// Create receipt (Admin, Manager & Staff)
+Router.post("/", authMiddleware, authorize("admin", "manager", "staff"), injectUserBranch(), receiptValidation.createReceipt, receiptController.create);
 
 export const receiptRouter = Router;

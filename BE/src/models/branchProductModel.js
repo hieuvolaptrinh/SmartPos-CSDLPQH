@@ -34,12 +34,17 @@ const branchProductSchema = new mongoose.Schema(
         minStock: {
           type: Number,
           default: DEFAULT_MIN_STOCK,
-          min: [0, "Min stock cannot be negative"],
+          min: [0, "Định mức tồn tối thiểu không được âm"],
         },
         salePrice: {
           type: Number,
+          default: null,
+          min: [0, "Giá bán không được âm"],
+        },
+        avgCost: {
+          type: Number,
           default: 0,
-          min: [0, "Sale price cannot be negative"],
+          min: [0, "Average cost cannot be negative"],
         },
         lastImportPrice: {
           type: Number,
@@ -70,7 +75,7 @@ async function mutateInventory(model, branchId, mutate, create = false) {
   }
   for (let attempt = 0; attempt < 10; attempt++) {
     const snapshot = await model.findOne({ branchId }).lean();
-    if (!snapshot) throw new ApiError(404, "Stock record not found");
+    if (!snapshot) throw new ApiError(404, "Không tìm thấy bản ghi tồn kho");
     const products = snapshot.products.map(p => ({ ...p,
       stockLots: p.stockLots?.map(lot => ({ ...lot })),
     }));
@@ -91,7 +96,7 @@ async function mutateInventory(model, branchId, mutate, create = false) {
 
 const findInventoryProduct = (products, productId) => {
   const product = products.find(p => String(p.productId) === String(productId));
-  if (!product) throw new ApiError(404, "Stock record not found for product");
+  if (!product) throw new ApiError(404, "Không tìm thấy tồn kho cho sản phẩm này");
   return product;
 };
 
@@ -608,7 +613,8 @@ branchProductSchema.statics = {
         const product = doc.products[0];
         return {
           stock: product.stock ?? 0,
-          salePrice: product.salePrice ?? 0,
+          salePrice: product.salePrice ?? null,
+          avgCost: product.avgCost ?? product.lastImportPrice ?? 0,
           minStock: product.minStock ?? DEFAULT_MIN_STOCK,
           lastImportPrice: product.lastImportPrice ?? 0,
           ...costInfo(product),
@@ -616,7 +622,7 @@ branchProductSchema.statics = {
         };
       }
 
-      return { stock: 0, salePrice: 0, minStock: DEFAULT_MIN_STOCK, lastImportPrice: 0, status: "active" };
+      return { stock: 0, salePrice: null, avgCost: 0, minStock: DEFAULT_MIN_STOCK, lastImportPrice: 0, status: "active" };
     } catch (error) {
       console.error("Error getting product info:", error);
       return { stock: 0, salePrice: 0, minStock: DEFAULT_MIN_STOCK, lastImportPrice: 0, status: "active" };
@@ -752,7 +758,7 @@ branchProductSchema.statics = {
       { $set: { "products.$.note": note }, $currentDate: { updatedAt: true } },
       { new: true },
     );
-    if (!result) throw new Error("Stock record not found");
+    if (!result) throw new Error("Không tìm thấy bản ghi tồn kho");
     return result;
   },
 
@@ -765,7 +771,7 @@ branchProductSchema.statics = {
       },
       { new: true },
     );
-    if (!result) throw new Error("Stock record not found");
+    if (!result) throw new Error("Không tìm thấy bản ghi tồn kho");
     return result;
   },
 
@@ -778,7 +784,7 @@ branchProductSchema.statics = {
       },
       { new: true },
     );
-    if (!result) throw new Error("Stock record not found");
+    if (!result) throw new Error("Không tìm thấy bản ghi tồn kho");
     return result;
   },
 
@@ -791,7 +797,7 @@ branchProductSchema.statics = {
       },
       { new: true },
     );
-    if (!result) throw new Error("Stock record not found");
+    if (!result) throw new Error("Không tìm thấy bản ghi tồn kho");
     return result;
   },
 
@@ -822,10 +828,10 @@ branchProductSchema.statics = {
 
   // ============ PRODUCT/BRANCH SYNC ============
 
-  // Add new product to all branches (called when creating product)
-  async addProductToAllBranches(productId, salePrice = 0, productCode = "") {
+  // Add new product to all active branches (called when admin creates a product)
+  async addProductToAllBranches(productId, salePrice = null, productCode = "") {
     const { Branch } = await import("./branchModel.js");
-    const allBranches = await Branch.find({}, "_id");
+    const allBranches = await Branch.find({ isDeleted: { $ne: true } }, "_id");
 
     if (allBranches.length === 0) return;
 
@@ -840,10 +846,23 @@ branchProductSchema.statics = {
       })),
     );
 
-    // Add product to all branches (only if not exists)
+    // Add product to all branches with stock=0 and salePrice=null (until manager sets price)
     await this.updateMany(
       { "products.productId": { $ne: productId } },
-      { $push: { products: { productId, productCode: productCode || "", stock: 0, minStock: DEFAULT_MIN_STOCK, salePrice } } },
+      {
+        $push: {
+          products: {
+            productId,
+            productCode: productCode || "",
+            stock: 0,
+            minStock: DEFAULT_MIN_STOCK,
+            salePrice,
+            avgCost: 0,
+            lastImportPrice: 0,
+            status: "active",
+          },
+        },
+      },
     );
   },
 
@@ -909,10 +928,16 @@ branchProductSchema.statics = {
         }
         initializeLots(product);
         if (item.quantity === 0) return;
+        const oldStock = product.stock || 0;
+        const oldAvgCost = product.avgCost ?? product.lastImportPrice ?? 0;
+        const nextStock = oldStock + item.quantity;
+        product.avgCost = nextStock > 0
+          ? Math.round((oldStock * oldAvgCost + item.quantity * item.importPrice) / nextStock)
+          : 0;
         product.stockLots.push(makeLot(item.quantity, item.importPrice, {
           lotId: String(receiptId) + ":" + index, importReceiptId: receiptId, receivedAt, source: "import",
         }));
-        product.stock += item.quantity;
+        product.stock = nextStock;
         product.lastImportPrice = item.importPrice;
         product.productCode = item.productCode || product.productCode || defaultCode;
       });

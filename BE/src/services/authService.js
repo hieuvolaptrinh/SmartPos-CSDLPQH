@@ -98,7 +98,7 @@ const login = async (reqBody) => {
 
 const logout = async (userId) => {
   try {
-    return { message: "Logged out successfully" };
+    return { message: "Đăng xuất thành công" };
   } catch (error) {
     throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Lỗi đăng xuất");
   }
@@ -108,7 +108,7 @@ const getMe = async (userId) => {
   try {
     const user = await User.findById(userId).select("-password -__v");
     if (!user) {
-      throw new ApiError(StatusCodes.UNAUTHORIZED, "User not found");
+      throw new ApiError(StatusCodes.UNAUTHORIZED, "Không tìm thấy tài khoản");
     }
     
     // Also check status when getting current user (for session validation)
@@ -122,7 +122,7 @@ const getMe = async (userId) => {
     return user;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Error fetching user profile");
+    throw new ApiError(StatusCodes.INTERNAL_SERVER_ERROR, "Lỗi tải thông tin tài khoản");
   }
 };
 

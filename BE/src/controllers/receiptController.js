@@ -33,7 +33,7 @@ const createQRPreview = async (req, res, next) => {
     const result = await receiptService.createQRPreview(req.body, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "QR preview created successfully",
+      message: "Tạo mã QR thanh toán thành công",
       data: result,
     });
   } catch (error) {
@@ -89,7 +89,7 @@ const updateQRPreview = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "QR preview updated successfully",
+      message: "Cập nhật mã QR thanh toán thành công",
       data: result,
     });
   } catch (error) {
@@ -107,7 +107,7 @@ const confirmQRPreview = async (req, res, next) => {
     const result = await receiptService.confirmQRPreview(orderCode, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "QR preview confirmed successfully",
+      message: "Xác nhận thanh toán QR thành công",
       data: result,
     });
   } catch (error) {
@@ -121,7 +121,7 @@ const cancel = async (req, res, next) => {
     const receipt = await receiptService.cancel(req.params.id, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Receipt cancelled and stock restored!",
+      message: "Đã hủy hóa đơn và hoàn hàng về kho!",
       data: receipt,
     });
   } catch (error) {
@@ -139,7 +139,7 @@ const update = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Receipt updated successfully!",
+      message: "Cập nhật hóa đơn thành công!",
       data: receipt,
     });
   } catch (error) {
@@ -154,7 +154,7 @@ const getStats = async (req, res, next) => {
     const stats = await receiptService.getStats(branchId, period, startDate, endDate);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipt stats successfully",
+      message: "Lấy thống kê hóa đơn thành công",
       data: stats,
     });
   } catch (error) {
@@ -183,7 +183,7 @@ const getAll = async (req, res, next) => {
       const result = await receiptService.getAllPaginated(options, req.user);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get receipts successfully",
+        message: "Lấy danh sách hóa đơn thành công",
         data: result.data,
         pagination: result.pagination,
       });
@@ -199,7 +199,7 @@ const getAll = async (req, res, next) => {
     const receipts = await receiptService.getAll(filter, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipts successfully",
+      message: "Lấy danh sách hóa đơn thành công",
       results: receipts.length,
       data: receipts,
     });
@@ -214,7 +214,7 @@ const getById = async (req, res, next) => {
     const receipt = await receiptService.getById(req.params.id, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipt successfully",
+      message: "Lấy thông tin hóa đơn thành công",
       data: receipt,
     });
   } catch (error) {
@@ -228,7 +228,7 @@ const getByCode = async (req, res, next) => {
     const receipt = await receiptService.getByCode(req.params.code, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipt successfully",
+      message: "Lấy thông tin hóa đơn thành công",
       data: receipt,
     });
   } catch (error) {
@@ -248,7 +248,7 @@ const getByBranch = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipts by branch successfully",
+      message: "Lấy hóa đơn theo chi nhánh thành công",
       results: receipts.length,
       data: receipts,
     });
@@ -269,7 +269,7 @@ const getByDateRange = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipts by date range successfully",
+      message: "Lấy hóa đơn theo khoảng thời gian thành công",
       results: receipts.length,
       data: receipts,
     });
@@ -289,7 +289,7 @@ const getRevenue = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get revenue successfully",
+      message: "Lấy doanh thu thành công",
       data: result,
     });
   } catch (error) {
@@ -308,7 +308,7 @@ const getDailyRevenue = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get daily revenue successfully",
+      message: "Lấy doanh thu theo ngày thành công",
       data: result,
     });
   } catch (error) {
@@ -328,7 +328,7 @@ const getTopProducts = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get top products successfully",
+      message: "Lấy sản phẩm bán chạy thành công",
       data: result,
     });
   } catch (error) {
@@ -366,7 +366,7 @@ const checkPaymentStatus = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Payment status retrieved successfully",
+      message: "Kiểm tra trạng thái thanh toán thành công",
       data: result,
     });
   } catch (error) {

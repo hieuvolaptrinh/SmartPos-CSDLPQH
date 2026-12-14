@@ -16,6 +16,11 @@ const categorySchema = new mongoose.Schema(
       maxlength: [500, "Description max 500 characters"],
       default: "",
     },
+    status: {
+      type: Schema.Types.String,
+      enum: ["active", "hidden"],
+      default: "active",
+    },
   },
   {
     timestamps: true,
@@ -87,7 +92,7 @@ categorySchema.statics = {
 
   async findCategoryById(id) {
     const category = await this.findOne({ _id: id }).lean();
-    if (!category) throw new Error("Category not found");
+    if (!category) throw new Error("Không tìm thấy danh mục");
     return category;
   },
 
@@ -103,13 +108,13 @@ categorySchema.statics = {
       data,
       { new: true, runValidators: true }
     );
-    if (!category) throw new Error("Category not found");
+    if (!category) throw new Error("Không tìm thấy danh mục");
     return category;
   },
 
   async deleteCategory(id) {
     const category = await this.findByIdAndDelete(id);
-    if (!category) throw new Error("Category not found");
+    if (!category) throw new Error("Không tìm thấy danh mục");
     return category;
   },
 

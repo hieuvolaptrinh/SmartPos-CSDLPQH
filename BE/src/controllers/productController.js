@@ -9,7 +9,7 @@ const create = async (req, res, next) => {
     const product = await productService.create(req.body);
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "Product created successfully!",
+      message: "Tạo sản phẩm thành công!",
       data: product,
     });
   } catch (error) {
@@ -33,7 +33,7 @@ const getAll = async (req, res, next) => {
       const result = await productService.getAllPaginated(options);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get products successfully",
+        message: "Lấy danh sách sản phẩm thành công",
         data: result.data,
         pagination: result.pagination,
       });
@@ -45,7 +45,7 @@ const getAll = async (req, res, next) => {
     const products = await productService.getAll(filter);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get products successfully",
+      message: "Lấy danh sách sản phẩm thành công",
       results: products.length,
       data: products,
     });
@@ -59,7 +59,7 @@ const getNextBarcode = async (req, res, next) => {
     const barcode = await productService.getNextBarcode();
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get next barcode successfully",
+      message: "Lấy mã sản phẩm tiếp theo thành công",
       data: { barcode },
     });
   } catch (error) {
@@ -72,7 +72,7 @@ const getStats = async (req, res, next) => {
     const stats = await productService.getStats();
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get product stats successfully",
+      message: "Lấy thống kê sản phẩm thành công",
       data: stats,
     });
   } catch (error) {
@@ -85,7 +85,7 @@ const getCategoryStats = async (req, res, next) => {
     const stats = await productService.getCategoryStats(req.query.branchId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get category stats successfully",
+      message: "Lấy thống kê danh mục thành công",
       data: stats,
     });
   } catch (error) {
@@ -100,7 +100,7 @@ const getById = async (req, res, next) => {
     const product = await productService.getById(req.params.id, branchId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get product successfully",
+      message: "Lấy thông tin sản phẩm thành công",
       data: product,
     });
   } catch (error) {
@@ -114,7 +114,7 @@ const getByBarcode = async (req, res, next) => {
     const product = await productService.getByBarcode(req.params.barcode, branchId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get product successfully",
+      message: "Lấy thông tin sản phẩm thành công",
       data: product,
     });
   } catch (error) {
@@ -129,7 +129,7 @@ const search = async (req, res, next) => {
     const products = await productService.getByName(name, branchId, req.query.inStockOnly === "true", req.query.branchOnly === "true");
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Search products successfully",
+      message: "Tìm kiếm sản phẩm thành công",
       results: products.length,
       data: products,
     });
@@ -143,7 +143,7 @@ const getByCategory = async (req, res, next) => {
     const products = await productService.getByCategory(req.params.categoryId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get products by category successfully",
+      message: "Lấy sản phẩm theo danh mục thành công",
       results: products.length,
       data: products,
     });
@@ -157,7 +157,7 @@ const update = async (req, res, next) => {
     const product = await productService.update(req.params.id, req.body);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Product updated successfully!",
+      message: "Cập nhật sản phẩm thành công!",
       data: product,
     });
   } catch (error) {
@@ -173,7 +173,7 @@ const updateSalePrice = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Sale price updated successfully!",
+      message: "Cập nhật giá bán thành công!",
       data: product,
     });
   } catch (error) {
@@ -186,7 +186,7 @@ const remove = async (req, res, next) => {
     await productService.remove(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Product deleted successfully!",
+      message: "Xóa sản phẩm thành công!",
     });
   } catch (error) {
     next(error);
@@ -199,7 +199,7 @@ const removeMany = async (req, res, next) => {
     await productService.removeMany(ids);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Products deleted successfully!",
+      message: "Xóa các sản phẩm thành công!",
     });
   } catch (error) {
     next(error);

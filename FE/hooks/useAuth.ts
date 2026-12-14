@@ -82,7 +82,7 @@ export function useLogin() {
       return response;
     }
 
-    throw new Error(response.message || "Login failed");
+    throw new Error(response.message || "Đăng nhập thất bại");
   };
 
   return { login };
