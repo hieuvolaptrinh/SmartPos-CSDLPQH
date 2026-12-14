@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -42,6 +44,10 @@ import {
 import stockService from "@/service/stock.service";
 
 export default function CreateImportReceiptPage() {
+  return <ProtectedRoute allowedRoles={["manager"]}><NewImportReceipt /></ProtectedRoute>;
+}
+
+function NewImportReceipt() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuthContext();
@@ -261,7 +267,7 @@ export default function CreateImportReceiptPage() {
     }
   };
 
-  const { searchProducts } = useProductSearch({ branchId: selectedBranch, isAdmin });
+  const { searchProducts } = useProductSearch({ branchId: selectedBranch, isAdmin, includeCatalog: true });
 
   const handleProductSelect = React.useCallback(
     (product: Product) => {

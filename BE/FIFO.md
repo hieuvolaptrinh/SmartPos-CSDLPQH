@@ -1,6 +1,9 @@
-# Giá vốn theo lô FIFO
+# Theo dõi lô FIFO và chốt giá vốn bình quân
 
-Mỗi lần xác nhận phiếu nhập (kể cả Excel) tạo một lô cho mỗi dòng hàng,
+Xuất và hoàn kho vẫn theo lô FIFO. Hóa đơn mới chốt giá vốn bình quân khi mặt hàng đã có giá vốn bình quân xác định. Dữ liệu cũ thiếu bình quân dùng giá của lô đã xuất nếu xác định được. Hóa đơn đã chốt giữ giá vốn lịch sử.
+
+Mỗi lần hoàn tất phiếu nhập tạo một lô cho mỗi dòng hàng. Với Excel, thao tác **Nhập kho** trong popup xem trước hoàn tất phiếu ngay.
+Mỗi lô
 gồm `lotId`, `importReceiptId`, `receivedAt`, `quantity`, `remainingQuantity`
 và `importPrice`. Giá của lô đã nhập không thay đổi khi nhập lô mới.
 FIFO sử dụng thời điểm nhập kho thực tế (`completedAt`), không dùng ngày tạo
@@ -9,7 +12,7 @@ phiếu đang chờ xác nhận. Các lô cùng thời điểm giữ thứ tự 
 Ví dụ: nhập 10 món giá 10.000đ, sau đó nhập 10 món giá 20.000đ:
 
 - Tổng chi phí nhập: 300.000đ, cộng từ các phiếu đã hoàn tất và không lỗi.
-- Bán 12 món: xuất 10 món từ lô đầu và 2 món từ lô sau, giá vốn 140.000đ.
+- Bán 12 món: xuất 10 món từ lô đầu và 2 món từ lô sau, giá vốn theo lô 140.000đ. Hóa đơn mới chốt 180.000đ nếu giá bình quân tại lúc bán là 15.000đ/món.
 - Còn 8 món của lô sau, giá trị tồn 160.000đ.
 - `lastImportPrice` vẫn là 20.000đ, chỉ là giá tham khảo lần nhập gần nhất.
 
@@ -29,16 +32,12 @@ Mỗi dòng hóa đơn bán đã hoàn tất lưu `stockAllocations` (lô, số 
 vốn) và `costOfGoodsSold`. Hóa đơn lưu `totalCostOfGoodsSold`. Đây là dữ liệu
 backend; giao diện hiện có chưa hiển thị các trường mới.
 
-Thanh toán tiền mặt và chuyển khoản đã xác nhận đều phân bổ FIFO. Hủy/đánh
-dấu lỗi hóa đơn hoàn hàng về đúng lô đã xuất. Sửa hóa đơn phân bổ lại FIFO,
-tính lại giá vốn và tổng tiền ở backend. Chỉ sửa hóa đơn đã hoàn tất, chưa lỗi.
+Thanh toán tiền mặt và chuyển khoản đã xác nhận đều phân bổ lô FIFO. Trả hàng liên kết hóa đơn gốc, hoàn về lô đã xuất và dùng giá vốn đã chốt. Hóa đơn đã hoàn tất được giữ làm chứng từ gốc.
 
 ## Phiếu nhập và điều chỉnh kho
 
 Chỉ phiếu `pending` và không lỗi được xác nhận. Phiếu `processing` khóa các
-yêu cầu xác nhận/hủy đồng thời. Hủy hoặc đánh dấu lỗi phiếu đã nhập chỉ xóa
-các lô thuộc chính phiếu đó. Nếu lô đã xuất bán/điều chỉnh, backend trả lỗi
-409; cần hoàn hàng về lô trước khi hủy, tránh xóa nhầm hàng từ lô khác.
+yêu cầu xác nhận/hủy đồng thời. Phiếu hoàn tất được giữ làm chứng từ gốc. Manager lập điều chỉnh kho để ghi nhận sai lệch và có thể nhập mã phiếu gốc làm tham chiếu.
 
 Điều chỉnh giảm tồn trừ FIFO; điều chỉnh tăng tồn tạo lô điều chỉnh riêng,
 dùng giá cung cấp trong yêu cầu hoặc để giá vốn chưa xác định. Chỉnh

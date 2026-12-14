@@ -671,7 +671,7 @@ export function ProductFormModal({
                       <div className="w-7 h-7 rounded bg-emerald-100 dark:bg-emerald-950/30 flex items-center justify-center">
                         <CircleDollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       </div>
-                      <h3 className="font-bold text-sm">Giá bán & Mô tả</h3>
+                      <h3 className="font-bold text-sm">{isAggregatedEdit ? "Mô tả" : "Giá bán & Mô tả"}</h3>
                     </div>
 
                     <div className="grid gap-4">
@@ -704,7 +704,7 @@ export function ProductFormModal({
                       )}
 
                       {/* List Price (currentSalePrice) */}
-                      <div className="space-y-1.5">
+                      {!isAggregatedEdit && <div className="space-y-1.5">
                         <Label
                           htmlFor="currentSalePrice"
                           className="text-xs font-medium"
@@ -742,7 +742,7 @@ export function ProductFormModal({
                             chế độ xem tất cả
                           </p>
                         )}
-                      </div>
+                      </div>}
 
                       {/* Quantity (Inventory Mode) */}
                       {showInventoryFields && (

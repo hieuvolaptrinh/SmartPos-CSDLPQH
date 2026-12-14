@@ -1,6 +1,7 @@
 import { ROUTES } from "@/configs/routes.config";
 import {
   IconBuildingStore,
+  IconBox,
   IconDashboard,
   IconFileInvoice,
   IconFolder,
@@ -30,6 +31,11 @@ export const navItems = {
       title: "Quản lý sản phẩm",
       url: ROUTES.PRODUCTS,
       icon: IconPackage,
+    },
+    {
+      title: "Tồn kho chi nhánh",
+      url: ROUTES.INVENTORY,
+      icon: IconBox,
     },
     {
       title: "Quản lý nhập hàng",

@@ -1,7 +1,7 @@
+import { API_BASE_URL } from "@/constants/service-url";
+
 export const API_CONFIG = {
-  BASE_URL: (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8081")
-    .replace(/\/+$/, "")
-    .replace(/\/v1$/, ""),
+  BASE_URL: API_BASE_URL.replace(/\/v1$/, ""),
   API_VERSION: "v1",
   TIMEOUT: 30000,
 };

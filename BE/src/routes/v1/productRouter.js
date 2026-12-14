@@ -33,13 +33,6 @@ Router.put(
   productController.update
 );
 
-Router.patch(
-  "/:id/price",
-  authorize("admin"),
-  productValidation.updatePrice,
-  productController.updateSalePrice
-);
-
 // Only Admin can delete global catalog products
 Router.delete(
   "/bulk",

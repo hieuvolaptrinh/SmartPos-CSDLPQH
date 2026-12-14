@@ -352,8 +352,6 @@ const exportAggregatedStock = async (filters = {}) => {
       "Tồn kho": item.stock || 0,
       "Định mức tối thiểu": item.minStock || 0,
       "Số chi nhánh": item.branchCount || 0,
-      "Giá bán": item.productId?.currentSalePrice || 0,
-      "Giá nhập gần nhất": item.lastImportPrice || "",
       "Ghi chú": item.note || "",
       "Trạng thái": item.productId?.status === "active" ? "Đang bán" : "Ngừng bán",
       "Cập nhật": item.updatedAt ? new Date(item.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
@@ -375,8 +373,6 @@ const exportAggregatedStock = async (filters = {}) => {
       { wch: 12 }, // Tồn kho
       { wch: 18 }, // Định mức tối thiểu
       { wch: 12 }, // Số chi nhánh
-      { wch: 15 }, // Giá bán
-      { wch: 18 }, // Giá nhập gần nhất
       { wch: 30 }, // Ghi chú
       { wch: 12 }, // Trạng thái
       { wch: 18 }, // Cập nhật
@@ -440,8 +436,9 @@ const exportStockByBranch = async (branchId, filters = {}) => {
       "Đơn vị": item.productId?.unit || "",
       "Tồn kho": item.stock || 0,
       "Định mức tối thiểu": item.minStock || 0,
-      "Giá bán": item.salePrice || item.productId?.currentSalePrice || 0,
-      "Giá nhập gần nhất": item.lastImportPrice || "",
+      "Giá bán": item.salePrice > 0 ? item.salePrice : "",
+      "Giá nhập gần nhất": item.lastImportPrice ?? "",
+      "Giá vốn bình quân": item.avgCost ?? "",
       "Ghi chú": item.note || "",
       "Trạng thái": item.status === "active" ? "Đang bán" : item.status === "inactive" ? "Ngừng bán" : "",
       "Cập nhật": item.updatedAt ? new Date(item.updatedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "",
@@ -465,6 +462,7 @@ const exportStockByBranch = async (branchId, filters = {}) => {
       { wch: 18 }, // Định mức tối thiểu
       { wch: 15 }, // Giá bán
       { wch: 18 }, // Giá nhập gần nhất
+      { wch: 20 }, // Giá vốn bình quân
       { wch: 30 }, // Ghi chú
       { wch: 12 }, // Trạng thái
       { wch: 18 }, // Cập nhật

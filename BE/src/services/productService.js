@@ -43,6 +43,7 @@ const create = async (data) => {
     await Category.findCategoryById(data.categoryId);
     const product = await Product.createProduct({
       ...data,
+      currentSalePrice: 0,
       barcode: normalizedBarcode,
     });
 
@@ -164,14 +165,14 @@ const getById = async (id, branchId = null) => {
       );
       return {
         ...(product.toObject ? product.toObject() : product),
-        salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
+        salePrice: branchProductInfo.salePrice ?? null,
         stock: branchProductInfo.stock || 0,
         lastImportPrice: branchProductInfo.lastImportPrice || 0,
         stockLots: branchProductInfo.stockLots || [],
         inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
         costingMethod: "FIFO",
         // Override with branch-specific status
-        status: branchProductInfo.status || product.status || "active",
+        status: product.status === "inactive" || branchProductInfo.status === "inactive" ? "inactive" : "active",
       };
     }
     
@@ -200,14 +201,14 @@ const getByBarcode = async (barcode, branchId = null) => {
       );
       return {
         ...(product.toObject ? product.toObject() : product),
-        salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
+        salePrice: branchProductInfo.salePrice ?? null,
         stock: branchProductInfo.stock || 0,
         lastImportPrice: branchProductInfo.lastImportPrice || 0,
         stockLots: branchProductInfo.stockLots || [],
         inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
         costingMethod: "FIFO",
         // Override with branch-specific status
-        status: branchProductInfo.status || product.status || "active",
+        status: product.status === "inactive" || branchProductInfo.status === "inactive" ? "inactive" : "active",
       };
     }
     
@@ -235,14 +236,14 @@ const getByName = async (name, branchId = null, inStockOnly = false, branchOnly 
           );
           return {
             ...(product.toObject ? product.toObject() : product),
-            salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
+            salePrice: branchProductInfo.salePrice ?? null,
             stock: branchProductInfo.stock || 0,
             lastImportPrice: branchProductInfo.lastImportPrice || 0,
             stockLots: branchProductInfo.stockLots || [],
             inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
             costingMethod: "FIFO",
             // Override with branch-specific status
-            status: branchProductInfo.status || product.status || "active",
+            status: product.status === "inactive" || branchProductInfo.status === "inactive" ? "inactive" : "active",
           };
         }),
       );
@@ -270,12 +271,9 @@ const update = async (id, data) => {
   try {
     // Security: Ensure no one can update pricing fields via product API
     // Pricing should be updated via stock API for branch-specific prices
-    if (data.currentSalePrice !== undefined) {
-      console.warn(`Warning: Updating currentSalePrice via product API for product ${id}`);
-    }
 
     // Strip out any branch-specific fields that shouldn't be here
-    const { branchId, productCode, importPrice, ...cleanData } = data;
+    const { branchId, productCode, importPrice, currentSalePrice, ...cleanData } = data;
 
     if (cleanData.barcode !== undefined) {
       cleanData.barcode = cleanData.barcode.trim();

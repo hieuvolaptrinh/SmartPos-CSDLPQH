@@ -15,14 +15,15 @@ export interface BranchProduct {
   note?: string | null; // Ghi chú cho sản phẩm
   branchCount?: number; // Only for aggregated view
   isAggregated?: boolean; // Flag for aggregated data
+  hasStockRecord?: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface StockAvailability {
   available: boolean;
-  currentStock: number;
-  requestedQuantity: number;
+  currentStock?: number;
+  requestedQuantity?: number;
 }
 
 export interface Pagination {
@@ -59,6 +60,7 @@ export type AdjustmentReason =
   | "other";
 
 export interface StockAdjustment {
+  sourceReceiptCode?: string;
   _id: string;
   branchId: { _id: string; branchName: string } | string;
   productId: { _id: string; name: string; barcode?: string; unit?: string } | string;
@@ -232,6 +234,8 @@ const stockService = {
       branchId?: string;
       adjustmentReason?: AdjustmentReason;
       adjustmentNote?: string;
+      expectedStock?: number;
+      sourceReceiptCode?: string;
     },
   ): Promise<ApiResponse<BranchProduct>> => {
     return apiPut<BranchProduct>(`/stock/${id}`, data);
@@ -454,6 +458,11 @@ const stockService = {
       branchId,
     }) as Promise<ApiResponse<BranchProduct> & { warning?: string | null }>;
   },
+
+  setProductSalePrice: (productId: string, salePrice: number) =>
+    apiPatch<BranchProduct>(`/stock/product/${productId}/sale-price`, { salePrice }) as Promise<
+      ApiResponse<BranchProduct> & { warning?: string | null }
+    >,
 
   /**
    * Cập nhật định mức tối thiểu cho sản phẩm theo chi nhánh

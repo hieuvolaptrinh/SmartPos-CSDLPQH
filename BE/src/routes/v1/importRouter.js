@@ -9,12 +9,13 @@ const router = express.Router();
 router.use(authMiddleware);
 
 // Preview Excel data (Admin & Manager)
-router.post("/preview", authorize("admin", "manager"), uploadMiddleware.single("file"), importController.preview);
+router.post("/preview", authorize("admin"), uploadMiddleware.single("file"), importController.preview);
 
 // Import global catalog products from Excel (Admin only)
 router.post("/products", authorize("admin"), uploadMiddleware.single("file"), importController.importProducts);
 
 // Import receipt from Excel (Admin & Manager)
-router.post("/receipt", authorize("admin", "manager"), uploadMiddleware.single("file"), importController.importReceipt);
+router.post("/receipt/preview", authorize("manager"), uploadMiddleware.single("file"), importController.previewReceipt);
+router.post("/receipt", authorize("manager"), uploadMiddleware.single("file"), importController.importReceipt);
 
 export const importRouter = router;

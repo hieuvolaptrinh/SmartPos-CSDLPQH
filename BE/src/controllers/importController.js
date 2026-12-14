@@ -32,7 +32,7 @@ const importProducts = async (req, res, next) => {
       throw new ApiError(400, "Vui lòng tải lên file Excel");
     }
 
-    const result = await importService.importProducts(req.file.buffer);
+    const result = await importService.importProducts(req.file.buffer, { updateExisting: req.body?.updateExisting === "true" });
     
     // Prepare detailed response
     const response = {
@@ -74,48 +74,30 @@ const importProducts = async (req, res, next) => {
  */
 import { importReceiptService } from "../services/importReceiptService.js";
 
+const previewReceipt = async (req, res, next) => {
+  try {
+    if (!req.file) throw new ApiError(400, "Vui lòng tải lên file Excel");
+    const data = await importReceiptService.previewImportReceipt(req.file.buffer, req.user.branchId);
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const importReceipt = async (req, res, next) => {
   try {
-    if (!req.file) {
-      throw new ApiError(400, "Vui lòng tải lên file Excel");
-    }
-
-    const userId = req.user.userId || req.user._id;
-    let branchId;
-
-    // Determine branchId based on role
-    if (req.user.role === "admin") {
-      branchId = req.body.branchId;
-      if (!branchId) {
-        throw new ApiError(400, "Admin cần chọn chi nhánh để tạo phiếu nhập");
-      }
-    } else {
-      // For branch users, use their assigned branch
-      // Assuming middleware or previous logic populates user's branchId
-      // Or we can fetch it from user model if not in token
-      // Here assuming req.user.branchId exists as per typical jwt payload
-      branchId = req.user.branch_id || req.user.branchId;
-      if (req.body.branchId && String(req.body.branchId) !== String(branchId)) {
-        throw new ApiError(403, "Bạn chỉ được nhập hàng vào chi nhánh được phân công");
-      } 
-      
-      if (!branchId) {
-        throw new ApiError(403, "Tài khoản của bạn chưa được gán vào chi nhánh nào");
-      }
-    }
-
-    const result = await importReceiptService.importReceiptFromExcel(
-      req.file.buffer, 
-      branchId, 
-      userId
-    );
-
-    res.status(StatusCodes.OK).json({
-      success: true,
-      message: "Tạo phiếu nhập từ Excel thành công",
-      data: result
+    if (!req.file) throw new ApiError(400, "Vui lòng tải lên file Excel");
+    const { importKey, applyPrices } = req.body || {};
+    if (importKey && !/^[a-f0-9-]{36}$/i.test(importKey)) throw new ApiError(400, "Mã yêu cầu không hợp lệ");
+    const receipt = await importReceiptService.importReceiptFromExcel(req.file.buffer, req.user, {
+      importKey,
+      applyPrices: applyPrices == null || applyPrices === "true",
     });
-
+    res.status(StatusCodes.CREATED).json({
+      success: true,
+      message: "Đã nhập kho và hoàn tất phiếu nhập.",
+      data: receipt,
+    });
   } catch (error) {
     next(error);
   }
@@ -124,5 +106,6 @@ const importReceipt = async (req, res, next) => {
 export const importController = {
   preview,
   importProducts,
+  previewReceipt,
   importReceipt,
 };

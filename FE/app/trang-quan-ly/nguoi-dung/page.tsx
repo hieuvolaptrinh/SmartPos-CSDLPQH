@@ -7,7 +7,6 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { RowActions } from "@/components/common/row-actions";
-import { ConfirmDeleteDialog } from "@/components/common/confirm-delete-dialog";
 import { DetailModal } from "@/components/common/detail-modal";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -107,10 +106,8 @@ function UserPageContent() {
   const [isDetailOpen, setIsDetailOpen] = React.useState(false);
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [isBulkActionOpen, setIsBulkActionOpen] = React.useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [itemsToLock, setItemsToLock] = React.useState<User[]>([]);
-  const [itemToDelete, setItemToDelete] = React.useState<User | null>(null);
 
   // Fetch branches
   React.useEffect(() => {
@@ -176,34 +173,6 @@ function UserPageContent() {
       toast.error("Không thể thay đổi trạng thái người dùng");
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  // Delete handler
-  const handleDelete = (item: User) => {
-    if (isAdminAccount(item)) {
-      toast.error("Không thể xóa tài khoản admin");
-      return;
-    }
-    setItemToDelete(item);
-    setIsDeleteOpen(true);
-  };
-
-  const confirmDelete = async () => {
-    if (!itemToDelete) return;
-
-    try {
-      setIsSubmitting(true);
-      await userService.delete(itemToDelete._id);
-      refetch();
-      refetchStats();
-      toast.success("Xóa người dùng thành công");
-    } catch (error: any) {
-      toast.error(error?.message || "Có lỗi khi xóa người dùng");
-    } finally {
-      setIsSubmitting(false);
-      setIsDeleteOpen(false);
-      setItemToDelete(null);
     }
   };
 
@@ -369,7 +338,6 @@ function UserPageContent() {
               onView={() => handleView(user)}
               onEdit={isAdmin ? undefined : () => handleEdit(user)}
               onAction={isAdmin ? undefined : () => handleToggleStatus(user)}
-              onDelete={isAdmin ? undefined : () => handleDelete(user)}
               actionLabel={isActive ? "Khóa" : "Mở khóa"}
               actionIcon={isActive ? "lock" : "unlock"}
               disabled={isAnyRowSelected}
@@ -494,30 +462,7 @@ function UserPageContent() {
       />
 
       {/* Confirm Bulk Lock Dialog */}
-      <ConfirmDeleteDialog
-        open={isBulkActionOpen}
-        onOpenChange={setIsBulkActionOpen}
-        onConfirm={confirmBulkLock}
-        isSubmitting={isSubmitting}
-        title={`Khóa ${itemsToLock.length} người dùng?`}
-        description={`Bạn đang khóa: ${itemsToLock
-          .map((u) => u.name || u.userName)
-          .join(
-            ", "
-          )}. Các người dùng này sẽ không thể đăng nhập vào hệ thống.`}
-      />
-
       {/* Confirm Delete Dialog */}
-      <ConfirmDeleteDialog
-        open={isDeleteOpen}
-        onOpenChange={setIsDeleteOpen}
-        onConfirm={confirmDelete}
-        isSubmitting={isSubmitting}
-        title="Xóa người dùng?"
-        description={`Bạn có chắc chắn muốn xóa người dùng "${itemToDelete?.name || itemToDelete?.userName
-          }"? Hành động này không thể hoàn tác và tất cả dữ liệu liên quan sẽ bị xóa vĩnh viễn.`}
-      />
-
       {/* Detail Modal - Xem chi tiết */}
       <DetailModal
         open={isDetailOpen}

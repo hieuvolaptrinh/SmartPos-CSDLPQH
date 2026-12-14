@@ -79,11 +79,6 @@ export const injectUserBranch = (options = {}) => {
         req.body.branchId = userBranchId;
       }
       
-      // Inject vào query (cho GET)
-      if (!req.query.branchId) {
-        req.query.branchId = userBranchId;
-      }
-
       // Kiểm tra TẤT CẢ nguồn branchId được truyền lên (params, body, query) để tránh bypass bằng short-circuit
       const explicitBranchIds = [
         req.params.branchId,
@@ -153,3 +148,6 @@ export const validateRecordBranchAccess = (getRecordBranchId) => {
     }
   };
 };
+
+export const scopedBranchId = (req) =>
+  req.user.role === "admin" ? req.query.branchId : req.user.branchId;

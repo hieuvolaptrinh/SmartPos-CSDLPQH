@@ -207,6 +207,7 @@ export function StockAdjustmentsTab({
                       </Badge>
                     </TableCell>
                     <TableCell className="max-w-[220px] truncate text-sm text-muted-foreground">
+                      {adj.sourceReceiptCode && <div>Phiếu nhập {adj.sourceReceiptCode}</div>}
                       {adj.note || "—"}
                     </TableCell>
                     <TableCell className="text-sm whitespace-nowrap">

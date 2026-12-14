@@ -9,7 +9,13 @@ import {
 const Router = express.Router();
 
 Router.use(authMiddleware);
-Router.use(injectUserBranch());
+Router.get(
+  "/branch/:branchId/product/:productId/check",
+  checkBranchAccess,
+  branchProductController.checkAvailability,
+);
+Router.use(authorize("admin", "manager"));
+Router.use(injectUserBranch({ requireBranchForWrite: false }));
 
 // Get stock info - cần check branch access cho routes có :branchId
 Router.get(
@@ -25,7 +31,7 @@ Router.get(
 // Get stock info (Admin, Manager & Staff - filtered to own branch by injectUserBranch)
 Router.get(
   "/stats",
-  authorize("admin", "manager", "staff"),
+  authorize("admin", "manager"),
   branchProductController.getStats,
 );
 // Get stock adjustment / stocktake audit history (Admin & Manager only)
@@ -64,16 +70,11 @@ Router.get(
   checkBranchAccess,
   branchProductController.getLowStock,
 );
-Router.get(
-  "/branch/:branchId/product/:productId/check",
-  checkBranchAccess,
-  branchProductController.checkAvailability,
-);
 
 // Admin & Manager - Update min stock
 Router.patch(
   "/branch/:branchId/product/:productId/min-stock",
-  authorize("admin", "manager"),
+  authorize("manager"),
   checkBranchAccess,
   branchProductController.setMinStock,
 );
@@ -85,52 +86,40 @@ Router.get(
   branchProductController.getAll,
 );
 
-// Create/initialize stock report (Admin & Manager)
-Router.post("/", authorize("admin", "manager"), branchProductController.create);
-
-// Create product with stock (Admin only - global product creation)
-Router.post(
-  "/with-product",
-  authorize("admin"),
-  branchProductController.createProductWithStock,
-);
-
 // Update stock / stocktake adjustment (Admin & Manager)
 Router.put(
   "/:id",
-  authorize("admin", "manager"),
+  authorize("manager"),
   branchProductController.update,
 );
 
 // Update note (Admin & Manager)
 Router.patch(
   "/:id/note",
-  authorize("admin", "manager"),
+  authorize("manager"),
   branchProductController.updateNote,
 );
 
 // Update sale price (Admin & Manager - sets branch selling price & records price history)
+Router.patch("/product/:productId/sale-price", authorize("manager"), branchProductController.updateSalePrice);
 Router.patch(
   "/:id/sale-price",
-  authorize("admin", "manager"),
+  authorize("manager"),
   branchProductController.updateSalePrice,
 );
 
 // Update min stock (Admin & Manager)
 Router.patch(
   "/:id/min-stock",
-  authorize("admin", "manager"),
+  authorize("manager"),
   branchProductController.updateMinStock,
 );
 
 // Update status (Admin & Manager)
 Router.patch(
   "/:id/status",
-  authorize("admin", "manager"),
+  authorize("manager"),
   branchProductController.updateStatus,
 );
-
-// Delete stock (Admin)
-Router.delete("/:id", authorize("admin"), branchProductController.remove);
 
 export const stockRouter = Router;

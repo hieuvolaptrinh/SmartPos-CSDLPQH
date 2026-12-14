@@ -37,7 +37,7 @@ export function SalePriceDialog({
 
   const productName =
     typeof item?.productId === "object" ? item.productId?.name : "Sản phẩm";
-  const avgCost = item?.avgCost || item?.lastImportPrice || 0;
+  const avgCost = item?.avgCost ?? 0;
 
   React.useEffect(() => {
     if (open && item) {
@@ -58,7 +58,9 @@ export function SalePriceDialog({
 
     try {
       setSubmitting(true);
-      const res = await stockService.updateSalePrice(item._id, parsedPrice, branchId);
+      const res = item.hasStockRecord === false
+        ? await stockService.setProductSalePrice(item.productId._id, parsedPrice)
+        : await stockService.updateSalePrice(item._id, parsedPrice, branchId);
       if (res.warning) {
         toast.warning(res.warning, { duration: 6000 });
       } else {
@@ -106,7 +108,7 @@ export function SalePriceDialog({
               id="branch-sale-price"
               type="number"
               min={1}
-              step={100}
+              step="any"
               value={priceInput}
               onChange={(e) => setPriceInput(e.target.value)}
               placeholder="Nhập giá bán mới..."

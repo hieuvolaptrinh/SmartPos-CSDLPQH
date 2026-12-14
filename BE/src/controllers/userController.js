@@ -105,29 +105,6 @@ const updateUser = async (req, res, next) => {
   }
 };
 
-const deleteUser = async (req, res, next) => {
-  try {
-    // Không cho phép xóa user admin
-    const userToDelete = await userService.getUserById(req.params.id, req.user);
-    if (
-      userToDelete &&
-      userToDelete.role === "admin" &&
-      userToDelete.userName === "admin"
-    ) {
-      return next(
-        new ApiError(StatusCodes.FORBIDDEN, "Không thể xóa tài khoản admin")
-      );
-    }
-
-    await userService.deleteUser(req.params.id, req.user);
-    return res.status(StatusCodes.OK).json({
-      success: true,
-      message: "Xóa người dùng thành công!",
-    });
-  } catch (error) {
-    return next(error);
-  }
-};
 
 const toggleUserStatus = async (req, res, next) => {
   try {
@@ -181,7 +158,6 @@ export const userController = {
   getAllUser,
   getStats,
   updateUser,
-  deleteUser,
   toggleUserStatus,
   bulkToggleStatus,
 };
