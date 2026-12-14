@@ -1,7 +1,7 @@
 import { StatusCodes } from "http-status-codes";
 
 export const notFoundHandler = (req, res, next) => {
-  const error = new Error(`Route ${req.originalUrl} not found`);
+  const error = new Error(`Không tìm thấy đường dẫn ${req.originalUrl}`);
   error.statusCode = StatusCodes.NOT_FOUND;
   next(error);
 };
@@ -13,7 +13,7 @@ export const errorHandlingMiddleware = (err, req, res, next) => {
   }
 
   let statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
-  let message = err.message || "Internal Server Error";
+  let message = err.message || "Lỗi hệ thống, vui lòng thử lại sau";
 
   // Handle MongoDB Duplicate Key Error (11000)
   if (err.code === 11000) {
@@ -42,7 +42,7 @@ export const errorHandlingMiddleware = (err, req, res, next) => {
   // Handle MongoDB CastError (invalid ObjectId)
   if (err.name === "CastError") {
     statusCode = StatusCodes.BAD_REQUEST;
-    message = `Invalid ${err.path}: ${err.value}`;
+    message = `Giá trị không hợp lệ cho trường ${err.path}: ${err.value}`;
   }
 
   // Sử dụng statusCode từ err nếu có

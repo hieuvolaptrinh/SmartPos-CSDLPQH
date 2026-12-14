@@ -4,9 +4,11 @@
  */
 
 import { io, Socket } from "socket.io-client";
+import { matchLocalServiceHost } from "@/constants/service-url";
 
-const SOCKET_URL =
-  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:8081";
+const SOCKET_URL = matchLocalServiceHost(
+  process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:8081",
+);
 
 class SocketService {
   private socket: Socket | null = null;

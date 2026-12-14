@@ -1,3 +1,4 @@
+import { scopedBranchId } from "../middlewares/branchMiddleware.js";
 import { StatusCodes } from "http-status-codes";
 import { branchProductService } from "../services/branchProductService.js";
 import ApiError from "../utils/apiError.js";
@@ -21,7 +22,7 @@ const getByBranch = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get stock by branch successfully",
+      message: "Lấy tồn kho theo chi nhánh thành công",
       data: result.data,
       pagination: result.pagination,
     });
@@ -32,12 +33,12 @@ const getByBranch = async (req, res, next) => {
 
 const getStats = async (req, res, next) => {
   try {
-    const { branchId } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
     const stats = await branchProductService.getStats(branchId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get stock stats successfully",
+      message: "Lấy thống kê tồn kho thành công",
       data: stats,
     });
   } catch (error) {
@@ -53,7 +54,7 @@ const getByProduct = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get stock by product successfully",
+      message: "Lấy tồn kho theo sản phẩm thành công",
       results: stocks.length,
       data: stocks,
     });
@@ -70,7 +71,7 @@ const getStock = async (req, res, next) => {
     const stock = await branchProductService.getStock(branchId, productId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get stock successfully",
+      message: "Lấy thông tin tồn kho thành công",
       data: { branchId, productId, stock },
     });
   } catch (error) {
@@ -91,7 +92,7 @@ const setMinStock = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Min stock updated successfully!",
+      message: "Cập nhật định mức tồn tối thiểu thành công!",
       data: result,
     });
   } catch (error) {
@@ -108,7 +109,7 @@ const getLowStock = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get low stock products successfully",
+      message: "Lấy danh sách sản phẩm sắp hết hàng thành công",
       results: lowStockProducts.length,
       data: lowStockProducts,
     });
@@ -128,7 +129,7 @@ const getByBarcode = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get stock by barcode successfully",
+      message: "Tìm tồn kho theo mã vạch thành công",
       data: result,
     });
   } catch (error) {
@@ -142,15 +143,19 @@ const checkAvailability = async (req, res, next) => {
     // Permission check handled by middleware
 
     const { quantity } = req.query;
+    const requested = quantity === undefined ? 1 : Number(quantity);
+    if (!Number.isSafeInteger(requested) || requested < 1) {
+      throw new ApiError(400, "Số lượng phải là số nguyên dương");
+    }
     const result = await branchProductService.checkStockAvailability(
       branchId,
       productId,
-      parseInt(quantity) || 1,
+      requested,
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Stock availability checked",
-      data: result,
+      message: "Kiểm tra khả dụng tồn kho thành công",
+      data: req.user.role === "staff" ? { available: result.available } : result,
     });
   } catch (error) {
     next(error);
@@ -159,7 +164,8 @@ const checkAvailability = async (req, res, next) => {
 
 const getAll = async (req, res, next) => {
   try {
-    const { branchId, search, page, limit, lowStockOnly } = req.query;
+    const { search, page, limit, lowStockOnly } = req.query;
+    const branchId = scopedBranchId(req);
 
     // branchId is already injected for staff by middleware
     const options = {
@@ -174,7 +180,7 @@ const getAll = async (req, res, next) => {
     const result = await branchProductService.getAll(options, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get all stock successfully",
+      message: "Lấy danh sách tồn kho thành công",
       data: result.data,
       pagination: result.pagination,
     });
@@ -201,7 +207,7 @@ const getAggregatedByProduct = async (req, res, next) => {
     const result = await branchProductService.getAggregatedByProduct(options);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get aggregated stock by product successfully",
+      message: "Lấy tổng hợp tồn kho theo sản phẩm thành công",
       data: result.data,
       pagination: result.pagination,
     });
@@ -217,7 +223,7 @@ const create = async (req, res, next) => {
     const data = await branchProductService.create(req.body, req.user);
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "Stock report created successfully",
+      message: "Tạo tồn kho thành công",
       data: data,
     });
   } catch (error) {
@@ -235,7 +241,7 @@ const update = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Stock updated successfully",
+      message: "Cập nhật tồn kho thành công",
       data: data,
     });
   } catch (error) {
@@ -248,7 +254,7 @@ const remove = async (req, res, next) => {
     await branchProductService.deleteStock(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Stock deleted successfully",
+      message: "Xóa bản ghi tồn kho thành công",
     });
   } catch (error) {
     next(error);
@@ -268,7 +274,7 @@ const updateNote = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Note updated successfully",
+      message: "Cập nhật ghi chú thành công",
       data: data,
     });
   } catch (error) {
@@ -279,9 +285,9 @@ const updateNote = async (req, res, next) => {
 const updateSalePrice = async (req, res, next) => {
   try {
     const { salePrice, branchId } = req.body;
-    // Pass user for defense-in-depth security
-    // branchId được inject từ middleware cho staff, hoặc từ body cho admin
-    const data = await branchProductService.updateSalePrice(
+    const { record, warning } = req.params.productId
+      ? await branchProductService.setProductSalePrice(req.params.productId, salePrice, req.user)
+      : await branchProductService.updateSalePrice(
       req.params.id,
       salePrice,
       req.user,
@@ -289,8 +295,9 @@ const updateSalePrice = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Sale price updated successfully",
-      data: data,
+      message: warning || "Cập nhật giá bán thành công",
+      warning,
+      data: record,
     });
   } catch (error) {
     next(error);
@@ -310,7 +317,7 @@ const updateMinStock = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Min stock updated successfully",
+      message: "Cập nhật định mức tồn tối thiểu thành công",
       data: data,
     });
   } catch (error) {
@@ -331,7 +338,7 @@ const updateStatus = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Status updated successfully",
+      message: "Cập nhật trạng thái thành công",
       data: data,
     });
   } catch (error) {
@@ -351,7 +358,7 @@ const createProductWithStock = async (req, res, next) => {
     );
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "Product created and added to branch stock successfully",
+      message: "Tạo sản phẩm và thêm vào kho chi nhánh thành công",
       data: data,
     });
   } catch (error) {
@@ -361,7 +368,8 @@ const createProductWithStock = async (req, res, next) => {
 
 const getAdjustments = async (req, res, next) => {
   try {
-    const { branchId, productId, reason, search, page, limit } = req.query;
+    const { productId, reason, search, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
     const result = await branchProductService.getAdjustments(
       {
         branchId,
@@ -375,7 +383,58 @@ const getAdjustments = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get stock adjustments successfully",
+      message: "Lấy lịch sử kiểm kho thành công",
+      data: result.data,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getMovements = async (req, res, next) => {
+  try {
+    const { productId, type, search, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
+    const result = await branchProductService.getMovements(
+      {
+        branchId,
+        productId,
+        type,
+        search,
+        page: parseInt(page) || 1,
+        limit: parseInt(limit) || 20,
+      },
+      req.user,
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Lấy sổ kho thành công",
+      data: result.data,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getPriceHistory = async (req, res, next) => {
+  try {
+    const { productId, search, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
+    const result = await branchProductService.getPriceHistory(
+      {
+        branchId,
+        productId,
+        search,
+        page: parseInt(page) || 1,
+        limit: parseInt(limit) || 20,
+      },
+      req.user,
+    );
+    res.status(StatusCodes.OK).json({
+      success: true,
+      message: "Lấy lịch sử giá bán thành công",
       data: result.data,
       pagination: result.pagination,
     });
@@ -404,4 +463,6 @@ export const branchProductController = {
   updateMinStock,
   updateStatus,
   getAdjustments,
+  getMovements,
+  getPriceHistory,
 };

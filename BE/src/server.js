@@ -25,19 +25,19 @@ const allowedOrigins = [
   process.env.CLIENT_URL,
 ].filter(Boolean);
 
+const allowOrigin = (origin, callback) => {
+  const localDevelopment = process.env.NODE_ENV !== "production" &&
+    /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin);
+  if (!origin || allowedOrigins.includes(origin) || localDevelopment) {
+    return callback(null, true);
+  }
+  return callback(new Error("Not allowed by CORS"));
+};
+
 const START_SERVER = () => {
   app.use(
     cors({
-      origin: function (origin, callback) {
-        // Allow requests with no origin (mobile apps, curl, etc.)
-        if (!origin) return callback(null, true);
-
-        if (allowedOrigins.includes(origin)) {
-          callback(null, true);
-        } else {
-          callback(new Error("Not allowed by CORS"));
-        }
-      },
+      origin: allowOrigin,
       credentials: true, // Allow cookies
       methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
@@ -53,7 +53,7 @@ const START_SERVER = () => {
   app.use(errorHandlingMiddleware);
 
   // Initialize WebSocket server
-  socketService.initializeSocket(httpServer);
+  socketService.initializeSocket(httpServer, allowOrigin);
 
   // Set timeout for long-running operations (e.g., large imports)
   httpServer.timeout = 600000; // 10 minutes

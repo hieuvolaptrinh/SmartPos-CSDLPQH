@@ -1,0 +1,6063 @@
+[{
+  "_id": {
+    "$oid": "6ae5ba048379ee8e5047e020"
+  },
+  "code": "PN001",
+  "barcode": "200000001260025",
+  "branchId": {
+    "$oid": "6ae5b283ef12d90d20801180"
+  },
+  "supplierName": "Nhập từ Excel",
+  "createdBy": {
+    "$oid": "6acc77cb6f133a1338030c68"
+  },
+  "listProduct": [
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8c"
+      },
+      "barcode": "6953440597149",
+      "productName": "Cốc TT có quai delizb -21B",
+      "quantity": 1,
+      "importPrice": 52000,
+      "subtotal": 52000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8d"
+      },
+      "barcode": "6933890394451",
+      "productName": "Cốc thuỷ tinh chấm đẹp viền vàng KB162-2BR 360ml",
+      "quantity": 5,
+      "importPrice": 125000,
+      "subtotal": 625000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8e"
+      },
+      "barcode": "6933890394437",
+      "productName": "Bộ 6 cốc tổ ong viền vàng lùn",
+      "quantity": 5,
+      "importPrice": 95000,
+      "subtotal": 475000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8f"
+      },
+      "barcode": "8936195690202",
+      "productName": "Bộ thực phẩm cn 6532 vn",
+      "quantity": 10,
+      "importPrice": 33500,
+      "subtotal": 335000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de90"
+      },
+      "barcode": "",
+      "productName": "hủ tăm heo",
+      "quantity": 20,
+      "importPrice": 18000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de91"
+      },
+      "barcode": "6972966951013",
+      "productName": "Vỉ 4 móc dính dán tường táo jh-6010",
+      "quantity": 20,
+      "importPrice": 7000,
+      "subtotal": 140000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de92"
+      },
+      "barcode": "",
+      "productName": "Cành lựu tài lộc lớn 7 quả",
+      "quantity": 30,
+      "importPrice": 34000,
+      "subtotal": 1020000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de93"
+      },
+      "barcode": "",
+      "productName": "đế chưng dưa",
+      "quantity": 50,
+      "importPrice": 11000,
+      "subtotal": 550000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de94"
+      },
+      "barcode": "",
+      "productName": "úp ly",
+      "quantity": 10,
+      "importPrice": 73000,
+      "subtotal": 730000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de95"
+      },
+      "barcode": "6973327130207",
+      "productName": "Móc dán inox 9",
+      "quantity": 20,
+      "importPrice": 15500,
+      "subtotal": 310000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de96"
+      },
+      "barcode": "",
+      "productName": "khăn lau tay",
+      "quantity": 50,
+      "importPrice": 8000,
+      "subtotal": 400000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de97"
+      },
+      "barcode": "",
+      "productName": "chậu lúa đào",
+      "quantity": 6,
+      "importPrice": 40000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de98"
+      },
+      "barcode": "",
+      "productName": "chậu đào tết",
+      "quantity": 18,
+      "importPrice": 20000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de99"
+      },
+      "barcode": "9556562000572",
+      "productName": "Tết bánh Ritaz hoa sen",
+      "quantity": 80,
+      "importPrice": 10000,
+      "subtotal": 800000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9a"
+      },
+      "barcode": "8938539891290",
+      "productName": "Nước mắm đặc sản cao cấp cốt nhĩ tôm 40%",
+      "quantity": 57,
+      "importPrice": 25000,
+      "subtotal": 1425000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9b"
+      },
+      "barcode": "8934566002227",
+      "productName": "Phở vị bò_65g",
+      "quantity": 500,
+      "importPrice": 5500,
+      "subtotal": 2750000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9c"
+      },
+      "barcode": "8935001001027",
+      "productName": "Hộp quà Tết sữa đậu nành",
+      "quantity": 19,
+      "importPrice": 47000,
+      "subtotal": 893000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9d"
+      },
+      "barcode": "8935001000921",
+      "productName": "Hộp Bình An nước yến Ngân Nhĩ 24 lon x 240ml",
+      "quantity": 20,
+      "importPrice": 47000,
+      "subtotal": 940000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9e"
+      },
+      "barcode": "8936024242121",
+      "productName": "set tô dĩa ngũ cốc",
+      "quantity": 10,
+      "importPrice": 25000,
+      "subtotal": 250000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9f"
+      },
+      "barcode": "óc chó 300g",
+      "productName": "óc chó 300g",
+      "quantity": 14,
+      "importPrice": 40000,
+      "subtotal": 560000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea0"
+      },
+      "barcode": "8996001303078",
+      "productName": "Bánh quy bơ Danisa 681g",
+      "quantity": 35,
+      "importPrice": 170000,
+      "subtotal": 5950000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea1"
+      },
+      "barcode": "6974530810535",
+      "productName": "bánh linh chi",
+      "quantity": 58,
+      "importPrice": 12000,
+      "subtotal": 696000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea2"
+      },
+      "barcode": "8934609202447",
+      "productName": "Bánh Goody chip sôcôla 144g",
+      "quantity": 82,
+      "importPrice": 16500,
+      "subtotal": 1353000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea3"
+      },
+      "barcode": "6973360420839",
+      "productName": "Rong biển màu xanh lá vị BBQ",
+      "quantity": 64,
+      "importPrice": 24500,
+      "subtotal": 1568000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea4"
+      },
+      "barcode": "8852047333250",
+      "productName": "Bánh que vị dâu Socola gap hộp 15g",
+      "quantity": 58,
+      "importPrice": 45000,
+      "subtotal": 2610000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea5"
+      },
+      "barcode": "",
+      "productName": "Bánh Soda Ăn Kiêng",
+      "quantity": 11,
+      "importPrice": 30000,
+      "subtotal": 330000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea6"
+      },
+      "barcode": "6971624971080",
+      "productName": "Set 5 Thạch Mini",
+      "quantity": 98,
+      "importPrice": 6000,
+      "subtotal": 588000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea7"
+      },
+      "barcode": "",
+      "productName": "Mứt Tết",
+      "quantity": 171,
+      "importPrice": 22000,
+      "subtotal": 3762000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea8"
+      },
+      "barcode": "8936024241506",
+      "productName": "MacCoffee cổ điển",
+      "quantity": 78,
+      "importPrice": 45000,
+      "subtotal": 3510000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea9"
+      },
+      "barcode": "4897050114346",
+      "productName": "Kẹo BAMBO ổi 300g",
+      "quantity": 24,
+      "importPrice": 18000,
+      "subtotal": 432000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deaa"
+      },
+      "barcode": "8938551526200",
+      "productName": "Thịt kho sallafood",
+      "quantity": 0,
+      "importPrice": 10000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deab"
+      },
+      "barcode": "4942355258001",
+      "productName": "Cá Thu Luộc",
+      "quantity": 12,
+      "importPrice": 25000,
+      "subtotal": 300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deac"
+      },
+      "barcode": "8938557457782",
+      "productName": "Yến đường phèn lọ 70ml",
+      "quantity": 2,
+      "importPrice": 8500,
+      "subtotal": 17000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dead"
+      },
+      "barcode": "8938557457829",
+      "productName": "Yến Tứ vị lọ 70ml",
+      "quantity": 2,
+      "importPrice": 8500,
+      "subtotal": 17000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deae"
+      },
+      "barcode": "8938551526118",
+      "productName": "Lon cá nục chiên sốt chua cay salla",
+      "quantity": 2,
+      "importPrice": 10000,
+      "subtotal": 20000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deaf"
+      },
+      "barcode": "8938551526101",
+      "productName": "Lon xíu cá nục sốt cà salla",
+      "quantity": 31,
+      "importPrice": 10000,
+      "subtotal": 310000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb0"
+      },
+      "barcode": "9555701501772",
+      "productName": "Bánh quy butter Cookies",
+      "quantity": 28,
+      "importPrice": 35000,
+      "subtotal": 980000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb1"
+      },
+      "barcode": "8850155012029",
+      "productName": "Phồng tôm Manora vị tôm 200g",
+      "quantity": 40,
+      "importPrice": 25000,
+      "subtotal": 1000000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb2"
+      },
+      "barcode": "8936048472993",
+      "productName": "Hat nem 3 mien 900g",
+      "quantity": 34,
+      "importPrice": 22000,
+      "subtotal": 748000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb3"
+      },
+      "barcode": "078895155327",
+      "productName": "Dầu hào Lee Kum Kee 510g",
+      "quantity": 54,
+      "importPrice": 25000,
+      "subtotal": 1350000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb4"
+      },
+      "barcode": "",
+      "productName": "kẹo Cá Chép 120g",
+      "quantity": 67,
+      "importPrice": 14000,
+      "subtotal": 938000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb5"
+      },
+      "barcode": "8938563020093",
+      "productName": "Bánh mì",
+      "quantity": 102,
+      "importPrice": 2500,
+      "subtotal": 255000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb6"
+      },
+      "barcode": "840205765836",
+      "productName": "Bánh que dâu 2 lóc",
+      "quantity": 12,
+      "importPrice": 45000,
+      "subtotal": 540000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb7"
+      },
+      "barcode": "8809060473302",
+      "productName": "Rong biển ăn liền",
+      "quantity": 75,
+      "importPrice": 11000,
+      "subtotal": 825000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb8"
+      },
+      "barcode": "8938563020130",
+      "productName": "Mì que cha du nhỏ",
+      "quantity": 15,
+      "importPrice": 25000,
+      "subtotal": 375000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb9"
+      },
+      "barcode": "893859915209",
+      "productName": "Ca Cao Việt Đô",
+      "quantity": 143,
+      "importPrice": 5000,
+      "subtotal": 715000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deba"
+      },
+      "barcode": "8938552473060",
+      "productName": "Bánh quế cuộn vị sữa dừa",
+      "quantity": 22,
+      "importPrice": 26000,
+      "subtotal": 572000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debb"
+      },
+      "barcode": "8938552473138",
+      "productName": "Bánh quế cuộn dong food gói 240g sầu riêng",
+      "quantity": 15,
+      "importPrice": 26000,
+      "subtotal": 390000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debc"
+      },
+      "barcode": "8938552473077",
+      "productName": "Bánh quế cuộn vị khoai môn",
+      "quantity": 8,
+      "importPrice": 26000,
+      "subtotal": 208000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debd"
+      },
+      "barcode": "8938552473084",
+      "productName": "Bánh quế cuộn vị trứng muối 240g",
+      "quantity": 7,
+      "importPrice": 26000,
+      "subtotal": 182000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debe"
+      },
+      "barcode": "8936036021172",
+      "productName": "Bánh cá Marine bổ sung canxi đỏ xanh",
+      "quantity": 37,
+      "importPrice": 8800,
+      "subtotal": 325600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debf"
+      },
+      "barcode": "6221155079275",
+      "productName": "Trà Lipton túi lọc nhỏ",
+      "quantity": 39,
+      "importPrice": 20500,
+      "subtotal": 799500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec0"
+      },
+      "barcode": "4897045428748",
+      "productName": "Kẹo socola hộp giấy hongya Golden chocolate hộp 208g",
+      "quantity": 21,
+      "importPrice": 47000,
+      "subtotal": 987000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec1"
+      },
+      "barcode": "8934760219193",
+      "productName": "Tipo hộp 250g",
+      "quantity": 46,
+      "importPrice": 24500,
+      "subtotal": 1127000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec2"
+      },
+      "barcode": "8935345100288",
+      "productName": "Combo 5 Chân gà rút xương",
+      "quantity": 182,
+      "importPrice": 16300,
+      "subtotal": 2966600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec3"
+      },
+      "barcode": "",
+      "productName": "set quà 459k",
+      "quantity": 0,
+      "importPrice": 339000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec4"
+      },
+      "barcode": "8935345100387",
+      "productName": "Combo 5 Chân gà tương cay 33g",
+      "quantity": 268,
+      "importPrice": 16700,
+      "subtotal": 4475600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec5"
+      },
+      "barcode": "6978186490912",
+      "productName": "Socola 8VIEN",
+      "quantity": 99,
+      "importPrice": 28000,
+      "subtotal": 2772000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec6"
+      },
+      "barcode": "8938556038890",
+      "productName": "Bia sư tử fizer hathaco 1L",
+      "quantity": 36,
+      "importPrice": 27500,
+      "subtotal": 990000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec7"
+      },
+      "barcode": "6974385320401",
+      "productName": "Bánh quy bảng cửu chương",
+      "quantity": 36,
+      "importPrice": 10000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec8"
+      },
+      "barcode": "8936035103084",
+      "productName": "Tương ớt Tường An unicook 310g",
+      "quantity": 88,
+      "importPrice": 7500,
+      "subtotal": 660000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec9"
+      },
+      "barcode": "8993175541008",
+      "productName": "Bánh Xốp phô mai richesse ahh' 150g -richesse ahh' cheese wafer 150g",
+      "quantity": 26,
+      "importPrice": 18000,
+      "subtotal": 468000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deca"
+      },
+      "barcode": "8993175568845",
+      "productName": "Banh Nabati ahh so hop 90G-0126",
+      "quantity": 30,
+      "importPrice": 18000,
+      "subtotal": 540000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decb"
+      },
+      "barcode": "8996001306260",
+      "productName": "Bánh quy bơ Danisa hộp 132g",
+      "quantity": 59,
+      "importPrice": 51000,
+      "subtotal": 3009000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decc"
+      },
+      "barcode": "4601713000866",
+      "productName": "Bánh quy nướng Nga 400g",
+      "quantity": 46,
+      "importPrice": 15000,
+      "subtotal": 690000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decd"
+      },
+      "barcode": "4897050114292",
+      "productName": "Kẹo cứng lọ 200g",
+      "quantity": 38,
+      "importPrice": 14000,
+      "subtotal": 532000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dece"
+      },
+      "barcode": "8936047442447",
+      "productName": "Bánh majetic đồng tiền vàng",
+      "quantity": 42,
+      "importPrice": 78000,
+      "subtotal": 3276000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decf"
+      },
+      "barcode": "",
+      "productName": "Mứt Dừa",
+      "quantity": 133,
+      "importPrice": 19000,
+      "subtotal": 2527000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded0"
+      },
+      "barcode": "4897130354686",
+      "productName": "Bánh quy kẹp nhân trái cây gaodian vị Matcha chanh 232g",
+      "quantity": 44,
+      "importPrice": 29000,
+      "subtotal": 1276000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded1"
+      },
+      "barcode": "8938557457133",
+      "productName": "Khánh Hòa yến chưng Tứ vị 35%",
+      "quantity": 0,
+      "importPrice": 70000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded2"
+      },
+      "barcode": "",
+      "productName": "set quà 379k",
+      "quantity": 0,
+      "importPrice": 259000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded3"
+      },
+      "barcode": "8680052607352",
+      "productName": "Socola thổ 180GR draft premium",
+      "quantity": 26,
+      "importPrice": 25000,
+      "subtotal": 650000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded4"
+      },
+      "barcode": "2051323739",
+      "productName": "socola hộp thiết",
+      "quantity": 62,
+      "importPrice": 25000,
+      "subtotal": 1550000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded5"
+      },
+      "barcode": "9555701509396",
+      "productName": "Bánh gpr Gold love 340g",
+      "quantity": 25,
+      "importPrice": 30000,
+      "subtotal": 750000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded6"
+      },
+      "barcode": "8935302300270",
+      "productName": "Bánh gạo Want Want 52g",
+      "quantity": 500,
+      "importPrice": 4500,
+      "subtotal": 2250000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded7"
+      },
+      "barcode": "8936049053412",
+      "productName": "Mì bò hầm oppa 65g",
+      "quantity": 278,
+      "importPrice": 3100,
+      "subtotal": 861800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded8"
+      },
+      "barcode": "8935006359413",
+      "productName": "Bánh Choco PN 280g",
+      "quantity": 6,
+      "importPrice": 49000,
+      "subtotal": 294000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded9"
+      },
+      "barcode": "4897119511888",
+      "productName": "Bánh ht quy Dominate XANH140G",
+      "quantity": 12,
+      "importPrice": 20000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deda"
+      },
+      "barcode": "8938556193049",
+      "productName": "Bún gạo khô 9999 gói 500g",
+      "quantity": 24,
+      "importPrice": 18000,
+      "subtotal": 432000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedb"
+      },
+      "barcode": "8934751015049",
+      "productName": "Đường phèn tinh khiết Lam Sơn lasuco 500GR x 50",
+      "quantity": 0,
+      "importPrice": 13000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedc"
+      },
+      "barcode": "8935136874206",
+      "productName": "Lăn khử mùi X-Men For Boss perfumed fragrance no.9 50ml",
+      "quantity": 45,
+      "importPrice": 49000,
+      "subtotal": 2205000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedd"
+      },
+      "barcode": "8935212811699",
+      "productName": "Romano xịt khử mùi t.thân Classic 150ml",
+      "quantity": 44,
+      "importPrice": 54000,
+      "subtotal": 2376000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dede"
+      },
+      "barcode": "8935136863538",
+      "productName": "Xịt khử mùi Xmen for Boss Legend 150ml",
+      "quantity": 45,
+      "importPrice": 63000,
+      "subtotal": 2835000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedf"
+      },
+      "barcode": "",
+      "productName": "Móc Inox",
+      "quantity": 60,
+      "importPrice": 30000,
+      "subtotal": 1800000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee0"
+      },
+      "barcode": "8935302300461",
+      "productName": "Bánh gạo cuộn Want Want 180g",
+      "quantity": 40,
+      "importPrice": 16800,
+      "subtotal": 672000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee1"
+      },
+      "barcode": "8935302301628",
+      "productName": "Banh gao cuon",
+      "quantity": 44,
+      "importPrice": 21000,
+      "subtotal": 924000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee2"
+      },
+      "barcode": "",
+      "productName": "bộ làm vườn",
+      "quantity": 13,
+      "importPrice": 7000,
+      "subtotal": 91000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee3"
+      },
+      "barcode": "",
+      "productName": "tạp dề",
+      "quantity": 20,
+      "importPrice": 14000,
+      "subtotal": 280000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee4"
+      },
+      "barcode": "",
+      "productName": "kéo đỏ nhựa mini",
+      "quantity": 9,
+      "importPrice": 6700,
+      "subtotal": 60300
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee5"
+      },
+      "barcode": "",
+      "productName": "quét bụi nhựa",
+      "quantity": 12,
+      "importPrice": 3100,
+      "subtotal": 37200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee6"
+      },
+      "barcode": "",
+      "productName": "câu chúc",
+      "quantity": 19,
+      "importPrice": 10000,
+      "subtotal": 190000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee7"
+      },
+      "barcode": "",
+      "productName": "liễn quạt",
+      "quantity": 15,
+      "importPrice": 18000,
+      "subtotal": 270000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee8"
+      },
+      "barcode": "",
+      "productName": "liễn táo",
+      "quantity": 0,
+      "importPrice": 40000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee9"
+      },
+      "barcode": "",
+      "productName": "Khay Đá",
+      "quantity": 14,
+      "importPrice": 5000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deea"
+      },
+      "barcode": "",
+      "productName": "Thảm",
+      "quantity": 19,
+      "importPrice": 15000,
+      "subtotal": 285000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deeb"
+      },
+      "barcode": "",
+      "productName": "Bào Cầm Tay",
+      "quantity": 18,
+      "importPrice": 5000,
+      "subtotal": 90000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deec"
+      },
+      "barcode": "",
+      "productName": "Lâu Kính",
+      "quantity": 3,
+      "importPrice": 20000,
+      "subtotal": 60000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deed"
+      },
+      "barcode": "",
+      "productName": "Dép",
+      "quantity": 0,
+      "importPrice": 20000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deee"
+      },
+      "barcode": "6950561104713",
+      "productName": "Cosia thạch uống trái cây gấp đôi Vitamin C 130ml",
+      "quantity": 150,
+      "importPrice": 2600,
+      "subtotal": 390000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deef"
+      },
+      "barcode": "6950561104614",
+      "productName": "Thạch mino pop boba bổ sung vitamin d 75gr*60",
+      "quantity": 253,
+      "importPrice": 1800,
+      "subtotal": 455400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def0"
+      },
+      "barcode": "8936214081110",
+      "productName": "Khăn giấy rút TOP gia gấu trúc 1000T",
+      "quantity": 29,
+      "importPrice": 10000,
+      "subtotal": 290000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def1"
+      },
+      "barcode": "",
+      "productName": "Thùng Phở Bò Hủ Tiếu Vietdo",
+      "quantity": 0,
+      "importPrice": 118000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def2"
+      },
+      "barcode": "8938509915414",
+      "productName": "Hủ tiếu nam vang vietdo và phở",
+      "quantity": 63,
+      "importPrice": 9800,
+      "subtotal": 617400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def3"
+      },
+      "barcode": "8998866631174",
+      "productName": "Mì trộn 1 gói",
+      "quantity": 9,
+      "importPrice": 5100,
+      "subtotal": 45900
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def4"
+      },
+      "barcode": "",
+      "productName": "Nước Trái Cây",
+      "quantity": 59,
+      "importPrice": 22500,
+      "subtotal": 1327500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def5"
+      },
+      "barcode": "8934588232695",
+      "productName": "Nước tăng lực Sting lon 235ml nhỏ",
+      "quantity": 99,
+      "importPrice": 36300,
+      "subtotal": 3593700
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def6"
+      },
+      "barcode": "8993175566834",
+      "productName": "Nabati ahh phô mai dâu 90g",
+      "quantity": 39,
+      "importPrice": 18000,
+      "subtotal": 702000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def7"
+      },
+      "barcode": "6132518730033",
+      "productName": "Chà Là khô Malaysia",
+      "quantity": 16,
+      "importPrice": 28000,
+      "subtotal": 448000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def8"
+      },
+      "barcode": "6977514871232",
+      "productName": "Bánh bông lan hấp vị vị sầu riêng",
+      "quantity": 369,
+      "importPrice": 2900,
+      "subtotal": 1070100
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def9"
+      },
+      "barcode": "8938510807159",
+      "productName": "Bánh Pía đậu xanh sầu riêng 250g",
+      "quantity": 49,
+      "importPrice": 15000,
+      "subtotal": 735000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defa"
+      },
+      "barcode": "8938510807654",
+      "productName": "Bánh Pía số 10",
+      "quantity": 33,
+      "importPrice": 15000,
+      "subtotal": 495000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defb"
+      },
+      "barcode": "6932898728398",
+      "productName": "Bàn chải shogole 2839",
+      "quantity": 24,
+      "importPrice": 13000,
+      "subtotal": 312000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defc"
+      },
+      "barcode": "6971912920226",
+      "productName": "Mút rửa chén aiqi clean 1860",
+      "quantity": 44,
+      "importPrice": 8500,
+      "subtotal": 374000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defd"
+      },
+      "barcode": "8936036833409",
+      "productName": "Khay đá 14 viên Hofaco",
+      "quantity": 87,
+      "importPrice": 16000,
+      "subtotal": 1392000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defe"
+      },
+      "barcode": "6931924305381",
+      "productName": "Móc dán tường trong 0538 Hải Đăng phương Thắng",
+      "quantity": 25,
+      "importPrice": 16000,
+      "subtotal": 400000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deff"
+      },
+      "barcode": "6971067562906",
+      "productName": "Bàn chải chà móng 6290",
+      "quantity": 45,
+      "importPrice": 11000,
+      "subtotal": 495000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df00"
+      },
+      "barcode": "",
+      "productName": "Tài Lộc",
+      "quantity": 30,
+      "importPrice": 20000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df01"
+      },
+      "barcode": "8936187330468",
+      "productName": "Nước mắm Cana 25°n chai PET 500ml",
+      "quantity": 118,
+      "importPrice": 13000,
+      "subtotal": 1534000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df02"
+      },
+      "barcode": "8801555100632",
+      "productName": "Chanh đào mật ong dae dong",
+      "quantity": 10,
+      "importPrice": 95000,
+      "subtotal": 950000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df03"
+      },
+      "barcode": "",
+      "productName": "Táo Đỏ Hộp",
+      "quantity": 53,
+      "importPrice": 21000,
+      "subtotal": 1113000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df04"
+      },
+      "barcode": "8002140037559",
+      "productName": "Kem đánh răng pasta del capitano 1905 75ml than hoạt tính",
+      "quantity": 19,
+      "importPrice": 18000,
+      "subtotal": 342000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df05"
+      },
+      "barcode": "9353990051103",
+      "productName": "Maccadamia Australia 1958 -sweet chilli 110g",
+      "quantity": 50,
+      "importPrice": 9000,
+      "subtotal": 450000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df06"
+      },
+      "barcode": "8938506260197",
+      "productName": "Bánh bông lan cuộn socola-hạt chia",
+      "quantity": 15,
+      "importPrice": 20000,
+      "subtotal": 300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df07"
+      },
+      "barcode": "8938562654077",
+      "productName": "Bánh ruốc chà bông lucho",
+      "quantity": 47,
+      "importPrice": 40000,
+      "subtotal": 1880000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df08"
+      },
+      "barcode": "8851932480338",
+      "productName": "Gội Sunsilk Thái đen 325ml",
+      "quantity": 21,
+      "importPrice": 51000,
+      "subtotal": 1071000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df09"
+      },
+      "barcode": "8851932354257",
+      "productName": "Dầu xả Sunsilk 450ml",
+      "quantity": 21,
+      "importPrice": 51000,
+      "subtotal": 1071000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0a"
+      },
+      "barcode": "8938506170892",
+      "productName": "Bánh tươi Karo 6 chiếc/túi",
+      "quantity": 46,
+      "importPrice": 25000,
+      "subtotal": 1150000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0b"
+      },
+      "barcode": "8993175559270",
+      "productName": "Nabati 330g",
+      "quantity": 10,
+      "importPrice": 38000,
+      "subtotal": 380000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0c"
+      },
+      "barcode": "",
+      "productName": "set quà 279k",
+      "quantity": 0,
+      "importPrice": 187000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0d"
+      },
+      "barcode": "",
+      "productName": "set quà 299k",
+      "quantity": 0,
+      "importPrice": 199000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0e"
+      },
+      "barcode": "",
+      "productName": "Thùng Nước Me Thái 4 lốc",
+      "quantity": 0,
+      "importPrice": 145000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0f"
+      },
+      "barcode": "8938564791015",
+      "productName": "Nước me thái",
+      "quantity": 51,
+      "importPrice": 36500,
+      "subtotal": 1861500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df10"
+      },
+      "barcode": "8936028640800",
+      "productName": "Mì Jumbo Koreno vị kim Chi",
+      "quantity": 24,
+      "importPrice": 67000,
+      "subtotal": 1608000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df11"
+      },
+      "barcode": "6950561104652",
+      "productName": "Thạch uống kidsfun vị sữa chua",
+      "quantity": 80,
+      "importPrice": 1700,
+      "subtotal": 136000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df12"
+      },
+      "barcode": "8934751001028",
+      "productName": "Đường tinh luện Lam Sơn Thanh",
+      "quantity": 4,
+      "importPrice": 21000,
+      "subtotal": 84000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df13"
+      },
+      "barcode": "8934777940400",
+      "productName": "Bánh tráng siêu mỏng Senta 120g",
+      "quantity": 122,
+      "importPrice": 8400,
+      "subtotal": 1024800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df14"
+      },
+      "barcode": "8934588020117",
+      "productName": "Nước 7UP lon cao 320ml",
+      "quantity": 65,
+      "importPrice": 41000,
+      "subtotal": 2665000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df15"
+      },
+      "barcode": "",
+      "productName": "Thùng Pepsi không calo 4 lốc",
+      "quantity": 0,
+      "importPrice": 150000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df16"
+      },
+      "barcode": "8934588660115",
+      "productName": "Pepsi không calo 320ml",
+      "quantity": 29,
+      "importPrice": 37000,
+      "subtotal": 1073000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df17"
+      },
+      "barcode": "8936109120061",
+      "productName": "Cà phê hòa tan k -coffee delight 3 IN1",
+      "quantity": 0,
+      "importPrice": 9000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df18"
+      },
+      "barcode": "",
+      "productName": "Thùng Vinamilk sữa đậu nành 12 lốc",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df19"
+      },
+      "barcode": "8934673701273",
+      "productName": "Sữa đậu nành cao can xi Vinamilk",
+      "quantity": 113,
+      "importPrice": 14200,
+      "subtotal": 1604600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1a"
+      },
+      "barcode": "8934804023359",
+      "productName": "Hạt nêm nấm Hương Maggi",
+      "quantity": 25,
+      "importPrice": 46500,
+      "subtotal": 1162500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1b"
+      },
+      "barcode": "",
+      "productName": "Bia Sài Gòn Xanh 330ml",
+      "quantity": 4,
+      "importPrice": 325000,
+      "subtotal": 1300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1c"
+      },
+      "barcode": "8936211624594",
+      "productName": "Nước mắm cá cơm R2 bếp ngon chai",
+      "quantity": 494,
+      "importPrice": 8500,
+      "subtotal": 4199000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1d"
+      },
+      "barcode": "8934841903119",
+      "productName": "Sữa Canxi",
+      "quantity": 407,
+      "importPrice": 23000,
+      "subtotal": 9361000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1e"
+      },
+      "barcode": "9556439887497",
+      "productName": "Bánh yến mạch ăn sáng oat krunch vị socola 156g",
+      "quantity": 20,
+      "importPrice": 18700,
+      "subtotal": 374000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1f"
+      },
+      "barcode": "9556439881228",
+      "productName": "Bánh quy kẹp socola Lexus 150g",
+      "quantity": 21,
+      "importPrice": 19000,
+      "subtotal": 399000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df20"
+      },
+      "barcode": "8936186340253",
+      "productName": "Hạt nêm ông táo 1kg",
+      "quantity": 0,
+      "importPrice": 27500,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df21"
+      },
+      "barcode": "8934680047272",
+      "productName": "Bánh lễ Solite vị lá dứa",
+      "quantity": 34,
+      "importPrice": 5000,
+      "subtotal": 170000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df22"
+      },
+      "barcode": "8993175565424",
+      "productName": "Bánh Nabati 330g",
+      "quantity": 12,
+      "importPrice": 38000,
+      "subtotal": 456000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df23"
+      },
+      "barcode": "8993175566049",
+      "productName": "Chocolatepie",
+      "quantity": 32,
+      "importPrice": 21800,
+      "subtotal": 697600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df24"
+      },
+      "barcode": "8993175569286",
+      "productName": "Banh que Nabati rolls 50g",
+      "quantity": 15,
+      "importPrice": 8800,
+      "subtotal": 132000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df25"
+      },
+      "barcode": "8934684012061",
+      "productName": "Bột ngọt A-one 900g",
+      "quantity": 24,
+      "importPrice": 43000,
+      "subtotal": 1032000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df26"
+      },
+      "barcode": "8993175567589",
+      "productName": "Banh que Nabati rolls 50g",
+      "quantity": 0,
+      "importPrice": 8800,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df27"
+      },
+      "barcode": "8934684012047",
+      "productName": "Mì chính A-one 350g",
+      "quantity": 54,
+      "importPrice": 19000,
+      "subtotal": 1026000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df28"
+      },
+      "barcode": "4897119512564",
+      "productName": "Bánh quy hạnh nhân dominatle H120G",
+      "quantity": 13,
+      "importPrice": 20000,
+      "subtotal": 260000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df29"
+      },
+      "barcode": "4897130350503",
+      "productName": "Banh quy kep kem hong",
+      "quantity": 24,
+      "importPrice": 25000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2a"
+      },
+      "barcode": "4897130350497",
+      "productName": "Bánh quy kem chanh",
+      "quantity": 24,
+      "importPrice": 25000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2b"
+      },
+      "barcode": "4801486450268",
+      "productName": "Tim ailisha socola",
+      "quantity": 12,
+      "importPrice": 29000,
+      "subtotal": 348000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2c"
+      },
+      "barcode": "",
+      "productName": "Thùng Sữa Moozi 12 Lốc",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2d"
+      },
+      "barcode": "",
+      "productName": "Sữa Moozi",
+      "quantity": 98,
+      "importPrice": 14100,
+      "subtotal": 1381800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2e"
+      },
+      "barcode": "8809350881701",
+      "productName": "5h Sữa con bò",
+      "quantity": 197,
+      "importPrice": 10000,
+      "subtotal": 1970000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2f"
+      },
+      "barcode": "8801073110502",
+      "productName": "Mì khô gà cay Samyang gói 140g",
+      "quantity": 162,
+      "importPrice": 20200,
+      "subtotal": 3272400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df30"
+      },
+      "barcode": "8801073113268",
+      "productName": "Mì khô gà cay Samyang vị phô mai gói 140g",
+      "quantity": 152,
+      "importPrice": 21800,
+      "subtotal": 3313600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df31"
+      },
+      "barcode": "8801033799815",
+      "productName": "Nuoc túi óc chó +đậu đen + hạnh nhân",
+      "quantity": 13,
+      "importPrice": 9000,
+      "subtotal": 117000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df32"
+      },
+      "barcode": "",
+      "productName": "set quà tết 329k",
+      "quantity": 1,
+      "importPrice": 268000,
+      "subtotal": 268000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df33"
+      },
+      "barcode": "8998866631143",
+      "productName": "Mì sedaap trộn",
+      "quantity": 28,
+      "importPrice": 25000,
+      "subtotal": 700000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df34"
+      },
+      "barcode": "",
+      "productName": "giỏ quà tết 159k",
+      "quantity": 8,
+      "importPrice": 130000,
+      "subtotal": 1040000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df35"
+      },
+      "barcode": "",
+      "productName": "quà tết 199k anh lá",
+      "quantity": 0,
+      "importPrice": 146000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df36"
+      },
+      "barcode": "",
+      "productName": "quà tết xanh 210k",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df37"
+      },
+      "barcode": "",
+      "productName": "Kẹo Gừng",
+      "quantity": 0,
+      "importPrice": 8500,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df38"
+      },
+      "barcode": "8859559601914",
+      "productName": "Hạt hướng dương vị đường đen Chacheer",
+      "quantity": 25,
+      "importPrice": 9000,
+      "subtotal": 225000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df39"
+      },
+      "barcode": "",
+      "productName": "Max Klenn",
+      "quantity": 110,
+      "importPrice": 20000,
+      "subtotal": 2200000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3a"
+      },
+      "barcode": "",
+      "productName": "Thùng Sữa Nuvi 12 Lốc",
+      "quantity": 0,
+      "importPrice": 0,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3b"
+      },
+      "barcode": "8935049020615",
+      "productName": "Sữa Nuvi hộp 100ml",
+      "quantity": 102,
+      "importPrice": 11000,
+      "subtotal": 1122000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3c"
+      },
+      "barcode": "8936076550854",
+      "productName": "Quà Tặng 0 Đồng Sữa chua Gotz hoa quả",
+      "quantity": 17,
+      "importPrice": 9000,
+      "subtotal": 153000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3d"
+      },
+      "barcode": "4901330742836",
+      "productName": "Ngũ cốc Nhật Calbee 700g",
+      "quantity": 8,
+      "importPrice": 121000,
+      "subtotal": 968000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3e"
+      },
+      "barcode": "6901668053121",
+      "productName": "Set 2 Oreo",
+      "quantity": 42,
+      "importPrice": 9600,
+      "subtotal": 403200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3f"
+      },
+      "barcode": "8935342400480",
+      "productName": "Mực Bento đỏ",
+      "quantity": 423,
+      "importPrice": 9000,
+      "subtotal": 3807000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df40"
+      },
+      "barcode": "8938557457768",
+      "productName": "Yến Khánh Hoà 35%",
+      "quantity": 1,
+      "importPrice": 70000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df41"
+      },
+      "barcode": "8936006342641",
+      "productName": "Combo 3 Bánh Xốp trứng",
+      "quantity": 77,
+      "importPrice": 11300,
+      "subtotal": 870100
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df42"
+      },
+      "barcode": "6958345711294",
+      "productName": "2 gói miếng cay lớn",
+      "quantity": 806,
+      "importPrice": 4200,
+      "subtotal": 3385200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df43"
+      },
+      "barcode": "4901002066550",
+      "productName": "Mù tạt tươi S&B wasabi 43g",
+      "quantity": 98,
+      "importPrice": 19000,
+      "subtotal": 1862000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df44"
+      },
+      "barcode": "28936025775264",
+      "productName": "Thùng Sữa Kun Túi Thạch Jelly Sương Sáo 24 Túi",
+      "quantity": 0,
+      "importPrice": 58000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df45"
+      },
+      "barcode": "8936025775260",
+      "productName": "Kun túi thạch Jelly sương sáo 110ml",
+      "quantity": 414,
+      "importPrice": 2200,
+      "subtotal": 910800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df46"
+      },
+      "barcode": "8938540539792",
+      "productName": "chà là lạc đà hộp vàng đỏ",
+      "quantity": 50,
+      "importPrice": 37000,
+      "subtotal": 1850000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df47"
+      },
+      "barcode": "8936132230096",
+      "productName": "Hạt dưa lon 500GR",
+      "quantity": 22,
+      "importPrice": 72000,
+      "subtotal": 1584000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df48"
+      },
+      "barcode": "8936132230201",
+      "productName": "Hạt bí rang Toàn Phát 500g",
+      "quantity": 26,
+      "importPrice": 58000,
+      "subtotal": 1508000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df49"
+      },
+      "barcode": "8936132230089",
+      "productName": "Hạt hướng dương Toàn Phát",
+      "quantity": 29,
+      "importPrice": 42000,
+      "subtotal": 1218000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4a"
+      },
+      "barcode": "8936217401328",
+      "productName": "Bánh Layer cake chery",
+      "quantity": 7,
+      "importPrice": 18000,
+      "subtotal": 126000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4b"
+      },
+      "barcode": "8936240410175",
+      "productName": "Nho mỹ raisins 500g",
+      "quantity": 128,
+      "importPrice": 48500,
+      "subtotal": 6208000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4c"
+      },
+      "barcode": "4942355230915",
+      "productName": "Hạt nêm vị bò Nhật",
+      "quantity": 4,
+      "importPrice": 25000,
+      "subtotal": 100000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4d"
+      },
+      "barcode": "9358066000009",
+      "productName": "Khẩu Trang",
+      "quantity": 0,
+      "importPrice": 7000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4e"
+      },
+      "barcode": "6911988080028",
+      "productName": "BÁNH MÌ HỒNG KONG",
+      "quantity": 56,
+      "importPrice": 8500,
+      "subtotal": 476000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4f"
+      },
+      "barcode": "4895235549419",
+      "productName": "Kẹo cứng bim & xuka vị nho 250g",
+      "quantity": 7,
+      "importPrice": 10000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df50"
+      },
+      "barcode": "4895235549426",
+      "productName": "Kẹo cứng bim & xuka vị dâu 250g",
+      "quantity": 20,
+      "importPrice": 10000,
+      "subtotal": 200000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df51"
+      },
+      "barcode": "6947364320150",
+      "productName": "Sữa tắm hương chanh 1lít 3",
+      "quantity": 15,
+      "importPrice": 16000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df52"
+      },
+      "barcode": "6947364320174",
+      "productName": "Sữa tắm hoa hồng 1lít3",
+      "quantity": 1,
+      "importPrice": 16000,
+      "subtotal": 16000
+    }
+  ],
+  "totalAmount": 188603700,
+  "status": "completed",
+  "isError": false,
+  "errorNote": "",
+  "errorMarkedAt": null,
+  "errorMarkedBy": null,
+  "note": "Imported from Excel file. 0 validation warnings.",
+  "createdAt": {
+    "$date": "2026-10-31T09:51:00.050Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:51:00.050Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b153d9681f8ae5b5aa2cffd"
+  },
+  "code": "PN002",
+  "barcode": "200000002134552",
+  "branchId": {
+    "$oid": "6ae5b319ef12d90d20801189"
+  },
+  "supplierName": "Nhập từ Excel",
+  "createdBy": {
+    "$oid": "6ae5b38fef12d90d208011a3"
+  },
+  "listProduct": [
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8c"
+      },
+      "barcode": "6953440597149",
+      "productName": "Cốc TT có quai delizb -21B",
+      "quantity": 1,
+      "importPrice": 52000,
+      "subtotal": 52000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8d"
+      },
+      "barcode": "6933890394451",
+      "productName": "Cốc thuỷ tinh chấm đẹp viền vàng KB162-2BR 360ml",
+      "quantity": 5,
+      "importPrice": 125000,
+      "subtotal": 625000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8e"
+      },
+      "barcode": "6933890394437",
+      "productName": "Bộ 6 cốc tổ ong viền vàng lùn",
+      "quantity": 5,
+      "importPrice": 95000,
+      "subtotal": 475000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8f"
+      },
+      "barcode": "8936195690202",
+      "productName": "Bộ thực phẩm cn 6532 vn",
+      "quantity": 10,
+      "importPrice": 33500,
+      "subtotal": 335000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de90"
+      },
+      "barcode": "",
+      "productName": "hủ tăm heo",
+      "quantity": 20,
+      "importPrice": 18000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de91"
+      },
+      "barcode": "6972966951013",
+      "productName": "Vỉ 4 móc dính dán tường táo jh-6010",
+      "quantity": 20,
+      "importPrice": 7000,
+      "subtotal": 140000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de92"
+      },
+      "barcode": "",
+      "productName": "Cành lựu tài lộc lớn 7 quả",
+      "quantity": 30,
+      "importPrice": 34000,
+      "subtotal": 1020000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de93"
+      },
+      "barcode": "",
+      "productName": "đế chưng dưa",
+      "quantity": 50,
+      "importPrice": 11000,
+      "subtotal": 550000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de94"
+      },
+      "barcode": "",
+      "productName": "úp ly",
+      "quantity": 10,
+      "importPrice": 73000,
+      "subtotal": 730000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de95"
+      },
+      "barcode": "6973327130207",
+      "productName": "Móc dán inox 9",
+      "quantity": 20,
+      "importPrice": 15500,
+      "subtotal": 310000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de96"
+      },
+      "barcode": "",
+      "productName": "khăn lau tay",
+      "quantity": 50,
+      "importPrice": 8000,
+      "subtotal": 400000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de97"
+      },
+      "barcode": "",
+      "productName": "chậu lúa đào",
+      "quantity": 6,
+      "importPrice": 40000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de98"
+      },
+      "barcode": "",
+      "productName": "chậu đào tết",
+      "quantity": 18,
+      "importPrice": 20000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de99"
+      },
+      "barcode": "9556562000572",
+      "productName": "Tết bánh Ritaz hoa sen",
+      "quantity": 80,
+      "importPrice": 10000,
+      "subtotal": 800000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9a"
+      },
+      "barcode": "8938539891290",
+      "productName": "Nước mắm đặc sản cao cấp cốt nhĩ tôm 40%",
+      "quantity": 57,
+      "importPrice": 25000,
+      "subtotal": 1425000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9b"
+      },
+      "barcode": "8934566002227",
+      "productName": "Phở vị bò_65g",
+      "quantity": 500,
+      "importPrice": 5500,
+      "subtotal": 2750000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9c"
+      },
+      "barcode": "8935001001027",
+      "productName": "Hộp quà Tết sữa đậu nành",
+      "quantity": 19,
+      "importPrice": 47000,
+      "subtotal": 893000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9d"
+      },
+      "barcode": "8935001000921",
+      "productName": "Hộp Bình An nước yến Ngân Nhĩ 24 lon x 240ml",
+      "quantity": 20,
+      "importPrice": 47000,
+      "subtotal": 940000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9e"
+      },
+      "barcode": "8936024242121",
+      "productName": "set tô dĩa ngũ cốc",
+      "quantity": 10,
+      "importPrice": 25000,
+      "subtotal": 250000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9f"
+      },
+      "barcode": "óc chó 300g",
+      "productName": "óc chó 300g",
+      "quantity": 14,
+      "importPrice": 40000,
+      "subtotal": 560000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea0"
+      },
+      "barcode": "8996001303078",
+      "productName": "Bánh quy bơ Danisa 681g",
+      "quantity": 35,
+      "importPrice": 170000,
+      "subtotal": 5950000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea1"
+      },
+      "barcode": "6974530810535",
+      "productName": "bánh linh chi",
+      "quantity": 58,
+      "importPrice": 12000,
+      "subtotal": 696000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea2"
+      },
+      "barcode": "8934609202447",
+      "productName": "Bánh Goody chip sôcôla 144g",
+      "quantity": 82,
+      "importPrice": 16500,
+      "subtotal": 1353000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea3"
+      },
+      "barcode": "6973360420839",
+      "productName": "Rong biển màu xanh lá vị BBQ",
+      "quantity": 64,
+      "importPrice": 24500,
+      "subtotal": 1568000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea4"
+      },
+      "barcode": "8852047333250",
+      "productName": "Bánh que vị dâu Socola gap hộp 15g",
+      "quantity": 58,
+      "importPrice": 45000,
+      "subtotal": 2610000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea5"
+      },
+      "barcode": "",
+      "productName": "Bánh Soda Ăn Kiêng",
+      "quantity": 11,
+      "importPrice": 30000,
+      "subtotal": 330000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea6"
+      },
+      "barcode": "6971624971080",
+      "productName": "Set 5 Thạch Mini",
+      "quantity": 98,
+      "importPrice": 6000,
+      "subtotal": 588000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea7"
+      },
+      "barcode": "",
+      "productName": "Mứt Tết",
+      "quantity": 171,
+      "importPrice": 22000,
+      "subtotal": 3762000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea8"
+      },
+      "barcode": "8936024241506",
+      "productName": "MacCoffee cổ điển",
+      "quantity": 78,
+      "importPrice": 45000,
+      "subtotal": 3510000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea9"
+      },
+      "barcode": "4897050114346",
+      "productName": "Kẹo BAMBO ổi 300g",
+      "quantity": 24,
+      "importPrice": 18000,
+      "subtotal": 432000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deaa"
+      },
+      "barcode": "8938551526200",
+      "productName": "Thịt kho sallafood",
+      "quantity": 0,
+      "importPrice": 10000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deab"
+      },
+      "barcode": "4942355258001",
+      "productName": "Cá Thu Luộc",
+      "quantity": 12,
+      "importPrice": 25000,
+      "subtotal": 300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deac"
+      },
+      "barcode": "8938557457782",
+      "productName": "Yến đường phèn lọ 70ml",
+      "quantity": 2,
+      "importPrice": 8500,
+      "subtotal": 17000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dead"
+      },
+      "barcode": "8938557457829",
+      "productName": "Yến Tứ vị lọ 70ml",
+      "quantity": 2,
+      "importPrice": 8500,
+      "subtotal": 17000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deae"
+      },
+      "barcode": "8938551526118",
+      "productName": "Lon cá nục chiên sốt chua cay salla",
+      "quantity": 2,
+      "importPrice": 10000,
+      "subtotal": 20000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deaf"
+      },
+      "barcode": "8938551526101",
+      "productName": "Lon xíu cá nục sốt cà salla",
+      "quantity": 31,
+      "importPrice": 10000,
+      "subtotal": 310000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb0"
+      },
+      "barcode": "9555701501772",
+      "productName": "Bánh quy butter Cookies",
+      "quantity": 28,
+      "importPrice": 35000,
+      "subtotal": 980000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb1"
+      },
+      "barcode": "8850155012029",
+      "productName": "Phồng tôm Manora vị tôm 200g",
+      "quantity": 40,
+      "importPrice": 25000,
+      "subtotal": 1000000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb2"
+      },
+      "barcode": "8936048472993",
+      "productName": "Hat nem 3 mien 900g",
+      "quantity": 34,
+      "importPrice": 22000,
+      "subtotal": 748000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb3"
+      },
+      "barcode": "078895155327",
+      "productName": "Dầu hào Lee Kum Kee 510g",
+      "quantity": 54,
+      "importPrice": 25000,
+      "subtotal": 1350000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb4"
+      },
+      "barcode": "",
+      "productName": "kẹo Cá Chép 120g",
+      "quantity": 67,
+      "importPrice": 14000,
+      "subtotal": 938000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb5"
+      },
+      "barcode": "8938563020093",
+      "productName": "Bánh mì",
+      "quantity": 102,
+      "importPrice": 2500,
+      "subtotal": 255000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb6"
+      },
+      "barcode": "840205765836",
+      "productName": "Bánh que dâu 2 lóc",
+      "quantity": 12,
+      "importPrice": 45000,
+      "subtotal": 540000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb7"
+      },
+      "barcode": "8809060473302",
+      "productName": "Rong biển ăn liền",
+      "quantity": 75,
+      "importPrice": 11000,
+      "subtotal": 825000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb8"
+      },
+      "barcode": "8938563020130",
+      "productName": "Mì que cha du nhỏ",
+      "quantity": 15,
+      "importPrice": 25000,
+      "subtotal": 375000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb9"
+      },
+      "barcode": "893859915209",
+      "productName": "Ca Cao Việt Đô",
+      "quantity": 143,
+      "importPrice": 5000,
+      "subtotal": 715000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deba"
+      },
+      "barcode": "8938552473060",
+      "productName": "Bánh quế cuộn vị sữa dừa",
+      "quantity": 22,
+      "importPrice": 26000,
+      "subtotal": 572000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debb"
+      },
+      "barcode": "8938552473138",
+      "productName": "Bánh quế cuộn dong food gói 240g sầu riêng",
+      "quantity": 15,
+      "importPrice": 26000,
+      "subtotal": 390000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debc"
+      },
+      "barcode": "8938552473077",
+      "productName": "Bánh quế cuộn vị khoai môn",
+      "quantity": 8,
+      "importPrice": 26000,
+      "subtotal": 208000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debd"
+      },
+      "barcode": "8938552473084",
+      "productName": "Bánh quế cuộn vị trứng muối 240g",
+      "quantity": 7,
+      "importPrice": 26000,
+      "subtotal": 182000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debe"
+      },
+      "barcode": "8936036021172",
+      "productName": "Bánh cá Marine bổ sung canxi đỏ xanh",
+      "quantity": 37,
+      "importPrice": 8800,
+      "subtotal": 325600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debf"
+      },
+      "barcode": "6221155079275",
+      "productName": "Trà Lipton túi lọc nhỏ",
+      "quantity": 39,
+      "importPrice": 20500,
+      "subtotal": 799500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec0"
+      },
+      "barcode": "4897045428748",
+      "productName": "Kẹo socola hộp giấy hongya Golden chocolate hộp 208g",
+      "quantity": 21,
+      "importPrice": 47000,
+      "subtotal": 987000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec1"
+      },
+      "barcode": "8934760219193",
+      "productName": "Tipo hộp 250g",
+      "quantity": 46,
+      "importPrice": 24500,
+      "subtotal": 1127000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec2"
+      },
+      "barcode": "8935345100288",
+      "productName": "Combo 5 Chân gà rút xương",
+      "quantity": 182,
+      "importPrice": 16300,
+      "subtotal": 2966600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec3"
+      },
+      "barcode": "",
+      "productName": "set quà 459k",
+      "quantity": 0,
+      "importPrice": 339000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec4"
+      },
+      "barcode": "8935345100387",
+      "productName": "Combo 5 Chân gà tương cay 33g",
+      "quantity": 268,
+      "importPrice": 16700,
+      "subtotal": 4475600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec5"
+      },
+      "barcode": "6978186490912",
+      "productName": "Socola 8VIEN",
+      "quantity": 99,
+      "importPrice": 28000,
+      "subtotal": 2772000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec6"
+      },
+      "barcode": "8938556038890",
+      "productName": "Bia sư tử fizer hathaco 1L",
+      "quantity": 36,
+      "importPrice": 27500,
+      "subtotal": 990000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec7"
+      },
+      "barcode": "6974385320401",
+      "productName": "Bánh quy bảng cửu chương",
+      "quantity": 36,
+      "importPrice": 10000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec8"
+      },
+      "barcode": "8936035103084",
+      "productName": "Tương ớt Tường An unicook 310g",
+      "quantity": 88,
+      "importPrice": 7500,
+      "subtotal": 660000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec9"
+      },
+      "barcode": "8993175541008",
+      "productName": "Bánh Xốp phô mai richesse ahh' 150g -richesse ahh' cheese wafer 150g",
+      "quantity": 26,
+      "importPrice": 18000,
+      "subtotal": 468000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deca"
+      },
+      "barcode": "8993175568845",
+      "productName": "Banh Nabati ahh so hop 90G-0126",
+      "quantity": 30,
+      "importPrice": 18000,
+      "subtotal": 540000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decb"
+      },
+      "barcode": "8996001306260",
+      "productName": "Bánh quy bơ Danisa hộp 132g",
+      "quantity": 59,
+      "importPrice": 51000,
+      "subtotal": 3009000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decc"
+      },
+      "barcode": "4601713000866",
+      "productName": "Bánh quy nướng Nga 400g",
+      "quantity": 46,
+      "importPrice": 15000,
+      "subtotal": 690000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decd"
+      },
+      "barcode": "4897050114292",
+      "productName": "Kẹo cứng lọ 200g",
+      "quantity": 38,
+      "importPrice": 14000,
+      "subtotal": 532000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dece"
+      },
+      "barcode": "8936047442447",
+      "productName": "Bánh majetic đồng tiền vàng",
+      "quantity": 42,
+      "importPrice": 78000,
+      "subtotal": 3276000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decf"
+      },
+      "barcode": "",
+      "productName": "Mứt Dừa",
+      "quantity": 133,
+      "importPrice": 19000,
+      "subtotal": 2527000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded0"
+      },
+      "barcode": "4897130354686",
+      "productName": "Bánh quy kẹp nhân trái cây gaodian vị Matcha chanh 232g",
+      "quantity": 44,
+      "importPrice": 29000,
+      "subtotal": 1276000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded1"
+      },
+      "barcode": "8938557457133",
+      "productName": "Khánh Hòa yến chưng Tứ vị 35%",
+      "quantity": 0,
+      "importPrice": 70000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded2"
+      },
+      "barcode": "",
+      "productName": "set quà 379k",
+      "quantity": 0,
+      "importPrice": 259000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded3"
+      },
+      "barcode": "8680052607352",
+      "productName": "Socola thổ 180GR draft premium",
+      "quantity": 26,
+      "importPrice": 25000,
+      "subtotal": 650000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded4"
+      },
+      "barcode": "2051323739",
+      "productName": "socola hộp thiết",
+      "quantity": 62,
+      "importPrice": 25000,
+      "subtotal": 1550000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded5"
+      },
+      "barcode": "9555701509396",
+      "productName": "Bánh gpr Gold love 340g",
+      "quantity": 25,
+      "importPrice": 30000,
+      "subtotal": 750000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded6"
+      },
+      "barcode": "8935302300270",
+      "productName": "Bánh gạo Want Want 52g",
+      "quantity": 500,
+      "importPrice": 4500,
+      "subtotal": 2250000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded7"
+      },
+      "barcode": "8936049053412",
+      "productName": "Mì bò hầm oppa 65g",
+      "quantity": 278,
+      "importPrice": 3100,
+      "subtotal": 861800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded8"
+      },
+      "barcode": "8935006359413",
+      "productName": "Bánh Choco PN 280g",
+      "quantity": 6,
+      "importPrice": 49000,
+      "subtotal": 294000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded9"
+      },
+      "barcode": "4897119511888",
+      "productName": "Bánh ht quy Dominate XANH140G",
+      "quantity": 12,
+      "importPrice": 20000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deda"
+      },
+      "barcode": "8938556193049",
+      "productName": "Bún gạo khô 9999 gói 500g",
+      "quantity": 24,
+      "importPrice": 18000,
+      "subtotal": 432000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedb"
+      },
+      "barcode": "8934751015049",
+      "productName": "Đường phèn tinh khiết Lam Sơn lasuco 500GR x 50",
+      "quantity": 0,
+      "importPrice": 13000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedc"
+      },
+      "barcode": "8935136874206",
+      "productName": "Lăn khử mùi X-Men For Boss perfumed fragrance no.9 50ml",
+      "quantity": 45,
+      "importPrice": 49000,
+      "subtotal": 2205000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedd"
+      },
+      "barcode": "8935212811699",
+      "productName": "Romano xịt khử mùi t.thân Classic 150ml",
+      "quantity": 44,
+      "importPrice": 54000,
+      "subtotal": 2376000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dede"
+      },
+      "barcode": "8935136863538",
+      "productName": "Xịt khử mùi Xmen for Boss Legend 150ml",
+      "quantity": 45,
+      "importPrice": 63000,
+      "subtotal": 2835000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedf"
+      },
+      "barcode": "",
+      "productName": "Móc Inox",
+      "quantity": 60,
+      "importPrice": 30000,
+      "subtotal": 1800000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee0"
+      },
+      "barcode": "8935302300461",
+      "productName": "Bánh gạo cuộn Want Want 180g",
+      "quantity": 40,
+      "importPrice": 16800,
+      "subtotal": 672000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee1"
+      },
+      "barcode": "8935302301628",
+      "productName": "Banh gao cuon",
+      "quantity": 44,
+      "importPrice": 21000,
+      "subtotal": 924000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee2"
+      },
+      "barcode": "",
+      "productName": "bộ làm vườn",
+      "quantity": 13,
+      "importPrice": 7000,
+      "subtotal": 91000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee3"
+      },
+      "barcode": "",
+      "productName": "tạp dề",
+      "quantity": 20,
+      "importPrice": 14000,
+      "subtotal": 280000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee4"
+      },
+      "barcode": "",
+      "productName": "kéo đỏ nhựa mini",
+      "quantity": 9,
+      "importPrice": 6700,
+      "subtotal": 60300
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee5"
+      },
+      "barcode": "",
+      "productName": "quét bụi nhựa",
+      "quantity": 12,
+      "importPrice": 3100,
+      "subtotal": 37200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee6"
+      },
+      "barcode": "",
+      "productName": "câu chúc",
+      "quantity": 19,
+      "importPrice": 10000,
+      "subtotal": 190000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee7"
+      },
+      "barcode": "",
+      "productName": "liễn quạt",
+      "quantity": 15,
+      "importPrice": 18000,
+      "subtotal": 270000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee8"
+      },
+      "barcode": "",
+      "productName": "liễn táo",
+      "quantity": 0,
+      "importPrice": 40000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee9"
+      },
+      "barcode": "",
+      "productName": "Khay Đá",
+      "quantity": 14,
+      "importPrice": 5000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deea"
+      },
+      "barcode": "",
+      "productName": "Thảm",
+      "quantity": 19,
+      "importPrice": 15000,
+      "subtotal": 285000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deeb"
+      },
+      "barcode": "",
+      "productName": "Bào Cầm Tay",
+      "quantity": 18,
+      "importPrice": 5000,
+      "subtotal": 90000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deec"
+      },
+      "barcode": "",
+      "productName": "Lâu Kính",
+      "quantity": 3,
+      "importPrice": 20000,
+      "subtotal": 60000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deed"
+      },
+      "barcode": "",
+      "productName": "Dép",
+      "quantity": 0,
+      "importPrice": 20000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deee"
+      },
+      "barcode": "6950561104713",
+      "productName": "Cosia thạch uống trái cây gấp đôi Vitamin C 130ml",
+      "quantity": 150,
+      "importPrice": 2600,
+      "subtotal": 390000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deef"
+      },
+      "barcode": "6950561104614",
+      "productName": "Thạch mino pop boba bổ sung vitamin d 75gr*60",
+      "quantity": 253,
+      "importPrice": 1800,
+      "subtotal": 455400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def0"
+      },
+      "barcode": "8936214081110",
+      "productName": "Khăn giấy rút TOP gia gấu trúc 1000T",
+      "quantity": 29,
+      "importPrice": 10000,
+      "subtotal": 290000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def1"
+      },
+      "barcode": "",
+      "productName": "Thùng Phở Bò Hủ Tiếu Vietdo",
+      "quantity": 0,
+      "importPrice": 118000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def2"
+      },
+      "barcode": "8938509915414",
+      "productName": "Hủ tiếu nam vang vietdo và phở",
+      "quantity": 63,
+      "importPrice": 9800,
+      "subtotal": 617400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def3"
+      },
+      "barcode": "8998866631174",
+      "productName": "Mì trộn 1 gói",
+      "quantity": 9,
+      "importPrice": 5100,
+      "subtotal": 45900
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def4"
+      },
+      "barcode": "",
+      "productName": "Nước Trái Cây",
+      "quantity": 59,
+      "importPrice": 22500,
+      "subtotal": 1327500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def5"
+      },
+      "barcode": "8934588232695",
+      "productName": "Nước tăng lực Sting lon 235ml nhỏ",
+      "quantity": 99,
+      "importPrice": 36300,
+      "subtotal": 3593700
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def6"
+      },
+      "barcode": "8993175566834",
+      "productName": "Nabati ahh phô mai dâu 90g",
+      "quantity": 39,
+      "importPrice": 18000,
+      "subtotal": 702000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def7"
+      },
+      "barcode": "6132518730033",
+      "productName": "Chà Là khô Malaysia",
+      "quantity": 16,
+      "importPrice": 28000,
+      "subtotal": 448000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def8"
+      },
+      "barcode": "6977514871232",
+      "productName": "Bánh bông lan hấp vị vị sầu riêng",
+      "quantity": 369,
+      "importPrice": 2900,
+      "subtotal": 1070100
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def9"
+      },
+      "barcode": "8938510807159",
+      "productName": "Bánh Pía đậu xanh sầu riêng 250g",
+      "quantity": 49,
+      "importPrice": 15000,
+      "subtotal": 735000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defa"
+      },
+      "barcode": "8938510807654",
+      "productName": "Bánh Pía số 10",
+      "quantity": 33,
+      "importPrice": 15000,
+      "subtotal": 495000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defb"
+      },
+      "barcode": "6932898728398",
+      "productName": "Bàn chải shogole 2839",
+      "quantity": 24,
+      "importPrice": 13000,
+      "subtotal": 312000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defc"
+      },
+      "barcode": "6971912920226",
+      "productName": "Mút rửa chén aiqi clean 1860",
+      "quantity": 44,
+      "importPrice": 8500,
+      "subtotal": 374000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defd"
+      },
+      "barcode": "8936036833409",
+      "productName": "Khay đá 14 viên Hofaco",
+      "quantity": 87,
+      "importPrice": 16000,
+      "subtotal": 1392000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defe"
+      },
+      "barcode": "6931924305381",
+      "productName": "Móc dán tường trong 0538 Hải Đăng phương Thắng",
+      "quantity": 25,
+      "importPrice": 16000,
+      "subtotal": 400000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deff"
+      },
+      "barcode": "6971067562906",
+      "productName": "Bàn chải chà móng 6290",
+      "quantity": 45,
+      "importPrice": 11000,
+      "subtotal": 495000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df00"
+      },
+      "barcode": "",
+      "productName": "Tài Lộc",
+      "quantity": 30,
+      "importPrice": 20000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df01"
+      },
+      "barcode": "8936187330468",
+      "productName": "Nước mắm Cana 25°n chai PET 500ml",
+      "quantity": 118,
+      "importPrice": 13000,
+      "subtotal": 1534000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df02"
+      },
+      "barcode": "8801555100632",
+      "productName": "Chanh đào mật ong dae dong",
+      "quantity": 10,
+      "importPrice": 95000,
+      "subtotal": 950000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df03"
+      },
+      "barcode": "",
+      "productName": "Táo Đỏ Hộp",
+      "quantity": 53,
+      "importPrice": 21000,
+      "subtotal": 1113000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df04"
+      },
+      "barcode": "8002140037559",
+      "productName": "Kem đánh răng pasta del capitano 1905 75ml than hoạt tính",
+      "quantity": 19,
+      "importPrice": 18000,
+      "subtotal": 342000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df05"
+      },
+      "barcode": "9353990051103",
+      "productName": "Maccadamia Australia 1958 -sweet chilli 110g",
+      "quantity": 50,
+      "importPrice": 9000,
+      "subtotal": 450000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df06"
+      },
+      "barcode": "8938506260197",
+      "productName": "Bánh bông lan cuộn socola-hạt chia",
+      "quantity": 15,
+      "importPrice": 20000,
+      "subtotal": 300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df07"
+      },
+      "barcode": "8938562654077",
+      "productName": "Bánh ruốc chà bông lucho",
+      "quantity": 47,
+      "importPrice": 40000,
+      "subtotal": 1880000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df08"
+      },
+      "barcode": "8851932480338",
+      "productName": "Gội Sunsilk Thái đen 325ml",
+      "quantity": 21,
+      "importPrice": 51000,
+      "subtotal": 1071000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df09"
+      },
+      "barcode": "8851932354257",
+      "productName": "Dầu xả Sunsilk 450ml",
+      "quantity": 21,
+      "importPrice": 51000,
+      "subtotal": 1071000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0a"
+      },
+      "barcode": "8938506170892",
+      "productName": "Bánh tươi Karo 6 chiếc/túi",
+      "quantity": 46,
+      "importPrice": 25000,
+      "subtotal": 1150000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0b"
+      },
+      "barcode": "8993175559270",
+      "productName": "Nabati 330g",
+      "quantity": 10,
+      "importPrice": 38000,
+      "subtotal": 380000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0c"
+      },
+      "barcode": "",
+      "productName": "set quà 279k",
+      "quantity": 0,
+      "importPrice": 187000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0d"
+      },
+      "barcode": "",
+      "productName": "set quà 299k",
+      "quantity": 0,
+      "importPrice": 199000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0e"
+      },
+      "barcode": "",
+      "productName": "Thùng Nước Me Thái 4 lốc",
+      "quantity": 0,
+      "importPrice": 145000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0f"
+      },
+      "barcode": "8938564791015",
+      "productName": "Nước me thái",
+      "quantity": 51,
+      "importPrice": 36500,
+      "subtotal": 1861500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df10"
+      },
+      "barcode": "8936028640800",
+      "productName": "Mì Jumbo Koreno vị kim Chi",
+      "quantity": 24,
+      "importPrice": 67000,
+      "subtotal": 1608000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df11"
+      },
+      "barcode": "6950561104652",
+      "productName": "Thạch uống kidsfun vị sữa chua",
+      "quantity": 80,
+      "importPrice": 1700,
+      "subtotal": 136000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df12"
+      },
+      "barcode": "8934751001028",
+      "productName": "Đường tinh luện Lam Sơn Thanh",
+      "quantity": 4,
+      "importPrice": 21000,
+      "subtotal": 84000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df13"
+      },
+      "barcode": "8934777940400",
+      "productName": "Bánh tráng siêu mỏng Senta 120g",
+      "quantity": 122,
+      "importPrice": 8400,
+      "subtotal": 1024800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df14"
+      },
+      "barcode": "8934588020117",
+      "productName": "Nước 7UP lon cao 320ml",
+      "quantity": 65,
+      "importPrice": 41000,
+      "subtotal": 2665000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df15"
+      },
+      "barcode": "",
+      "productName": "Thùng Pepsi không calo 4 lốc",
+      "quantity": 0,
+      "importPrice": 150000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df16"
+      },
+      "barcode": "8934588660115",
+      "productName": "Pepsi không calo 320ml",
+      "quantity": 29,
+      "importPrice": 37000,
+      "subtotal": 1073000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df17"
+      },
+      "barcode": "8936109120061",
+      "productName": "Cà phê hòa tan k -coffee delight 3 IN1",
+      "quantity": 0,
+      "importPrice": 9000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df18"
+      },
+      "barcode": "",
+      "productName": "Thùng Vinamilk sữa đậu nành 12 lốc",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df19"
+      },
+      "barcode": "8934673701273",
+      "productName": "Sữa đậu nành cao can xi Vinamilk",
+      "quantity": 113,
+      "importPrice": 14200,
+      "subtotal": 1604600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1a"
+      },
+      "barcode": "8934804023359",
+      "productName": "Hạt nêm nấm Hương Maggi",
+      "quantity": 25,
+      "importPrice": 46500,
+      "subtotal": 1162500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1b"
+      },
+      "barcode": "",
+      "productName": "Bia Sài Gòn Xanh 330ml",
+      "quantity": 4,
+      "importPrice": 325000,
+      "subtotal": 1300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1c"
+      },
+      "barcode": "8936211624594",
+      "productName": "Nước mắm cá cơm R2 bếp ngon chai",
+      "quantity": 494,
+      "importPrice": 8500,
+      "subtotal": 4199000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1d"
+      },
+      "barcode": "8934841903119",
+      "productName": "Sữa Canxi",
+      "quantity": 407,
+      "importPrice": 23000,
+      "subtotal": 9361000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1e"
+      },
+      "barcode": "9556439887497",
+      "productName": "Bánh yến mạch ăn sáng oat krunch vị socola 156g",
+      "quantity": 20,
+      "importPrice": 18700,
+      "subtotal": 374000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1f"
+      },
+      "barcode": "9556439881228",
+      "productName": "Bánh quy kẹp socola Lexus 150g",
+      "quantity": 21,
+      "importPrice": 19000,
+      "subtotal": 399000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df20"
+      },
+      "barcode": "8936186340253",
+      "productName": "Hạt nêm ông táo 1kg",
+      "quantity": 0,
+      "importPrice": 27500,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df21"
+      },
+      "barcode": "8934680047272",
+      "productName": "Bánh lễ Solite vị lá dứa",
+      "quantity": 34,
+      "importPrice": 5000,
+      "subtotal": 170000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df22"
+      },
+      "barcode": "8993175565424",
+      "productName": "Bánh Nabati 330g",
+      "quantity": 12,
+      "importPrice": 38000,
+      "subtotal": 456000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df23"
+      },
+      "barcode": "8993175566049",
+      "productName": "Chocolatepie",
+      "quantity": 32,
+      "importPrice": 21800,
+      "subtotal": 697600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df24"
+      },
+      "barcode": "8993175569286",
+      "productName": "Banh que Nabati rolls 50g",
+      "quantity": 15,
+      "importPrice": 8800,
+      "subtotal": 132000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df25"
+      },
+      "barcode": "8934684012061",
+      "productName": "Bột ngọt A-one 900g",
+      "quantity": 24,
+      "importPrice": 43000,
+      "subtotal": 1032000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df26"
+      },
+      "barcode": "8993175567589",
+      "productName": "Banh que Nabati rolls 50g",
+      "quantity": 0,
+      "importPrice": 8800,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df27"
+      },
+      "barcode": "8934684012047",
+      "productName": "Mì chính A-one 350g",
+      "quantity": 54,
+      "importPrice": 19000,
+      "subtotal": 1026000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df28"
+      },
+      "barcode": "4897119512564",
+      "productName": "Bánh quy hạnh nhân dominatle H120G",
+      "quantity": 13,
+      "importPrice": 20000,
+      "subtotal": 260000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df29"
+      },
+      "barcode": "4897130350503",
+      "productName": "Banh quy kep kem hong",
+      "quantity": 24,
+      "importPrice": 25000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2a"
+      },
+      "barcode": "4897130350497",
+      "productName": "Bánh quy kem chanh",
+      "quantity": 24,
+      "importPrice": 25000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2b"
+      },
+      "barcode": "4801486450268",
+      "productName": "Tim ailisha socola",
+      "quantity": 12,
+      "importPrice": 29000,
+      "subtotal": 348000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2c"
+      },
+      "barcode": "",
+      "productName": "Thùng Sữa Moozi 12 Lốc",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2d"
+      },
+      "barcode": "",
+      "productName": "Sữa Moozi",
+      "quantity": 98,
+      "importPrice": 14100,
+      "subtotal": 1381800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2e"
+      },
+      "barcode": "8809350881701",
+      "productName": "5h Sữa con bò",
+      "quantity": 197,
+      "importPrice": 10000,
+      "subtotal": 1970000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2f"
+      },
+      "barcode": "8801073110502",
+      "productName": "Mì khô gà cay Samyang gói 140g",
+      "quantity": 162,
+      "importPrice": 20200,
+      "subtotal": 3272400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df30"
+      },
+      "barcode": "8801073113268",
+      "productName": "Mì khô gà cay Samyang vị phô mai gói 140g",
+      "quantity": 152,
+      "importPrice": 21800,
+      "subtotal": 3313600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df31"
+      },
+      "barcode": "8801033799815",
+      "productName": "Nuoc túi óc chó +đậu đen + hạnh nhân",
+      "quantity": 13,
+      "importPrice": 9000,
+      "subtotal": 117000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df32"
+      },
+      "barcode": "",
+      "productName": "set quà tết 329k",
+      "quantity": 1,
+      "importPrice": 268000,
+      "subtotal": 268000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df33"
+      },
+      "barcode": "8998866631143",
+      "productName": "Mì sedaap trộn",
+      "quantity": 28,
+      "importPrice": 25000,
+      "subtotal": 700000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df34"
+      },
+      "barcode": "",
+      "productName": "giỏ quà tết 159k",
+      "quantity": 8,
+      "importPrice": 130000,
+      "subtotal": 1040000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df35"
+      },
+      "barcode": "",
+      "productName": "quà tết 199k anh lá",
+      "quantity": 0,
+      "importPrice": 146000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df36"
+      },
+      "barcode": "",
+      "productName": "quà tết xanh 210k",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df37"
+      },
+      "barcode": "",
+      "productName": "Kẹo Gừng",
+      "quantity": 0,
+      "importPrice": 8500,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df38"
+      },
+      "barcode": "8859559601914",
+      "productName": "Hạt hướng dương vị đường đen Chacheer",
+      "quantity": 25,
+      "importPrice": 9000,
+      "subtotal": 225000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df39"
+      },
+      "barcode": "",
+      "productName": "Max Klenn",
+      "quantity": 110,
+      "importPrice": 20000,
+      "subtotal": 2200000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3a"
+      },
+      "barcode": "",
+      "productName": "Thùng Sữa Nuvi 12 Lốc",
+      "quantity": 0,
+      "importPrice": 0,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3b"
+      },
+      "barcode": "8935049020615",
+      "productName": "Sữa Nuvi hộp 100ml",
+      "quantity": 102,
+      "importPrice": 11000,
+      "subtotal": 1122000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3c"
+      },
+      "barcode": "8936076550854",
+      "productName": "Quà Tặng 0 Đồng Sữa chua Gotz hoa quả",
+      "quantity": 17,
+      "importPrice": 9000,
+      "subtotal": 153000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3d"
+      },
+      "barcode": "4901330742836",
+      "productName": "Ngũ cốc Nhật Calbee 700g",
+      "quantity": 8,
+      "importPrice": 121000,
+      "subtotal": 968000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3e"
+      },
+      "barcode": "6901668053121",
+      "productName": "Set 2 Oreo",
+      "quantity": 42,
+      "importPrice": 9600,
+      "subtotal": 403200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3f"
+      },
+      "barcode": "8935342400480",
+      "productName": "Mực Bento đỏ",
+      "quantity": 423,
+      "importPrice": 9000,
+      "subtotal": 3807000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df40"
+      },
+      "barcode": "8938557457768",
+      "productName": "Yến Khánh Hoà 35%",
+      "quantity": 1,
+      "importPrice": 70000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df41"
+      },
+      "barcode": "8936006342641",
+      "productName": "Combo 3 Bánh Xốp trứng",
+      "quantity": 77,
+      "importPrice": 11300,
+      "subtotal": 870100
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df42"
+      },
+      "barcode": "6958345711294",
+      "productName": "2 gói miếng cay lớn",
+      "quantity": 806,
+      "importPrice": 4200,
+      "subtotal": 3385200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df43"
+      },
+      "barcode": "4901002066550",
+      "productName": "Mù tạt tươi S&B wasabi 43g",
+      "quantity": 98,
+      "importPrice": 19000,
+      "subtotal": 1862000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df44"
+      },
+      "barcode": "28936025775264",
+      "productName": "Thùng Sữa Kun Túi Thạch Jelly Sương Sáo 24 Túi",
+      "quantity": 0,
+      "importPrice": 58000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df45"
+      },
+      "barcode": "8936025775260",
+      "productName": "Kun túi thạch Jelly sương sáo 110ml",
+      "quantity": 414,
+      "importPrice": 2200,
+      "subtotal": 910800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df46"
+      },
+      "barcode": "8938540539792",
+      "productName": "chà là lạc đà hộp vàng đỏ",
+      "quantity": 50,
+      "importPrice": 37000,
+      "subtotal": 1850000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df47"
+      },
+      "barcode": "8936132230096",
+      "productName": "Hạt dưa lon 500GR",
+      "quantity": 22,
+      "importPrice": 72000,
+      "subtotal": 1584000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df48"
+      },
+      "barcode": "8936132230201",
+      "productName": "Hạt bí rang Toàn Phát 500g",
+      "quantity": 26,
+      "importPrice": 58000,
+      "subtotal": 1508000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df49"
+      },
+      "barcode": "8936132230089",
+      "productName": "Hạt hướng dương Toàn Phát",
+      "quantity": 29,
+      "importPrice": 42000,
+      "subtotal": 1218000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4a"
+      },
+      "barcode": "8936217401328",
+      "productName": "Bánh Layer cake chery",
+      "quantity": 7,
+      "importPrice": 18000,
+      "subtotal": 126000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4b"
+      },
+      "barcode": "8936240410175",
+      "productName": "Nho mỹ raisins 500g",
+      "quantity": 128,
+      "importPrice": 48500,
+      "subtotal": 6208000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4c"
+      },
+      "barcode": "4942355230915",
+      "productName": "Hạt nêm vị bò Nhật",
+      "quantity": 4,
+      "importPrice": 25000,
+      "subtotal": 100000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4d"
+      },
+      "barcode": "9358066000009",
+      "productName": "Khẩu Trang",
+      "quantity": 0,
+      "importPrice": 7000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4e"
+      },
+      "barcode": "6911988080028",
+      "productName": "BÁNH MÌ HỒNG KONG",
+      "quantity": 56,
+      "importPrice": 8500,
+      "subtotal": 476000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4f"
+      },
+      "barcode": "4895235549419",
+      "productName": "Kẹo cứng bim & xuka vị nho 250g",
+      "quantity": 7,
+      "importPrice": 10000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df50"
+      },
+      "barcode": "4895235549426",
+      "productName": "Kẹo cứng bim & xuka vị dâu 250g",
+      "quantity": 20,
+      "importPrice": 10000,
+      "subtotal": 200000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df51"
+      },
+      "barcode": "6947364320150",
+      "productName": "Sữa tắm hương chanh 1lít 3",
+      "quantity": 15,
+      "importPrice": 16000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df52"
+      },
+      "barcode": "6947364320174",
+      "productName": "Sữa tắm hoa hồng 1lít3",
+      "quantity": 1,
+      "importPrice": 16000,
+      "subtotal": 16000
+    }
+  ],
+  "totalAmount": 188603700,
+  "status": "completed",
+  "completedAt": {
+    "$date": "2026-12-06T10:48:54.618Z"
+  },
+  "isError": false,
+  "errorNote": "",
+  "errorMarkedAt": null,
+  "errorMarkedBy": null,
+  "note": "Imported from Excel file. 0 validation warnings.",
+  "createdAt": {
+    "$date": "2026-12-06T10:48:54.593Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:48:54.754Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b153dc981f8ae5b5aa2d22f"
+  },
+  "code": "PN003",
+  "barcode": "200000003185628",
+  "branchId": {
+    "$oid": "6ae5b340ef12d90d2080118e"
+  },
+  "supplierName": "Nhập từ Excel",
+  "createdBy": {
+    "$oid": "6ae5b3a5ef12d90d208011a7"
+  },
+  "listProduct": [
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8c"
+      },
+      "barcode": "6953440597149",
+      "productName": "Cốc TT có quai delizb -21B",
+      "quantity": 1,
+      "importPrice": 52000,
+      "subtotal": 52000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8d"
+      },
+      "barcode": "6933890394451",
+      "productName": "Cốc thuỷ tinh chấm đẹp viền vàng KB162-2BR 360ml",
+      "quantity": 5,
+      "importPrice": 125000,
+      "subtotal": 625000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8e"
+      },
+      "barcode": "6933890394437",
+      "productName": "Bộ 6 cốc tổ ong viền vàng lùn",
+      "quantity": 5,
+      "importPrice": 95000,
+      "subtotal": 475000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de8f"
+      },
+      "barcode": "8936195690202",
+      "productName": "Bộ thực phẩm cn 6532 vn",
+      "quantity": 10,
+      "importPrice": 33500,
+      "subtotal": 335000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de90"
+      },
+      "barcode": "",
+      "productName": "hủ tăm heo",
+      "quantity": 20,
+      "importPrice": 18000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de91"
+      },
+      "barcode": "6972966951013",
+      "productName": "Vỉ 4 móc dính dán tường táo jh-6010",
+      "quantity": 20,
+      "importPrice": 7000,
+      "subtotal": 140000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de92"
+      },
+      "barcode": "",
+      "productName": "Cành lựu tài lộc lớn 7 quả",
+      "quantity": 30,
+      "importPrice": 34000,
+      "subtotal": 1020000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de93"
+      },
+      "barcode": "",
+      "productName": "đế chưng dưa",
+      "quantity": 50,
+      "importPrice": 11000,
+      "subtotal": 550000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de94"
+      },
+      "barcode": "",
+      "productName": "úp ly",
+      "quantity": 10,
+      "importPrice": 73000,
+      "subtotal": 730000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de95"
+      },
+      "barcode": "6973327130207",
+      "productName": "Móc dán inox 9",
+      "quantity": 20,
+      "importPrice": 15500,
+      "subtotal": 310000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de96"
+      },
+      "barcode": "",
+      "productName": "khăn lau tay",
+      "quantity": 50,
+      "importPrice": 8000,
+      "subtotal": 400000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de97"
+      },
+      "barcode": "",
+      "productName": "chậu lúa đào",
+      "quantity": 6,
+      "importPrice": 40000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de98"
+      },
+      "barcode": "",
+      "productName": "chậu đào tết",
+      "quantity": 18,
+      "importPrice": 20000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de99"
+      },
+      "barcode": "9556562000572",
+      "productName": "Tết bánh Ritaz hoa sen",
+      "quantity": 80,
+      "importPrice": 10000,
+      "subtotal": 800000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9a"
+      },
+      "barcode": "8938539891290",
+      "productName": "Nước mắm đặc sản cao cấp cốt nhĩ tôm 40%",
+      "quantity": 57,
+      "importPrice": 25000,
+      "subtotal": 1425000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9b"
+      },
+      "barcode": "8934566002227",
+      "productName": "Phở vị bò_65g",
+      "quantity": 500,
+      "importPrice": 5500,
+      "subtotal": 2750000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9c"
+      },
+      "barcode": "8935001001027",
+      "productName": "Hộp quà Tết sữa đậu nành",
+      "quantity": 19,
+      "importPrice": 47000,
+      "subtotal": 893000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9d"
+      },
+      "barcode": "8935001000921",
+      "productName": "Hộp Bình An nước yến Ngân Nhĩ 24 lon x 240ml",
+      "quantity": 20,
+      "importPrice": 47000,
+      "subtotal": 940000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9e"
+      },
+      "barcode": "8936024242121",
+      "productName": "set tô dĩa ngũ cốc",
+      "quantity": 10,
+      "importPrice": 25000,
+      "subtotal": 250000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047de9f"
+      },
+      "barcode": "óc chó 300g",
+      "productName": "óc chó 300g",
+      "quantity": 14,
+      "importPrice": 40000,
+      "subtotal": 560000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea0"
+      },
+      "barcode": "8996001303078",
+      "productName": "Bánh quy bơ Danisa 681g",
+      "quantity": 35,
+      "importPrice": 170000,
+      "subtotal": 5950000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea1"
+      },
+      "barcode": "6974530810535",
+      "productName": "bánh linh chi",
+      "quantity": 58,
+      "importPrice": 12000,
+      "subtotal": 696000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea2"
+      },
+      "barcode": "8934609202447",
+      "productName": "Bánh Goody chip sôcôla 144g",
+      "quantity": 82,
+      "importPrice": 16500,
+      "subtotal": 1353000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea3"
+      },
+      "barcode": "6973360420839",
+      "productName": "Rong biển màu xanh lá vị BBQ",
+      "quantity": 64,
+      "importPrice": 24500,
+      "subtotal": 1568000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea4"
+      },
+      "barcode": "8852047333250",
+      "productName": "Bánh que vị dâu Socola gap hộp 15g",
+      "quantity": 58,
+      "importPrice": 45000,
+      "subtotal": 2610000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea5"
+      },
+      "barcode": "",
+      "productName": "Bánh Soda Ăn Kiêng",
+      "quantity": 11,
+      "importPrice": 30000,
+      "subtotal": 330000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea6"
+      },
+      "barcode": "6971624971080",
+      "productName": "Set 5 Thạch Mini",
+      "quantity": 98,
+      "importPrice": 6000,
+      "subtotal": 588000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea7"
+      },
+      "barcode": "",
+      "productName": "Mứt Tết",
+      "quantity": 171,
+      "importPrice": 22000,
+      "subtotal": 3762000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea8"
+      },
+      "barcode": "8936024241506",
+      "productName": "MacCoffee cổ điển",
+      "quantity": 78,
+      "importPrice": 45000,
+      "subtotal": 3510000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dea9"
+      },
+      "barcode": "4897050114346",
+      "productName": "Kẹo BAMBO ổi 300g",
+      "quantity": 24,
+      "importPrice": 18000,
+      "subtotal": 432000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deaa"
+      },
+      "barcode": "8938551526200",
+      "productName": "Thịt kho sallafood",
+      "quantity": 0,
+      "importPrice": 10000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deab"
+      },
+      "barcode": "4942355258001",
+      "productName": "Cá Thu Luộc",
+      "quantity": 12,
+      "importPrice": 25000,
+      "subtotal": 300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deac"
+      },
+      "barcode": "8938557457782",
+      "productName": "Yến đường phèn lọ 70ml",
+      "quantity": 2,
+      "importPrice": 8500,
+      "subtotal": 17000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dead"
+      },
+      "barcode": "8938557457829",
+      "productName": "Yến Tứ vị lọ 70ml",
+      "quantity": 2,
+      "importPrice": 8500,
+      "subtotal": 17000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deae"
+      },
+      "barcode": "8938551526118",
+      "productName": "Lon cá nục chiên sốt chua cay salla",
+      "quantity": 2,
+      "importPrice": 10000,
+      "subtotal": 20000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deaf"
+      },
+      "barcode": "8938551526101",
+      "productName": "Lon xíu cá nục sốt cà salla",
+      "quantity": 31,
+      "importPrice": 10000,
+      "subtotal": 310000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb0"
+      },
+      "barcode": "9555701501772",
+      "productName": "Bánh quy butter Cookies",
+      "quantity": 28,
+      "importPrice": 35000,
+      "subtotal": 980000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb1"
+      },
+      "barcode": "8850155012029",
+      "productName": "Phồng tôm Manora vị tôm 200g",
+      "quantity": 40,
+      "importPrice": 25000,
+      "subtotal": 1000000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb2"
+      },
+      "barcode": "8936048472993",
+      "productName": "Hat nem 3 mien 900g",
+      "quantity": 34,
+      "importPrice": 22000,
+      "subtotal": 748000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb3"
+      },
+      "barcode": "078895155327",
+      "productName": "Dầu hào Lee Kum Kee 510g",
+      "quantity": 54,
+      "importPrice": 25000,
+      "subtotal": 1350000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb4"
+      },
+      "barcode": "",
+      "productName": "kẹo Cá Chép 120g",
+      "quantity": 67,
+      "importPrice": 14000,
+      "subtotal": 938000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb5"
+      },
+      "barcode": "8938563020093",
+      "productName": "Bánh mì",
+      "quantity": 102,
+      "importPrice": 2500,
+      "subtotal": 255000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb6"
+      },
+      "barcode": "840205765836",
+      "productName": "Bánh que dâu 2 lóc",
+      "quantity": 12,
+      "importPrice": 45000,
+      "subtotal": 540000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb7"
+      },
+      "barcode": "8809060473302",
+      "productName": "Rong biển ăn liền",
+      "quantity": 75,
+      "importPrice": 11000,
+      "subtotal": 825000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb8"
+      },
+      "barcode": "8938563020130",
+      "productName": "Mì que cha du nhỏ",
+      "quantity": 15,
+      "importPrice": 25000,
+      "subtotal": 375000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deb9"
+      },
+      "barcode": "893859915209",
+      "productName": "Ca Cao Việt Đô",
+      "quantity": 143,
+      "importPrice": 5000,
+      "subtotal": 715000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deba"
+      },
+      "barcode": "8938552473060",
+      "productName": "Bánh quế cuộn vị sữa dừa",
+      "quantity": 22,
+      "importPrice": 26000,
+      "subtotal": 572000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debb"
+      },
+      "barcode": "8938552473138",
+      "productName": "Bánh quế cuộn dong food gói 240g sầu riêng",
+      "quantity": 15,
+      "importPrice": 26000,
+      "subtotal": 390000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debc"
+      },
+      "barcode": "8938552473077",
+      "productName": "Bánh quế cuộn vị khoai môn",
+      "quantity": 8,
+      "importPrice": 26000,
+      "subtotal": 208000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debd"
+      },
+      "barcode": "8938552473084",
+      "productName": "Bánh quế cuộn vị trứng muối 240g",
+      "quantity": 7,
+      "importPrice": 26000,
+      "subtotal": 182000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debe"
+      },
+      "barcode": "8936036021172",
+      "productName": "Bánh cá Marine bổ sung canxi đỏ xanh",
+      "quantity": 37,
+      "importPrice": 8800,
+      "subtotal": 325600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047debf"
+      },
+      "barcode": "6221155079275",
+      "productName": "Trà Lipton túi lọc nhỏ",
+      "quantity": 39,
+      "importPrice": 20500,
+      "subtotal": 799500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec0"
+      },
+      "barcode": "4897045428748",
+      "productName": "Kẹo socola hộp giấy hongya Golden chocolate hộp 208g",
+      "quantity": 21,
+      "importPrice": 47000,
+      "subtotal": 987000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec1"
+      },
+      "barcode": "8934760219193",
+      "productName": "Tipo hộp 250g",
+      "quantity": 46,
+      "importPrice": 24500,
+      "subtotal": 1127000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec2"
+      },
+      "barcode": "8935345100288",
+      "productName": "Combo 5 Chân gà rút xương",
+      "quantity": 182,
+      "importPrice": 16300,
+      "subtotal": 2966600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec3"
+      },
+      "barcode": "",
+      "productName": "set quà 459k",
+      "quantity": 0,
+      "importPrice": 339000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec4"
+      },
+      "barcode": "8935345100387",
+      "productName": "Combo 5 Chân gà tương cay 33g",
+      "quantity": 268,
+      "importPrice": 16700,
+      "subtotal": 4475600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec5"
+      },
+      "barcode": "6978186490912",
+      "productName": "Socola 8VIEN",
+      "quantity": 99,
+      "importPrice": 28000,
+      "subtotal": 2772000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec6"
+      },
+      "barcode": "8938556038890",
+      "productName": "Bia sư tử fizer hathaco 1L",
+      "quantity": 36,
+      "importPrice": 27500,
+      "subtotal": 990000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec7"
+      },
+      "barcode": "6974385320401",
+      "productName": "Bánh quy bảng cửu chương",
+      "quantity": 36,
+      "importPrice": 10000,
+      "subtotal": 360000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec8"
+      },
+      "barcode": "8936035103084",
+      "productName": "Tương ớt Tường An unicook 310g",
+      "quantity": 88,
+      "importPrice": 7500,
+      "subtotal": 660000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dec9"
+      },
+      "barcode": "8993175541008",
+      "productName": "Bánh Xốp phô mai richesse ahh' 150g -richesse ahh' cheese wafer 150g",
+      "quantity": 26,
+      "importPrice": 18000,
+      "subtotal": 468000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deca"
+      },
+      "barcode": "8993175568845",
+      "productName": "Banh Nabati ahh so hop 90G-0126",
+      "quantity": 30,
+      "importPrice": 18000,
+      "subtotal": 540000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decb"
+      },
+      "barcode": "8996001306260",
+      "productName": "Bánh quy bơ Danisa hộp 132g",
+      "quantity": 59,
+      "importPrice": 51000,
+      "subtotal": 3009000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decc"
+      },
+      "barcode": "4601713000866",
+      "productName": "Bánh quy nướng Nga 400g",
+      "quantity": 46,
+      "importPrice": 15000,
+      "subtotal": 690000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decd"
+      },
+      "barcode": "4897050114292",
+      "productName": "Kẹo cứng lọ 200g",
+      "quantity": 38,
+      "importPrice": 14000,
+      "subtotal": 532000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dece"
+      },
+      "barcode": "8936047442447",
+      "productName": "Bánh majetic đồng tiền vàng",
+      "quantity": 42,
+      "importPrice": 78000,
+      "subtotal": 3276000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047decf"
+      },
+      "barcode": "",
+      "productName": "Mứt Dừa",
+      "quantity": 133,
+      "importPrice": 19000,
+      "subtotal": 2527000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded0"
+      },
+      "barcode": "4897130354686",
+      "productName": "Bánh quy kẹp nhân trái cây gaodian vị Matcha chanh 232g",
+      "quantity": 44,
+      "importPrice": 29000,
+      "subtotal": 1276000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded1"
+      },
+      "barcode": "8938557457133",
+      "productName": "Khánh Hòa yến chưng Tứ vị 35%",
+      "quantity": 0,
+      "importPrice": 70000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded2"
+      },
+      "barcode": "",
+      "productName": "set quà 379k",
+      "quantity": 0,
+      "importPrice": 259000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded3"
+      },
+      "barcode": "8680052607352",
+      "productName": "Socola thổ 180GR draft premium",
+      "quantity": 26,
+      "importPrice": 25000,
+      "subtotal": 650000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded4"
+      },
+      "barcode": "2051323739",
+      "productName": "socola hộp thiết",
+      "quantity": 62,
+      "importPrice": 25000,
+      "subtotal": 1550000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded5"
+      },
+      "barcode": "9555701509396",
+      "productName": "Bánh gpr Gold love 340g",
+      "quantity": 25,
+      "importPrice": 30000,
+      "subtotal": 750000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded6"
+      },
+      "barcode": "8935302300270",
+      "productName": "Bánh gạo Want Want 52g",
+      "quantity": 500,
+      "importPrice": 4500,
+      "subtotal": 2250000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded7"
+      },
+      "barcode": "8936049053412",
+      "productName": "Mì bò hầm oppa 65g",
+      "quantity": 278,
+      "importPrice": 3100,
+      "subtotal": 861800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded8"
+      },
+      "barcode": "8935006359413",
+      "productName": "Bánh Choco PN 280g",
+      "quantity": 6,
+      "importPrice": 49000,
+      "subtotal": 294000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047ded9"
+      },
+      "barcode": "4897119511888",
+      "productName": "Bánh ht quy Dominate XANH140G",
+      "quantity": 12,
+      "importPrice": 20000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deda"
+      },
+      "barcode": "8938556193049",
+      "productName": "Bún gạo khô 9999 gói 500g",
+      "quantity": 24,
+      "importPrice": 18000,
+      "subtotal": 432000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedb"
+      },
+      "barcode": "8934751015049",
+      "productName": "Đường phèn tinh khiết Lam Sơn lasuco 500GR x 50",
+      "quantity": 0,
+      "importPrice": 13000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedc"
+      },
+      "barcode": "8935136874206",
+      "productName": "Lăn khử mùi X-Men For Boss perfumed fragrance no.9 50ml",
+      "quantity": 45,
+      "importPrice": 49000,
+      "subtotal": 2205000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedd"
+      },
+      "barcode": "8935212811699",
+      "productName": "Romano xịt khử mùi t.thân Classic 150ml",
+      "quantity": 44,
+      "importPrice": 54000,
+      "subtotal": 2376000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dede"
+      },
+      "barcode": "8935136863538",
+      "productName": "Xịt khử mùi Xmen for Boss Legend 150ml",
+      "quantity": 45,
+      "importPrice": 63000,
+      "subtotal": 2835000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dedf"
+      },
+      "barcode": "",
+      "productName": "Móc Inox",
+      "quantity": 60,
+      "importPrice": 30000,
+      "subtotal": 1800000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee0"
+      },
+      "barcode": "8935302300461",
+      "productName": "Bánh gạo cuộn Want Want 180g",
+      "quantity": 40,
+      "importPrice": 16800,
+      "subtotal": 672000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee1"
+      },
+      "barcode": "8935302301628",
+      "productName": "Banh gao cuon",
+      "quantity": 44,
+      "importPrice": 21000,
+      "subtotal": 924000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee2"
+      },
+      "barcode": "",
+      "productName": "bộ làm vườn",
+      "quantity": 13,
+      "importPrice": 7000,
+      "subtotal": 91000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee3"
+      },
+      "barcode": "",
+      "productName": "tạp dề",
+      "quantity": 20,
+      "importPrice": 14000,
+      "subtotal": 280000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee4"
+      },
+      "barcode": "",
+      "productName": "kéo đỏ nhựa mini",
+      "quantity": 9,
+      "importPrice": 6700,
+      "subtotal": 60300
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee5"
+      },
+      "barcode": "",
+      "productName": "quét bụi nhựa",
+      "quantity": 12,
+      "importPrice": 3100,
+      "subtotal": 37200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee6"
+      },
+      "barcode": "",
+      "productName": "câu chúc",
+      "quantity": 19,
+      "importPrice": 10000,
+      "subtotal": 190000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee7"
+      },
+      "barcode": "",
+      "productName": "liễn quạt",
+      "quantity": 15,
+      "importPrice": 18000,
+      "subtotal": 270000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee8"
+      },
+      "barcode": "",
+      "productName": "liễn táo",
+      "quantity": 0,
+      "importPrice": 40000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047dee9"
+      },
+      "barcode": "",
+      "productName": "Khay Đá",
+      "quantity": 14,
+      "importPrice": 5000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deea"
+      },
+      "barcode": "",
+      "productName": "Thảm",
+      "quantity": 19,
+      "importPrice": 15000,
+      "subtotal": 285000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deeb"
+      },
+      "barcode": "",
+      "productName": "Bào Cầm Tay",
+      "quantity": 18,
+      "importPrice": 5000,
+      "subtotal": 90000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deec"
+      },
+      "barcode": "",
+      "productName": "Lâu Kính",
+      "quantity": 3,
+      "importPrice": 20000,
+      "subtotal": 60000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deed"
+      },
+      "barcode": "",
+      "productName": "Dép",
+      "quantity": 0,
+      "importPrice": 20000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deee"
+      },
+      "barcode": "6950561104713",
+      "productName": "Cosia thạch uống trái cây gấp đôi Vitamin C 130ml",
+      "quantity": 150,
+      "importPrice": 2600,
+      "subtotal": 390000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deef"
+      },
+      "barcode": "6950561104614",
+      "productName": "Thạch mino pop boba bổ sung vitamin d 75gr*60",
+      "quantity": 253,
+      "importPrice": 1800,
+      "subtotal": 455400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def0"
+      },
+      "barcode": "8936214081110",
+      "productName": "Khăn giấy rút TOP gia gấu trúc 1000T",
+      "quantity": 29,
+      "importPrice": 10000,
+      "subtotal": 290000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def1"
+      },
+      "barcode": "",
+      "productName": "Thùng Phở Bò Hủ Tiếu Vietdo",
+      "quantity": 0,
+      "importPrice": 118000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def2"
+      },
+      "barcode": "8938509915414",
+      "productName": "Hủ tiếu nam vang vietdo và phở",
+      "quantity": 63,
+      "importPrice": 9800,
+      "subtotal": 617400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def3"
+      },
+      "barcode": "8998866631174",
+      "productName": "Mì trộn 1 gói",
+      "quantity": 9,
+      "importPrice": 5100,
+      "subtotal": 45900
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def4"
+      },
+      "barcode": "",
+      "productName": "Nước Trái Cây",
+      "quantity": 59,
+      "importPrice": 22500,
+      "subtotal": 1327500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def5"
+      },
+      "barcode": "8934588232695",
+      "productName": "Nước tăng lực Sting lon 235ml nhỏ",
+      "quantity": 99,
+      "importPrice": 36300,
+      "subtotal": 3593700
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def6"
+      },
+      "barcode": "8993175566834",
+      "productName": "Nabati ahh phô mai dâu 90g",
+      "quantity": 39,
+      "importPrice": 18000,
+      "subtotal": 702000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def7"
+      },
+      "barcode": "6132518730033",
+      "productName": "Chà Là khô Malaysia",
+      "quantity": 16,
+      "importPrice": 28000,
+      "subtotal": 448000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def8"
+      },
+      "barcode": "6977514871232",
+      "productName": "Bánh bông lan hấp vị vị sầu riêng",
+      "quantity": 369,
+      "importPrice": 2900,
+      "subtotal": 1070100
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047def9"
+      },
+      "barcode": "8938510807159",
+      "productName": "Bánh Pía đậu xanh sầu riêng 250g",
+      "quantity": 49,
+      "importPrice": 15000,
+      "subtotal": 735000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defa"
+      },
+      "barcode": "8938510807654",
+      "productName": "Bánh Pía số 10",
+      "quantity": 33,
+      "importPrice": 15000,
+      "subtotal": 495000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defb"
+      },
+      "barcode": "6932898728398",
+      "productName": "Bàn chải shogole 2839",
+      "quantity": 24,
+      "importPrice": 13000,
+      "subtotal": 312000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defc"
+      },
+      "barcode": "6971912920226",
+      "productName": "Mút rửa chén aiqi clean 1860",
+      "quantity": 44,
+      "importPrice": 8500,
+      "subtotal": 374000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defd"
+      },
+      "barcode": "8936036833409",
+      "productName": "Khay đá 14 viên Hofaco",
+      "quantity": 87,
+      "importPrice": 16000,
+      "subtotal": 1392000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047defe"
+      },
+      "barcode": "6931924305381",
+      "productName": "Móc dán tường trong 0538 Hải Đăng phương Thắng",
+      "quantity": 25,
+      "importPrice": 16000,
+      "subtotal": 400000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047deff"
+      },
+      "barcode": "6971067562906",
+      "productName": "Bàn chải chà móng 6290",
+      "quantity": 45,
+      "importPrice": 11000,
+      "subtotal": 495000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df00"
+      },
+      "barcode": "",
+      "productName": "Tài Lộc",
+      "quantity": 30,
+      "importPrice": 20000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df01"
+      },
+      "barcode": "8936187330468",
+      "productName": "Nước mắm Cana 25°n chai PET 500ml",
+      "quantity": 118,
+      "importPrice": 13000,
+      "subtotal": 1534000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df02"
+      },
+      "barcode": "8801555100632",
+      "productName": "Chanh đào mật ong dae dong",
+      "quantity": 10,
+      "importPrice": 95000,
+      "subtotal": 950000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df03"
+      },
+      "barcode": "",
+      "productName": "Táo Đỏ Hộp",
+      "quantity": 53,
+      "importPrice": 21000,
+      "subtotal": 1113000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df04"
+      },
+      "barcode": "8002140037559",
+      "productName": "Kem đánh răng pasta del capitano 1905 75ml than hoạt tính",
+      "quantity": 19,
+      "importPrice": 18000,
+      "subtotal": 342000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df05"
+      },
+      "barcode": "9353990051103",
+      "productName": "Maccadamia Australia 1958 -sweet chilli 110g",
+      "quantity": 50,
+      "importPrice": 9000,
+      "subtotal": 450000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df06"
+      },
+      "barcode": "8938506260197",
+      "productName": "Bánh bông lan cuộn socola-hạt chia",
+      "quantity": 15,
+      "importPrice": 20000,
+      "subtotal": 300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df07"
+      },
+      "barcode": "8938562654077",
+      "productName": "Bánh ruốc chà bông lucho",
+      "quantity": 47,
+      "importPrice": 40000,
+      "subtotal": 1880000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df08"
+      },
+      "barcode": "8851932480338",
+      "productName": "Gội Sunsilk Thái đen 325ml",
+      "quantity": 21,
+      "importPrice": 51000,
+      "subtotal": 1071000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df09"
+      },
+      "barcode": "8851932354257",
+      "productName": "Dầu xả Sunsilk 450ml",
+      "quantity": 21,
+      "importPrice": 51000,
+      "subtotal": 1071000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0a"
+      },
+      "barcode": "8938506170892",
+      "productName": "Bánh tươi Karo 6 chiếc/túi",
+      "quantity": 46,
+      "importPrice": 25000,
+      "subtotal": 1150000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0b"
+      },
+      "barcode": "8993175559270",
+      "productName": "Nabati 330g",
+      "quantity": 10,
+      "importPrice": 38000,
+      "subtotal": 380000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0c"
+      },
+      "barcode": "",
+      "productName": "set quà 279k",
+      "quantity": 0,
+      "importPrice": 187000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0d"
+      },
+      "barcode": "",
+      "productName": "set quà 299k",
+      "quantity": 0,
+      "importPrice": 199000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0e"
+      },
+      "barcode": "",
+      "productName": "Thùng Nước Me Thái 4 lốc",
+      "quantity": 0,
+      "importPrice": 145000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df0f"
+      },
+      "barcode": "8938564791015",
+      "productName": "Nước me thái",
+      "quantity": 51,
+      "importPrice": 36500,
+      "subtotal": 1861500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df10"
+      },
+      "barcode": "8936028640800",
+      "productName": "Mì Jumbo Koreno vị kim Chi",
+      "quantity": 24,
+      "importPrice": 67000,
+      "subtotal": 1608000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df11"
+      },
+      "barcode": "6950561104652",
+      "productName": "Thạch uống kidsfun vị sữa chua",
+      "quantity": 80,
+      "importPrice": 1700,
+      "subtotal": 136000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df12"
+      },
+      "barcode": "8934751001028",
+      "productName": "Đường tinh luện Lam Sơn Thanh",
+      "quantity": 4,
+      "importPrice": 21000,
+      "subtotal": 84000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df13"
+      },
+      "barcode": "8934777940400",
+      "productName": "Bánh tráng siêu mỏng Senta 120g",
+      "quantity": 122,
+      "importPrice": 8400,
+      "subtotal": 1024800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df14"
+      },
+      "barcode": "8934588020117",
+      "productName": "Nước 7UP lon cao 320ml",
+      "quantity": 65,
+      "importPrice": 41000,
+      "subtotal": 2665000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df15"
+      },
+      "barcode": "",
+      "productName": "Thùng Pepsi không calo 4 lốc",
+      "quantity": 0,
+      "importPrice": 150000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df16"
+      },
+      "barcode": "8934588660115",
+      "productName": "Pepsi không calo 320ml",
+      "quantity": 29,
+      "importPrice": 37000,
+      "subtotal": 1073000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df17"
+      },
+      "barcode": "8936109120061",
+      "productName": "Cà phê hòa tan k -coffee delight 3 IN1",
+      "quantity": 0,
+      "importPrice": 9000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df18"
+      },
+      "barcode": "",
+      "productName": "Thùng Vinamilk sữa đậu nành 12 lốc",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df19"
+      },
+      "barcode": "8934673701273",
+      "productName": "Sữa đậu nành cao can xi Vinamilk",
+      "quantity": 113,
+      "importPrice": 14200,
+      "subtotal": 1604600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1a"
+      },
+      "barcode": "8934804023359",
+      "productName": "Hạt nêm nấm Hương Maggi",
+      "quantity": 25,
+      "importPrice": 46500,
+      "subtotal": 1162500
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1b"
+      },
+      "barcode": "",
+      "productName": "Bia Sài Gòn Xanh 330ml",
+      "quantity": 4,
+      "importPrice": 325000,
+      "subtotal": 1300000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1c"
+      },
+      "barcode": "8936211624594",
+      "productName": "Nước mắm cá cơm R2 bếp ngon chai",
+      "quantity": 494,
+      "importPrice": 8500,
+      "subtotal": 4199000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1d"
+      },
+      "barcode": "8934841903119",
+      "productName": "Sữa Canxi",
+      "quantity": 407,
+      "importPrice": 23000,
+      "subtotal": 9361000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1e"
+      },
+      "barcode": "9556439887497",
+      "productName": "Bánh yến mạch ăn sáng oat krunch vị socola 156g",
+      "quantity": 20,
+      "importPrice": 18700,
+      "subtotal": 374000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df1f"
+      },
+      "barcode": "9556439881228",
+      "productName": "Bánh quy kẹp socola Lexus 150g",
+      "quantity": 21,
+      "importPrice": 19000,
+      "subtotal": 399000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df20"
+      },
+      "barcode": "8936186340253",
+      "productName": "Hạt nêm ông táo 1kg",
+      "quantity": 0,
+      "importPrice": 27500,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df21"
+      },
+      "barcode": "8934680047272",
+      "productName": "Bánh lễ Solite vị lá dứa",
+      "quantity": 34,
+      "importPrice": 5000,
+      "subtotal": 170000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df22"
+      },
+      "barcode": "8993175565424",
+      "productName": "Bánh Nabati 330g",
+      "quantity": 12,
+      "importPrice": 38000,
+      "subtotal": 456000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df23"
+      },
+      "barcode": "8993175566049",
+      "productName": "Chocolatepie",
+      "quantity": 32,
+      "importPrice": 21800,
+      "subtotal": 697600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df24"
+      },
+      "barcode": "8993175569286",
+      "productName": "Banh que Nabati rolls 50g",
+      "quantity": 15,
+      "importPrice": 8800,
+      "subtotal": 132000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df25"
+      },
+      "barcode": "8934684012061",
+      "productName": "Bột ngọt A-one 900g",
+      "quantity": 24,
+      "importPrice": 43000,
+      "subtotal": 1032000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df26"
+      },
+      "barcode": "8993175567589",
+      "productName": "Banh que Nabati rolls 50g",
+      "quantity": 0,
+      "importPrice": 8800,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df27"
+      },
+      "barcode": "8934684012047",
+      "productName": "Mì chính A-one 350g",
+      "quantity": 54,
+      "importPrice": 19000,
+      "subtotal": 1026000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df28"
+      },
+      "barcode": "4897119512564",
+      "productName": "Bánh quy hạnh nhân dominatle H120G",
+      "quantity": 13,
+      "importPrice": 20000,
+      "subtotal": 260000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df29"
+      },
+      "barcode": "4897130350503",
+      "productName": "Banh quy kep kem hong",
+      "quantity": 24,
+      "importPrice": 25000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2a"
+      },
+      "barcode": "4897130350497",
+      "productName": "Bánh quy kem chanh",
+      "quantity": 24,
+      "importPrice": 25000,
+      "subtotal": 600000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2b"
+      },
+      "barcode": "4801486450268",
+      "productName": "Tim ailisha socola",
+      "quantity": 12,
+      "importPrice": 29000,
+      "subtotal": 348000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2c"
+      },
+      "barcode": "",
+      "productName": "Thùng Sữa Moozi 12 Lốc",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2d"
+      },
+      "barcode": "",
+      "productName": "Sữa Moozi",
+      "quantity": 98,
+      "importPrice": 14100,
+      "subtotal": 1381800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2e"
+      },
+      "barcode": "8809350881701",
+      "productName": "5h Sữa con bò",
+      "quantity": 197,
+      "importPrice": 10000,
+      "subtotal": 1970000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df2f"
+      },
+      "barcode": "8801073110502",
+      "productName": "Mì khô gà cay Samyang gói 140g",
+      "quantity": 162,
+      "importPrice": 20200,
+      "subtotal": 3272400
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df30"
+      },
+      "barcode": "8801073113268",
+      "productName": "Mì khô gà cay Samyang vị phô mai gói 140g",
+      "quantity": 152,
+      "importPrice": 21800,
+      "subtotal": 3313600
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df31"
+      },
+      "barcode": "8801033799815",
+      "productName": "Nuoc túi óc chó +đậu đen + hạnh nhân",
+      "quantity": 13,
+      "importPrice": 9000,
+      "subtotal": 117000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df32"
+      },
+      "barcode": "",
+      "productName": "set quà tết 329k",
+      "quantity": 1,
+      "importPrice": 268000,
+      "subtotal": 268000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df33"
+      },
+      "barcode": "8998866631143",
+      "productName": "Mì sedaap trộn",
+      "quantity": 28,
+      "importPrice": 25000,
+      "subtotal": 700000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df34"
+      },
+      "barcode": "",
+      "productName": "giỏ quà tết 159k",
+      "quantity": 8,
+      "importPrice": 130000,
+      "subtotal": 1040000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df35"
+      },
+      "barcode": "",
+      "productName": "quà tết 199k anh lá",
+      "quantity": 0,
+      "importPrice": 146000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df36"
+      },
+      "barcode": "",
+      "productName": "quà tết xanh 210k",
+      "quantity": 0,
+      "importPrice": 170000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df37"
+      },
+      "barcode": "",
+      "productName": "Kẹo Gừng",
+      "quantity": 0,
+      "importPrice": 8500,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df38"
+      },
+      "barcode": "8859559601914",
+      "productName": "Hạt hướng dương vị đường đen Chacheer",
+      "quantity": 25,
+      "importPrice": 9000,
+      "subtotal": 225000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df39"
+      },
+      "barcode": "",
+      "productName": "Max Klenn",
+      "quantity": 110,
+      "importPrice": 20000,
+      "subtotal": 2200000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3a"
+      },
+      "barcode": "",
+      "productName": "Thùng Sữa Nuvi 12 Lốc",
+      "quantity": 0,
+      "importPrice": 0,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3b"
+      },
+      "barcode": "8935049020615",
+      "productName": "Sữa Nuvi hộp 100ml",
+      "quantity": 102,
+      "importPrice": 11000,
+      "subtotal": 1122000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3c"
+      },
+      "barcode": "8936076550854",
+      "productName": "Quà Tặng 0 Đồng Sữa chua Gotz hoa quả",
+      "quantity": 17,
+      "importPrice": 9000,
+      "subtotal": 153000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3d"
+      },
+      "barcode": "4901330742836",
+      "productName": "Ngũ cốc Nhật Calbee 700g",
+      "quantity": 8,
+      "importPrice": 121000,
+      "subtotal": 968000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3e"
+      },
+      "barcode": "6901668053121",
+      "productName": "Set 2 Oreo",
+      "quantity": 42,
+      "importPrice": 9600,
+      "subtotal": 403200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df3f"
+      },
+      "barcode": "8935342400480",
+      "productName": "Mực Bento đỏ",
+      "quantity": 423,
+      "importPrice": 9000,
+      "subtotal": 3807000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df40"
+      },
+      "barcode": "8938557457768",
+      "productName": "Yến Khánh Hoà 35%",
+      "quantity": 1,
+      "importPrice": 70000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df41"
+      },
+      "barcode": "8936006342641",
+      "productName": "Combo 3 Bánh Xốp trứng",
+      "quantity": 77,
+      "importPrice": 11300,
+      "subtotal": 870100
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df42"
+      },
+      "barcode": "6958345711294",
+      "productName": "2 gói miếng cay lớn",
+      "quantity": 806,
+      "importPrice": 4200,
+      "subtotal": 3385200
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df43"
+      },
+      "barcode": "4901002066550",
+      "productName": "Mù tạt tươi S&B wasabi 43g",
+      "quantity": 98,
+      "importPrice": 19000,
+      "subtotal": 1862000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df44"
+      },
+      "barcode": "28936025775264",
+      "productName": "Thùng Sữa Kun Túi Thạch Jelly Sương Sáo 24 Túi",
+      "quantity": 0,
+      "importPrice": 58000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df45"
+      },
+      "barcode": "8936025775260",
+      "productName": "Kun túi thạch Jelly sương sáo 110ml",
+      "quantity": 414,
+      "importPrice": 2200,
+      "subtotal": 910800
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df46"
+      },
+      "barcode": "8938540539792",
+      "productName": "chà là lạc đà hộp vàng đỏ",
+      "quantity": 50,
+      "importPrice": 37000,
+      "subtotal": 1850000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df47"
+      },
+      "barcode": "8936132230096",
+      "productName": "Hạt dưa lon 500GR",
+      "quantity": 22,
+      "importPrice": 72000,
+      "subtotal": 1584000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df48"
+      },
+      "barcode": "8936132230201",
+      "productName": "Hạt bí rang Toàn Phát 500g",
+      "quantity": 26,
+      "importPrice": 58000,
+      "subtotal": 1508000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df49"
+      },
+      "barcode": "8936132230089",
+      "productName": "Hạt hướng dương Toàn Phát",
+      "quantity": 29,
+      "importPrice": 42000,
+      "subtotal": 1218000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4a"
+      },
+      "barcode": "8936217401328",
+      "productName": "Bánh Layer cake chery",
+      "quantity": 7,
+      "importPrice": 18000,
+      "subtotal": 126000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4b"
+      },
+      "barcode": "8936240410175",
+      "productName": "Nho mỹ raisins 500g",
+      "quantity": 128,
+      "importPrice": 48500,
+      "subtotal": 6208000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4c"
+      },
+      "barcode": "4942355230915",
+      "productName": "Hạt nêm vị bò Nhật",
+      "quantity": 4,
+      "importPrice": 25000,
+      "subtotal": 100000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4d"
+      },
+      "barcode": "9358066000009",
+      "productName": "Khẩu Trang",
+      "quantity": 0,
+      "importPrice": 7000,
+      "subtotal": 0
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4e"
+      },
+      "barcode": "6911988080028",
+      "productName": "BÁNH MÌ HỒNG KONG",
+      "quantity": 56,
+      "importPrice": 8500,
+      "subtotal": 476000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df4f"
+      },
+      "barcode": "4895235549419",
+      "productName": "Kẹo cứng bim & xuka vị nho 250g",
+      "quantity": 7,
+      "importPrice": 10000,
+      "subtotal": 70000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df50"
+      },
+      "barcode": "4895235549426",
+      "productName": "Kẹo cứng bim & xuka vị dâu 250g",
+      "quantity": 20,
+      "importPrice": 10000,
+      "subtotal": 200000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df51"
+      },
+      "barcode": "6947364320150",
+      "productName": "Sữa tắm hương chanh 1lít 3",
+      "quantity": 15,
+      "importPrice": 16000,
+      "subtotal": 240000
+    },
+    {
+      "productId": {
+        "$oid": "6ae5ba038379ee8e5047df52"
+      },
+      "barcode": "6947364320174",
+      "productName": "Sữa tắm hoa hồng 1lít3",
+      "quantity": 1,
+      "importPrice": 16000,
+      "subtotal": 16000
+    }
+  ],
+  "totalAmount": 188603700,
+  "status": "completed",
+  "completedAt": {
+    "$date": "2026-12-06T10:49:45.694Z"
+  },
+  "isError": false,
+  "errorNote": "",
+  "errorMarkedAt": null,
+  "errorMarkedBy": null,
+  "note": "Imported from Excel file. 0 validation warnings.",
+  "createdAt": {
+    "$date": "2026-12-06T10:49:45.666Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:49:45.794Z"
+  }
+}]

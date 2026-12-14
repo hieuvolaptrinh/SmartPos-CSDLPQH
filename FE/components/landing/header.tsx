@@ -6,7 +6,7 @@ import { ArrowRight, LogIn } from "lucide-react";
 export function LandingHeader() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo */}
         <Link href="/" className="flex items-center shrink-0">
           <Image
@@ -42,7 +42,7 @@ export function LandingHeader() {
         </nav>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 whitespace-nowrap">
           <Link
             href="/dang-nhap"
             className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:text-primary px-3.5 py-1.5 border border-slate-200 hover:border-primary bg-white rounded-lg transition-colors"

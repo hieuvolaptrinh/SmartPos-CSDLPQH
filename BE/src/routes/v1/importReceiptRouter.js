@@ -8,8 +8,10 @@ import { importReceiptService } from "../../services/importReceiptService.js";
 const Router = express.Router();
 
 Router.use(authMiddleware);
+// Staff cannot view or manage import receipts; Admin views all, Manager manages their own branch
+Router.use(authorize("admin", "manager"));
 
-// Get routes - apply injectUserBranch để staff chỉ xem được chi nhánh của mình
+// Get routes - apply injectUserBranch để manager chỉ xem được chi nhánh của mình
 Router.get("/", injectUserBranch(), importReceiptController.getAll);
 Router.get("/date-range", injectUserBranch(), importReceiptController.getByDateRange);
 Router.get("/total", injectUserBranch(), importReceiptController.getTotalImport);
@@ -53,32 +55,31 @@ Router.get(
 );
 
 
-// Admin, Manager and Staff can create import receipts
+// Only managers can operate on branch import receipts
 Router.post(
   "/",
-  authorize("admin", "manager", "staff"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: true }),
   receiptValidation.createImportReceipt,
   importReceiptController.create
 );
 
-// Confirm/Cancel - Admin and Manager only (staff cannot confirm/cancel)
 Router.patch(
   "/:id/confirm",
-  authorize("admin", "manager"),
+  authorize("manager"),
   importReceiptController.confirm
 );
 
 Router.patch(
   "/:id/cancel",
-  authorize("admin", "manager"),
+  authorize("manager"),
   importReceiptController.cancel
 );
 
-// Mark as error - Admin and Manager only, with branch access check
+// Mark as error - Admin & Manager, with branch access check
 Router.patch(
   "/:id/mark-error",
-  authorize("admin", "manager"),
+  authorize("manager"),
   validateRecordBranchAccess(async (req) => {
     const receipt = await importReceiptService.getById(req.params.id);
     return receipt?.branchId;
@@ -86,10 +87,10 @@ Router.patch(
   importReceiptController.markAsError
 );
 
-// Delete error receipt - Admin and Manager only, with branch access check
+// Delete error receipt - Admin & Manager, with branch access check
 Router.delete(
   "/errors/:id",
-  authorize("admin", "manager"),
+  authorize("manager"),
   validateRecordBranchAccess(async (req) => {
     const receipt = await importReceiptService.getById(req.params.id);
     return receipt?.branchId;

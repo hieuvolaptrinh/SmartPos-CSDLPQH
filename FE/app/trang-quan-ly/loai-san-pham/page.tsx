@@ -25,14 +25,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatsCard } from "@/components/common/stats-card";
-import { LayoutGrid, Layers, FolderOpen, Package } from "lucide-react";
+import { LayoutGrid, Layers, FolderOpen, Package, EyeOff, Eye } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { useTableData } from "@/hooks/useTableData";
 import { useStats } from "@/hooks/useStats";
 
 export default function Page() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
-  const canManageCategory = isAdmin || user?.role === "manager";
+  const canManageCategory = isAdmin;
   const [branches, setBranches] = useState<Branch[]>([]);
   const [filterBranchId, setFilterBranchId] = useState<string>("");
 
@@ -109,6 +110,18 @@ export default function Page() {
     setSelectedItems(items);
     setSelectedItem(null);
     setIsDeleteOpen(true);
+  };
+
+  const handleToggleStatus = async (item: Category) => {
+    try {
+      const nextStatus = (item as any).status === "hidden" ? "active" : "hidden";
+      await categoryService.updateStatus(item._id, nextStatus);
+      toast.success(nextStatus === "hidden" ? "Đã ẩn danh mục" : "Đã hiện lại danh mục");
+      refetch();
+      refetchStats();
+    } catch (error: any) {
+      toast.error(error?.message || "Không thể thay đổi trạng thái danh mục");
+    }
   };
 
   const confirmDelete = async () => {
@@ -195,6 +208,18 @@ export default function Page() {
         header: "Mô tả",
       },
       {
+        accessorKey: "status",
+        header: "Trạng thái",
+        cell: ({ row }) => {
+          const isHidden = (row.original as any).status === "hidden";
+          return (
+            <Badge variant={isHidden ? "secondary" : "default"}>
+              {isHidden ? "Đã ẩn" : "Đang hiện"}
+            </Badge>
+          );
+        },
+      },
+      {
         accessorKey: "createdAt",
         header: "Ngày tạo",
         cell: ({ row }) => {
@@ -209,13 +234,28 @@ export default function Page() {
         id: "actions",
         cell: ({ row, table }) => {
           const isAnyRowSelected = table.getFilteredSelectedRowModel().rows.length > 0;
+          const isHidden = (row.original as any).status === "hidden";
           return (
-            <RowActions
-              onView={() => handleView(row.original)}
-              onEdit={canManageCategory ? () => handleEdit(row.original) : undefined}
-              onDelete={isAdmin ? () => handleDelete(row.original) : undefined}
-              disabled={isAnyRowSelected}
-            />
+            <div className="flex items-center gap-1">
+              {isAdmin && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  title={isHidden ? "Hiện danh mục" : "Ẩn danh mục"}
+                  onClick={() => handleToggleStatus(row.original)}
+                  disabled={isAnyRowSelected}
+                >
+                  {isHidden ? <Eye className="h-4 w-4 text-emerald-600" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}
+                </Button>
+              )}
+              <RowActions
+                onView={() => handleView(row.original)}
+                onEdit={canManageCategory ? () => handleEdit(row.original) : undefined}
+                onDelete={isAdmin ? () => handleDelete(row.original) : undefined}
+                disabled={isAnyRowSelected}
+              />
+            </div>
           );
         },
       },

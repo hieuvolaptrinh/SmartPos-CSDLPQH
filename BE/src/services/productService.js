@@ -43,8 +43,17 @@ const create = async (data) => {
     await Category.findCategoryById(data.categoryId);
     const product = await Product.createProduct({
       ...data,
+      currentSalePrice: 0,
       barcode: normalizedBarcode,
     });
+
+    // Spec: Admin creates product -> all active branches see it with stock=0 and salePrice=null
+    await BranchProduct.addProductToAllBranches(
+      product._id,
+      null,
+      product.barcode || ""
+    );
+
     return product;
   } catch (error) {
     throw error instanceof ApiError ? error : new Error(error.message || error);
@@ -140,12 +149,12 @@ const getCategoryStats = async (branchId = null) => {
 const getById = async (id, branchId = null) => {
   try {
     if (!id?.trim()) {
-      throw new ApiError(400, "Product ID is required!");
+      throw new ApiError(400, "Thiếu mã sản phẩm");
     }
     
     const product = await Product.findProductById(id);
     if (!product) {
-      throw new ApiError(404, "Product not found");
+      throw new ApiError(404, "Không tìm thấy sản phẩm");
     }
     
     // Nếu có branchId, lấy thông tin giá và tồn kho từ BranchProduct
@@ -156,14 +165,14 @@ const getById = async (id, branchId = null) => {
       );
       return {
         ...(product.toObject ? product.toObject() : product),
-        salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
+        salePrice: branchProductInfo.salePrice ?? null,
         stock: branchProductInfo.stock || 0,
         lastImportPrice: branchProductInfo.lastImportPrice || 0,
         stockLots: branchProductInfo.stockLots || [],
         inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
         costingMethod: "FIFO",
         // Override with branch-specific status
-        status: branchProductInfo.status || product.status || "active",
+        status: product.status === "inactive" || branchProductInfo.status === "inactive" ? "inactive" : "active",
       };
     }
     
@@ -176,7 +185,7 @@ const getById = async (id, branchId = null) => {
 const getByBarcode = async (barcode, branchId = null) => {
   try {
     if (!barcode?.trim()) {
-      throw new ApiError(400, "Barcode is required!");
+      throw new ApiError(400, "Vui lòng nhập mã vạch");
     }
     
     const product = await Product.findProductByBarcode(barcode);
@@ -192,14 +201,14 @@ const getByBarcode = async (barcode, branchId = null) => {
       );
       return {
         ...(product.toObject ? product.toObject() : product),
-        salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
+        salePrice: branchProductInfo.salePrice ?? null,
         stock: branchProductInfo.stock || 0,
         lastImportPrice: branchProductInfo.lastImportPrice || 0,
         stockLots: branchProductInfo.stockLots || [],
         inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
         costingMethod: "FIFO",
         // Override with branch-specific status
-        status: branchProductInfo.status || product.status || "active",
+        status: product.status === "inactive" || branchProductInfo.status === "inactive" ? "inactive" : "active",
       };
     }
     
@@ -212,7 +221,7 @@ const getByBarcode = async (barcode, branchId = null) => {
 const getByName = async (name, branchId = null, inStockOnly = false, branchOnly = false) => {
   try {
     if (!name?.trim()) {
-      throw new ApiError(400, "Search name is required!");
+      throw new ApiError(400, "Vui lòng nhập từ khóa tìm kiếm");
     }
     
     const products = await Product.findProductsByName(name, branchId, inStockOnly, branchOnly);
@@ -227,14 +236,14 @@ const getByName = async (name, branchId = null, inStockOnly = false, branchOnly 
           );
           return {
             ...(product.toObject ? product.toObject() : product),
-            salePrice: branchProductInfo.salePrice || product.currentSalePrice || 0,
+            salePrice: branchProductInfo.salePrice ?? null,
             stock: branchProductInfo.stock || 0,
             lastImportPrice: branchProductInfo.lastImportPrice || 0,
             stockLots: branchProductInfo.stockLots || [],
             inventoryValue: branchProductInfo.inventoryValue ?? (branchProductInfo.stock === 0 ? 0 : null),
             costingMethod: "FIFO",
             // Override with branch-specific status
-            status: branchProductInfo.status || product.status || "active",
+            status: product.status === "inactive" || branchProductInfo.status === "inactive" ? "inactive" : "active",
           };
         }),
       );
@@ -250,7 +259,7 @@ const getByName = async (name, branchId = null, inStockOnly = false, branchOnly 
 const getByCategory = async (categoryId) => {
   try {
     if (!categoryId || categoryId.trim() === "") {
-      throw new ApiError(400, "Category ID is required!");
+      throw new ApiError(400, "Thiếu mã danh mục");
     }
     return await Product.findProductsByCategory(categoryId);
   } catch (error) {
@@ -262,12 +271,9 @@ const update = async (id, data) => {
   try {
     // Security: Ensure no one can update pricing fields via product API
     // Pricing should be updated via stock API for branch-specific prices
-    if (data.currentSalePrice !== undefined) {
-      console.warn(`Warning: Updating currentSalePrice via product API for product ${id}`);
-    }
 
     // Strip out any branch-specific fields that shouldn't be here
-    const { branchId, productCode, importPrice, ...cleanData } = data;
+    const { branchId, productCode, importPrice, currentSalePrice, ...cleanData } = data;
 
     if (cleanData.barcode !== undefined) {
       cleanData.barcode = cleanData.barcode.trim();
@@ -344,7 +350,7 @@ const update = async (id, data) => {
 const updateSalePrice = async (id, salePrice) => {
   try {
     if (salePrice < 0) {
-      throw new ApiError(400, "Sale price cannot be negative");
+      throw new ApiError(400, "Giá bán không được âm");
     }
     return await Product.updateSalePrice(id, salePrice);
   } catch (error) {

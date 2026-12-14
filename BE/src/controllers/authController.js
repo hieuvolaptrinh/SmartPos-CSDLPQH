@@ -17,7 +17,7 @@ const login = async (req, res, next) => {
 
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "login successful!",
+      message: "Đăng nhập thành công!",
       data: { user: result.user },
       access_token: result.access_token,
     });
@@ -51,7 +51,7 @@ const logout = async (req, res, next) => {
 
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Logged out successfully",
+      message: "Đăng xuất thành công",
     });
   } catch (error) {
     next(error);

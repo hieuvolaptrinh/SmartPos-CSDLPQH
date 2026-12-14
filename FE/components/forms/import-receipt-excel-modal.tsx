@@ -1,329 +1,239 @@
 "use client";
 
-import * as React from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Upload,
-  FileSpreadsheet,
-  AlertCircle,
-  Loader2,
-  CheckCircle2,
-  X,
-  Trash2,
-} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import exportService from "@/service/export.service";
-import importReceiptService from "@/service/import-receipt.service";
-import { Branch } from "@/service/branch.service";
+import importReceiptService, { ImportReceiptPreview } from "@/service/import-receipt.service";
+import { formatCurrency } from "@/utils/format.utils";
 
-interface ImportReceiptExcelModalProps {
+interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
-  branches: Branch[];
-  userBranchId?: string;
-  isAdmin: boolean;
+  onSuccess: () => void;
 }
 
-export function ImportReceiptExcelModal({
-  open,
-  onOpenChange,
-  onSuccess,
-  branches,
-  userBranchId,
-  isAdmin,
-}: ImportReceiptExcelModalProps) {
-  const busyRef = React.useRef(false);
-  const inputId = React.useId();
-  const [file, setFile] = React.useState<File | null>(null);
-  const [selectedBranchId, setSelectedBranchId] = React.useState<string | undefined>(
-    isAdmin ? undefined : userBranchId
-  );
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [result, setResult] = React.useState<any | null>(null);
-  const [step, setStep] = React.useState<"upload" | "processing" | "result">("upload");
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
+const money = (amount?: number | null) => amount == null ? "—" : formatCurrency(amount);
+const PAGE_SIZE = 12;
+const numberFormat = new Intl.NumberFormat("vi-VN");
 
-  React.useEffect(() => {
-    if (open) {
-      handleReset();
-      setSelectedBranchId(userBranchId);
-    }
-  }, [open, isAdmin, userBranchId]);
+export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props) {
+  const busy = useRef(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState<"reading" | "importing" | null>(null);
+  const [draft, setDraft] = useState<{ file: File; key: string; preview: ImportReceiptPreview } | null>(null);
+  const [applyPrices, setApplyPrices] = useState(true);
+  const [page, setPage] = useState(0);
+  const loading = status !== null;
 
-  const handleReset = () => {
-    setFile(null);
-    setResult(null);
-    setStep("upload");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+  const changeOpen = (next: boolean) => {
+    if (busy.current) return;
+    if (!next) {
+      setDraft(null);
     }
-    // Don't reset branch selection if admin
+    onOpenChange(next);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (!selectedFile) return;
-
-    if (!/\.(xlsx|xls|csv)$/i.test(selectedFile.name) || selectedFile.size === 0 || selectedFile.size > 5 * 1024 * 1024) {
-      toast.error("Chọn file .xlsx, .xls hoặc .csv có dữ liệu, dung lượng tối đa 5 MB");
-      e.target.value = "";
+  const selectFile = async (file?: File) => {
+    if (!file || busy.current) return;
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name) || !file.size || file.size > 5 * 1024 * 1024) {
+      toast.error("Chọn file .xlsx, .xls hoặc .csv có dữ liệu, tối đa 5 MB");
       return;
     }
-
-    setFile(selectedFile);
+    busy.current = true;
+    setStatus("reading");
+    setDraft(null);
+    setApplyPrices(true);
+    try {
+      const result = await importReceiptService.previewExcel(file);
+      if (!result.data) throw new Error("File chưa có dữ liệu nhập hàng");
+      setPage(0);
+      setDraft({ file, key: crypto.randomUUID(), preview: result.data });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể đọc file nhập hàng");
+    } finally {
+      busy.current = false;
+      setStatus(null);
+    }
   };
 
-  const handleDownloadTemplate = async () => {
+  const importStock = async () => {
+    if (!draft || draft.preview.validationErrors.length || busy.current) return;
+    busy.current = true;
+    setStatus("importing");
+    try {
+      const response = await importReceiptService.importExcel(draft.file, hasSalePrices && applyPrices, draft.key);
+      const warnings = response.data?.priceWarnings ?? [];
+      const code = response.data?.code;
+      const message = code ? `Đã nhập kho theo phiếu ${code}` : "Đã nhập kho";
+      if (warnings.length) {
+        toast.warning(message, { description: `Có ${warnings.length} lưu ý về giá bán. Xem chi tiết trong phiếu nhập.` });
+      } else {
+        toast.success(message);
+      }
+      setDraft(null);
+      onOpenChange(false);
+      onSuccess();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể nhập kho");
+    } finally {
+      busy.current = false;
+      setStatus(null);
+    }
+  };
+
+  const downloadTemplate = async () => {
     try {
       exportService.downloadBlob(await exportService.downloadTemplate(), "mau-nhap-kho.xlsx");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể tải file mẫu");
+    } catch {
+      toast.error("Không thể tải file mẫu");
     }
   };
 
-  const handleImport = async () => {
-    if (!file || busyRef.current) return;
-    
-    if (!selectedBranchId) {
-      toast.error("Vui lòng chọn chi nhánh nhập hàng");
-      return;
-    }
-
-    try {
-      busyRef.current = true;
-      setIsLoading(true);
-      setStep("processing");
-      
-      const response = await importReceiptService.importExcel(
-        file, 
-        isAdmin ? selectedBranchId : undefined
-      );
-      
-      setResult(response.data);
-      setStep("result");
-      if (response.data?.stats?.warnings?.length || response.data?.stats?.errors?.length) {
-        toast.warning("Đã nhập kho với một số dòng lỗi. Vui lòng xem chi tiết.");
-      } else {
-        toast.success("Tạo phiếu nhập và cập nhật tồn kho thành công!");
-      }
-      onSuccess?.();
-    } catch (error: any) {
-      console.error("Import error:", error);
-      toast.error(error.message || "Lỗi khi import phiếu nhập");
-      setStep("upload");
-    } finally {
-      busyRef.current = false;
-      setIsLoading(false);
-    }
-  };
+  const preview = draft?.preview;
+  const totalRows = preview?.items.length ?? 0;
+  const start = page * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, totalRows);
+  const hasSalePrices = preview?.items.some(item => item.salePrice != null) ?? false;
+  const errors = preview?.validationErrors ?? [];
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => { if (!busyRef.current) onOpenChange(nextOpen); }}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" showCloseButton={!isLoading}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileSpreadsheet className="h-5 w-5 text-green-700" />
-            Nhập kho bằng Excel
-          </DialogTitle>
-          <DialogDescription>
-            Tạo phiếu nhập hàng và cập nhật tồn kho tự động từ file Excel
-          </DialogDescription>
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogContent
+        className="flex max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:p-0"
+        showCloseButton={!loading}
+      >
+        <DialogHeader className="shrink-0 border-b px-4 py-4 pr-12 text-left sm:px-6 sm:pr-14">
+          <DialogTitle>Tạo phiếu nhập từ Excel</DialogTitle>
+          <DialogDescription>Kiểm tra số lượng và giá nhập. Bấm Nhập kho để ghi nhận hàng ngay.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
-          {step === "upload" && (
-            <div className="space-y-4">
-              {/* Branch Selection (Admin only) */}
-              {isAdmin && (
-                <div className="space-y-2">
-                  <Label>Chi nhánh nhập hàng <span className="text-destructive">*</span></Label>
-                  <Select
-                    value={selectedBranchId}
-                    onValueChange={setSelectedBranchId}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Chọn chi nhánh..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {branches.map((b) => (
-                        <SelectItem key={b._id} value={b._id}>
-                          {b.branchName}  
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* File Upload Area */}
-              <div className="space-y-2">
-                <Label>File Excel dữ liệu</Label>
-                {!file ? (
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center hover:bg-muted/50 transition-colors">
-                    <Input
-                      ref={fileInputRef}
-                      id={inputId}
-                      type="file"
-                      accept=".xlsx,.xls,.csv"
-                      onChange={handleFileChange}
-                      disabled={isLoading}
-                      className="hidden"
-                    />
-                    <label
-                      htmlFor={inputId}
-                      className="cursor-pointer flex flex-col items-center gap-2"
-                    >
-                      <Upload className="h-10 w-10 text-muted-foreground" />
-                      <div>
-                        <p className="font-medium text-primary">
-                          Nhấn để chọn file
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Hỗ trợ: .xlsx, .xls, .csv (tối đa 5 MB)
-                        </p>
-                      </div>
-                    </label>
-                  </div>
-                ) : (
-                  <div className="border rounded-lg p-4 bg-muted/20 relative group">
-                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
-                        <FileSpreadsheet className="h-6 w-6 text-green-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate" title={file.name}>{file.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {file.size < 1024 * 1024 
-                            ? `${(file.size / 1024).toFixed(2)} KB` 
-                            : `${(file.size / (1024 * 1024)).toFixed(2)} MB`}
-                        </p>
-                      </div>
-                      <Button
-                        variant="ghost" 
-                        size="icon"
-                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          setFile(null);
-                          if (fileInputRef.current) fileInputRef.current.value = "";
-                        }}
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Guide Alert */}
-              <Alert className="bg-blue-50 text-blue-900 border-blue-200">
-                <AlertCircle className="h-4 w-4 text-blue-600" />
-                <AlertDescription className="block text-xs">
-                  <strong>Quy tắc Import:</strong>
-                  <ul className="list-disc list-inside mt-1 space-y-1">
-                    <li>File cần có các cột: <strong>Nhóm hàng</strong>, <strong>Tên hàng</strong>, <strong>Tồn kho</strong> (hoặc Số lượng), <strong>Giá vốn</strong>.</li>
-                    <li>Nếu có cột <strong>Mã vạch</strong>, hệ thống ưu tiên check trùng theo mã vạch.</li>
-                    <li>Nếu chưa có sản phẩm, hệ thống sẽ <strong>tự động tạo mới</strong> (cần cột Giá bán, Hình ảnh nếu có).</li>
-                    <li>Phiếu nhập tạo ra sẽ ở trạng thái <strong>Hoàn tất</strong>, tồn kho được cập nhật ngay.</li>
-                  </ul>
-                </AlertDescription>
-              </Alert>
-
-              <div className="flex flex-wrap justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={handleDownloadTemplate}>Tải file mẫu</Button>
-                <Button variant="outline" onClick={() => onOpenChange(false)}>
-                  Hủy
-                </Button>
-                <Button onClick={handleImport} disabled={isLoading || !file || !selectedBranchId}>
-                  Tiến hành Import
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {step === "processing" && (
-            <div className="py-12 text-center space-y-4">
-              <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
-              <div>
-                <h3 className="text-lg font-semibold">Đang xử lý dữ liệu...</h3>
-                <p className="text-muted-foreground">Vui lòng không đóng cửa sổ này.</p>
-              </div>
-            </div>
-          )}
-
-          {step === "result" && result && (
-            <div className="space-y-6">
-              <div className="text-center space-y-2">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-2">
-                  <CheckCircle2 className="h-6 w-6 text-green-600" />
-                </div>
-                <h3 className="text-xl font-bold text-green-700">Import Thành Công!</h3>
-                <p className="text-muted-foreground">
-                  Đã tạo phiếu nhập <strong>{result.receipt?.code}</strong>
+        <div className="min-h-0 overflow-y-auto px-4 py-4 sm:px-6" aria-busy={loading}>
+          <input
+            ref={fileInput}
+            aria-label="File nhập hàng"
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            disabled={loading}
+            hidden
+            onChange={event => {
+              void selectFile(event.currentTarget.files?.[0]);
+              event.currentTarget.value = "";
+            }}
+          />
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/25 p-3 sm:flex-nowrap">
+            <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-auto">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-background text-primary">
+                <FileSpreadsheet aria-hidden="true" className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium" title={draft?.file.name}>
+                  {draft?.file.name ?? "Chưa chọn tệp nhập hàng"}
+                </p>
+                <p className="text-xs text-muted-foreground" role="status">
+                  {status === "reading" ? "Đang đọc tệp…" : ".xlsx, .xls hoặc .csv · Tối đa 5 MB"}
                 </p>
               </div>
+            </div>
+            <Button size="sm" variant="outline" disabled={loading} onClick={() => fileInput.current?.click()}>
+              {status === "reading" ? <Loader2 className="animate-spin" /> : <Upload />}
+              {draft ? "Đổi tệp" : "Chọn tệp"}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={loading} onClick={downloadTemplate}>
+              <Download /> Tải mẫu
+            </Button>
+          </div>
 
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="border rounded-lg p-3 bg-muted/40">
-                  <p className="text-xs text-muted-foreground">Sản phẩm trong file</p>
-                  <p className="text-2xl font-bold">{result.stats?.totalItems}</p>
-                </div>
-                <div className="border rounded-lg p-3 bg-green-50 border-green-100">
-                  <p className="text-xs text-green-700">Sản phẩm mới tạo</p>
-                  <p className="text-2xl font-bold text-green-700">{result.stats?.createdProducts}</p>
-                </div>
-                <div className="border rounded-lg p-3 bg-blue-50 border-blue-100">
-                  <p className="text-xs text-blue-700">Tổng tiền nhập</p>
-                  <p className="text-lg font-bold text-blue-700">
-                    {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(result.stats?.totalAmount || 0)}
-                  </p>
-                </div>
-                <div className="border rounded-lg p-3 bg-orange-50 border-orange-100">
-                  <p className="text-xs text-orange-700">Cảnh báo/Lỗi dòng</p>
-                  <p className="text-2xl font-bold text-orange-700">{(result.stats?.warnings?.length || 0) + (result.stats?.errors?.length || 0)}</p>
-                </div>
-              </div>
+          {preview && (
+            <section className="mt-4 space-y-3" aria-label="Xem trước phiếu nhập">
+              <dl className="grid grid-cols-2 divide-x divide-y rounded-lg border text-sm sm:grid-cols-3 sm:divide-y-0 [&>div]:px-3 [&>div]:py-2.5">
+                <div><dt className="text-xs text-muted-foreground">Dòng hàng</dt><dd className="font-semibold tabular-nums">{numberFormat.format(preview.total)}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Tổng số lượng</dt><dd className="font-semibold tabular-nums">{numberFormat.format(preview.totalQuantity)}</dd></div>
+                <div className="col-span-2 !border-l-0 sm:col-span-1 sm:!border-l"><dt className="text-xs text-muted-foreground">Tổng tiền nhập</dt><dd className="font-semibold text-primary tabular-nums">{money(preview.totalAmount)}</dd></div>
+              </dl>
 
-              {/* Warning Details */}
-              {(result.stats?.warnings?.length > 0 || result.stats?.errors?.length > 0) && (
-                <div className="border rounded-lg p-4 bg-orange-50/50">
-                  <h4 className="font-semibold text-orange-800 mb-2 text-sm">Chi tiết cảnh báo:</h4>
-                  <ul className="max-h-32 overflow-y-auto list-disc list-inside text-xs text-orange-700 space-y-1">
-                    {[...(result.stats?.warnings || []), ...(result.stats?.errors || [])].map((w: string, idx: number) => (
-                      <li key={idx}>{w}</li>
-                    ))}
+              {errors.length > 0 && (
+                <div role="alert" className="rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-sm text-destructive">
+                  <p className="font-semibold">{numberFormat.format(errors.length)} lỗi cần sửa trong tệp</p>
+                  <ul className="mt-1 max-h-28 list-disc space-y-1 overflow-y-auto break-words pl-5">
+                    {errors.map((error, index) => <li key={index}>{error}</li>)}
                   </ul>
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={handleReset}>
-                  Import tiếp
-                </Button>
-                <Button onClick={() => onOpenChange(false)}>
-                  Đóng
-                </Button>
+              <div className="rounded-lg border">
+                {totalRows > PAGE_SIZE && (
+                  <nav aria-label="Phân trang dữ liệu nhập" className="flex items-center justify-between gap-2 border-b px-2 py-2 sm:px-3">
+                    <p aria-live="polite" className="text-xs text-muted-foreground">Dòng {numberFormat.format(start + 1)}–{numberFormat.format(end)} / {numberFormat.format(totalRows)}</p>
+                    <div className="flex items-center gap-1">
+                      <Button size="icon-sm" variant="outline" aria-label="Trang trước" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeft /></Button>
+                      <Button size="icon-sm" variant="outline" aria-label="Trang sau" disabled={end === totalRows} onClick={() => setPage(page + 1)}><ChevronRight /></Button>
+                    </div>
+                  </nav>
+                )}
+                <Table className="table-fixed text-xs sm:text-sm">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col" className="min-w-0 whitespace-normal px-2 normal-case tracking-normal sm:px-3">Sản phẩm</TableHead>
+                      <TableHead scope="col" className="w-[12%] whitespace-normal px-1 text-right normal-case tracking-normal sm:w-[12%] sm:px-3"><span className="sm:hidden" aria-hidden="true">SL</span><span className="sr-only sm:not-sr-only">Số lượng</span></TableHead>
+                      <TableHead scope="col" className="w-[23%] whitespace-normal px-1 text-right normal-case tracking-normal sm:w-[18%] sm:px-3">Giá nhập</TableHead>
+                      {hasSalePrices && <TableHead scope="col" className="w-[26%] whitespace-normal px-2 text-right normal-case tracking-normal sm:w-[24%] sm:px-3">Giá bán trong tệp</TableHead>}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {preview.items.slice(start, end).map(item => (
+                      <TableRow key={item.row}>
+                        <TableCell className="whitespace-normal px-2 py-2 align-top sm:px-3">
+                          <p className="font-medium [overflow-wrap:anywhere]">{item.name || "—"}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">{item.barcode || `Dòng ${item.row}`}</p>
+                        </TableCell>
+                        <TableCell className="whitespace-normal px-1 py-2 text-right align-top tabular-nums [overflow-wrap:anywhere] sm:px-3">{item.quantity == null ? "—" : numberFormat.format(item.quantity)}</TableCell>
+                        <TableCell className="whitespace-normal px-1 py-2 text-right align-top tabular-nums [overflow-wrap:anywhere] sm:px-3">{money(item.importPrice)}</TableCell>
+                        {hasSalePrices && (
+                          <TableCell className="whitespace-normal px-2 py-2 text-right align-top tabular-nums [overflow-wrap:anywhere] sm:px-3">
+                            <p className="font-medium">{item.salePrice == null ? "Giữ nguyên" : money(item.salePrice)}</p>
+                            {item.salePrice != null && item.salePrice !== item.currentPrice && (
+                              <p className="mt-0.5 text-muted-foreground">Hiện tại {money(item.currentPrice)}</p>
+                            )}
+                            {item.salePrice != null && item.projectedAvgCost != null && item.salePrice < item.projectedAvgCost && (
+                              <p className="mt-0.5 text-amber-700 dark:text-amber-400">
+                                Dưới vốn dự kiến <span className="inline-block">{money(Math.round(item.projectedAvgCost))}</span>
+                              </p>
+                            )}
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
+            </section>
+          )}
+        </div>
+
+        <div className="flex shrink-0 flex-col gap-3 border-t bg-background px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          {hasSalePrices && (
+            <div className="min-w-0 space-y-1">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <Checkbox disabled={loading} checked={applyPrices} aria-describedby="excel-sale-price-help" onCheckedChange={value => setApplyPrices(value === true)} />
+                Áp dụng giá bán trong tệp khi nhập kho
+              </label>
+              <p id="excel-sale-price-help" className="pl-6 text-xs text-muted-foreground">
+                {applyPrices ? "Giá trong tệp sẽ cập nhật cho chi nhánh. Ô trống giữ giá hiện tại." : "Giữ giá bán hiện tại của chi nhánh."}
+              </p>
             </div>
           )}
+          <div className="flex flex-wrap justify-end gap-2 sm:ml-auto sm:shrink-0">
+            <Button variant="outline" disabled={loading} onClick={() => changeOpen(false)}>Đóng</Button>
+            <Button disabled={loading || totalRows === 0 || errors.length > 0} onClick={importStock}>
+              {status === "importing" && <Loader2 className="animate-spin" />}
+              {status === "importing" ? "Đang nhập kho…" : "Nhập kho"}
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

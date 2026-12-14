@@ -5,12 +5,12 @@ import { authMiddleware, authorize } from "../../middlewares/authMiddleware.js";
 
 const Router = express.Router();
 
-// Only authenticated admin/manager can upload product images
+// Only Admin can upload product catalog images
 Router.use(authMiddleware);
 
 Router.post(
   "/image",
-  authorize("admin", "manager"),
+  authorize("admin"),
   uploadMiddleware.single("image"),
   uploadController.uploadImage
 );

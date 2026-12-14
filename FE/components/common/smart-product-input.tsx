@@ -233,7 +233,9 @@ export function SmartProductInput({
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{product.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {product.barcode || "Không có mã"} • {product.stock === 0 ? "Hết hàng" : product.stock != null ? `Tồn kho: ${product.stock} ${product.unit ?? ""}` : product.unit}
+                  {product.barcode || "Không có mã"} • {product.inStock != null
+                    ? (product.inStock ? "Còn hàng" : "Hết hàng")
+                    : product.stock === 0 ? "Hết hàng" : product.stock != null ? `Tồn kho: ${product.stock} ${product.unit ?? ""}` : product.unit}
                 </p>
               </div>
               <div className="text-right">

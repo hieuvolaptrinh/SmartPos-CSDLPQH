@@ -1,7 +1,10 @@
+import { ImportReceipt } from "../models/importReceiptModel.js";
 import { BranchProduct } from "../models/branchProductModel.js";
 import { Branch } from "../models/branchModel.js";
 import { Product } from "../models/productModel.js";
 import { StockAdjustment, ADJUSTMENT_REASONS } from "../models/stockAdjustmentModel.js";
+import { StockMovement } from "../models/stockMovementModel.js";
+import { PriceHistory } from "../models/priceHistoryModel.js";
 import ApiError from "../utils/apiError.js";
 import { inventoryValue } from "../utils/fifoInventory.js";
 import {
@@ -20,7 +23,7 @@ const getStats = async (branchId) => {
 const getByBranch = async (branchId, options = {}, user = null) => {
   try {
     if (!branchId || branchId.trim() === "") {
-      throw new ApiError(400, "Branch ID is required!");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
 
     // Defense-in-depth: Validate branch access
@@ -39,7 +42,7 @@ const getByBranch = async (branchId, options = {}, user = null) => {
 const getByProduct = async (productId, user = null) => {
   try {
     if (!productId || productId.trim() === "") {
-      throw new ApiError(400, "Product ID is required!");
+      throw new ApiError(400, "Thiếu mã sản phẩm");
     }
     await Product.findProductById(productId);
     const stocks = await BranchProduct.findByProduct(productId);
@@ -72,7 +75,7 @@ const getStock = async (branchId, productId) => {
 const setMinStock = async (branchId, productId, minStock) => {
   try {
     if (minStock < 0) {
-      throw new ApiError(400, "Min stock cannot be negative");
+      throw new ApiError(400, "Định mức tồn tối thiểu không được âm");
     }
     return await BranchProduct.setMinStock(branchId, productId, minStock);
   } catch (error) {
@@ -83,7 +86,7 @@ const setMinStock = async (branchId, productId, minStock) => {
 const getLowStock = async (branchId, user = null) => {
   try {
     if (!branchId || branchId.trim() === "") {
-      throw new ApiError(400, "Branch ID is required!");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
 
     // Defense-in-depth: Validate branch access
@@ -100,10 +103,10 @@ const getLowStock = async (branchId, user = null) => {
 const getByBarcode = async (branchId, barcode, user = null) => {
   try {
     if (!branchId || branchId.trim() === "") {
-      throw new ApiError(400, "Branch ID is required!");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
     if (!barcode || barcode.trim() === "") {
-      throw new ApiError(400, "Barcode is required!");
+      throw new ApiError(400, "Vui lòng nhập mã vạch");
     }
 
     // Defense-in-depth: Validate branch access
@@ -169,7 +172,7 @@ const create = async (data, user = null) => {
     }
 
     if (!branchId || !items || items.length === 0) {
-      throw new ApiError(400, "Branch and items are required");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh và danh sách sản phẩm");
     }
 
     // Defense-in-depth: Validate branch access & referential integrity
@@ -240,7 +243,7 @@ const createProductWithStock = async (data, user = null) => {
     }
 
     if (!name || !categoryId || !unit) {
-      throw new ApiError(400, "Product name, category and unit are required");
+      throw new ApiError(400, "Vui lòng nhập đầy đủ tên sản phẩm, danh mục và đơn vị tính");
     }
 
     const parsedStock = Number(stock ?? 0);
@@ -333,79 +336,81 @@ const createProductWithStock = async (data, user = null) => {
   }
 };
 
-const update = async (id, data, user = null) => {
-  try {
-    // First, find the document to check branch access
-    const branchProduct = await BranchProduct.findOne({ "products._id": id });
-    if (!branchProduct) throw new Error("Stock record not found");
+const update = async (id, data, user) => {
+  const inventory = await BranchProduct.findOne({ branchId: user.branchId, "products._id": id });
+  if (!inventory) throw new ApiError(404, "Không tìm thấy bản ghi tồn kho");
+  validateBranchAccess(user, inventory.branchId, "update stock");
 
-    // Defense-in-depth: Validate branch access if user provided
-    if (user) {
-      validateBranchAccess(user, branchProduct.branchId, "update stock for");
-    }
-
-    // Prepare update fields
-    const updateFields = {};
-    if (data.stock !== undefined && data.openingLots !== undefined) {
-      throw new ApiError(400, "Vui lòng điều chỉnh số lượng và đối soát lô đầu kỳ bằng hai yêu cầu riêng");
-    }
-    if (data.stock !== undefined) {
-      const item = branchProduct.products.id(id);
-      const previousStock = item.stock ?? 0;
-      const newStock = Number(data.stock);
-      await BranchProduct.adjustStock(branchProduct.branchId, item.productId, data.stock, data.lastImportPrice);
-
-      // Record stock adjustment audit log when stock quantity actually changes
-      if (Number.isFinite(newStock) && newStock !== previousStock && (user?.userId || user?._id)) {
-        const productDoc = await Product.findById(item.productId).select("name barcode").lean();
-        const reason = ADJUSTMENT_REASONS.includes(data.adjustmentReason)
-          ? data.adjustmentReason
-          : "stocktake";
-        await StockAdjustment.create({
-          branchId: branchProduct.branchId,
-          productId: item.productId,
-          productName: productDoc?.name || "",
-          productCode: item.productCode || productDoc?.barcode || "",
-          previousStock,
-          newStock,
-          difference: newStock - previousStock,
-          reason,
-          note: typeof data.adjustmentNote === "string" ? data.adjustmentNote.trim() : "",
-          adjustedBy: user.userId || user._id,
-        });
-      }
-    }
-    if (data.openingLots !== undefined) {
-      const item = branchProduct.products.id(id);
-      await BranchProduct.reconcileOpeningLots(branchProduct.branchId, item.productId, data.openingLots);
-    }
-    if (data.minStock !== undefined)
-      updateFields["products.$.minStock"] = data.minStock;
-    if (data.salePrice !== undefined)
-      updateFields["products.$.salePrice"] = data.salePrice;
-    if (data.lastImportPrice !== undefined)
-      updateFields["products.$.lastImportPrice"] = data.lastImportPrice;
-    if (data.productCode !== undefined)
-      updateFields["products.$.productCode"] = data.productCode;
-    if (data.note !== undefined) updateFields["products.$.note"] = data.note;
-
-    // Update single item by sub-document ID
-    const result = await BranchProduct.findOneAndUpdate(
-      { "products._id": id },
-      { $set: updateFields },
-      { new: true, runValidators: true },
-    );
-    return result;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw new Error(error.message || error);
+  const item = inventory.products.id(id);
+  if (data.stock !== undefined && data.openingLots !== undefined) {
+    throw new ApiError(400, "Vui lòng điều chỉnh số lượng và đối soát lô đầu kỳ riêng");
   }
+  if (data.salePrice !== undefined || data.lastImportPrice !== undefined || data.productCode !== undefined) {
+    throw new ApiError(400, "Dùng chức năng đặt giá bán hoặc lập phiếu nhập để cập nhật giá");
+  }
+  if (data.openingLots !== undefined) {
+    return BranchProduct.reconcileOpeningLots(inventory.branchId, item.productId, data.openingLots);
+  }
+  if (data.stock === undefined) throw new ApiError(400, "Thiếu số lượng tồn kho thực tế");
+
+  const previousStock = item.stock;
+  const newStock = data.stock;
+  if (!Number.isInteger(newStock) || newStock < 0) throw new ApiError(400, "Tồn kho phải là số nguyên không âm");
+  if (data.expectedStock !== undefined && data.expectedStock !== previousStock) {
+    throw new ApiError(409, "Tồn kho đã thay đổi. Vui lòng tải lại trước khi điều chỉnh.");
+  }
+  if (previousStock === newStock) return inventory;
+
+  const reason = ADJUSTMENT_REASONS.includes(data.adjustmentReason) ? data.adjustmentReason : "stocktake";
+  const note = typeof data.adjustmentNote === "string" ? data.adjustmentNote.trim() : "";
+  if (note.length > 500) throw new ApiError(400, "Ghi chú tối đa 500 ký tự");
+  const sourceCode = typeof data.sourceReceiptCode === "string" ? data.sourceReceiptCode.trim() : "";
+  const source = sourceCode ? await ImportReceipt.findOne({
+    code: sourceCode,
+    branchId: inventory.branchId,
+    status: "completed",
+    "listProduct.productId": item.productId,
+  }, "_id code").lean() : null;
+  if (sourceCode && !source) throw new ApiError(400, "Mã phiếu nhập đã hoàn tất phải thuộc chi nhánh và có sản phẩm này");
+
+  const productDoc = await Product.findById(item.productId).select("name barcode").lean();
+  const result = await BranchProduct.adjustStock(inventory.branchId, item.productId, newStock, item.avgCost ?? undefined, previousStock);
+  const adjustment = {
+    branchId: inventory.branchId,
+    productId: item.productId,
+    productName: productDoc?.name || "",
+    productCode: item.productCode || productDoc?.barcode || "",
+    previousStock,
+    newStock,
+    difference: newStock - previousStock,
+    reason,
+    note,
+    sourceReceiptCode: source?.code,
+    adjustedBy: user.userId || user._id,
+  };
+  await StockAdjustment.create(adjustment);
+  await StockMovement.create({
+    branchId: adjustment.branchId,
+    productId: adjustment.productId,
+    productName: adjustment.productName,
+    productCode: adjustment.productCode,
+    type: "adjustment",
+    qty: adjustment.difference,
+    previousStock,
+    newStock,
+    unitCost: item.avgCost ?? null,
+    refId: source?._id,
+    refCode: source?.code,
+    note,
+    createdBy: adjustment.adjustedBy,
+  });
+  return result;
 };
 
 const deleteStock = async (id) => {
   try {
     const branchProduct = await BranchProduct.findOne({ "products._id": id });
-    if (!branchProduct) throw new ApiError(404, "Stock record not found");
+    if (!branchProduct) throw new ApiError(404, "Không tìm thấy bản ghi tồn kho");
 
     const item = branchProduct.products.id(id);
     if (item && item.stock > 0) {
@@ -420,7 +425,7 @@ const deleteStock = async (id) => {
       { $pull: { products: { _id: id } } },
       { new: true },
     );
-    if (!result) throw new Error("Stock record not found");
+    if (!result) throw new Error("Không tìm thấy bản ghi tồn kho");
     return result;
   } catch (error) {
     if (error instanceof ApiError) throw error;
@@ -431,21 +436,21 @@ const deleteStock = async (id) => {
 const updateNote = async (id, note, user = null, branchId = null) => {
   try {
     // First, find the document to check branch access
-    const branchProduct = await BranchProduct.findOne({ "products._id": id });
-    if (!branchProduct) throw new Error("Stock record not found");
+    const branchProduct = await BranchProduct.findOne({ branchId: user?.branchId || branchId, "products._id": id });
+    if (!branchProduct) throw new Error("Không tìm thấy bản ghi tồn kho");
 
     // Defense-in-depth: Validate branch access
     if (user) {
       // Admin: phải truyền branchId và branchId phải khớp với record
       if (user.role === "admin") {
         if (!branchId) {
-          throw new ApiError(400, "branchId is required for admin");
+          throw new ApiError(400, "Quản trị viên cần chọn chi nhánh cho thao tác này");
         }
         // Validate branchId khớp với record
         if (branchId.toString() !== branchProduct.branchId.toString()) {
           throw new ApiError(
             400,
-            "branchId does not match the stock record's branch",
+            "Chi nhánh không khớp với bản ghi tồn kho",
           );
         }
       } else {
@@ -454,74 +459,90 @@ const updateNote = async (id, note, user = null, branchId = null) => {
       }
     }
 
-    return await BranchProduct.updateNote(id, note);
+    return await BranchProduct.updateNote(branchProduct.branchId, id, note);
   } catch (error) {
     throw new Error(error.message || error);
   }
 };
 
-const updateSalePrice = async (id, salePrice, user = null, branchId = null) => {
-  try {
-    if (salePrice < 0) {
-      throw new ApiError(400, "Sale price cannot be negative");
-    }
+const updateSalePrice = async (id, salePrice, user, branchId = null, expectedOldPrice) => {
+  const price = Number(salePrice);
+  if (!Number.isFinite(price) || price <= 0) throw new ApiError(400, "Giá bán phải là số lớn hơn 0");
+  if (user?.role !== "manager") throw new ApiError(403, "Chỉ quản lý chi nhánh được đặt giá bán");
 
-    // First, find the document to check branch access
-    const branchProduct = await BranchProduct.findOne({ "products._id": id });
-    if (!branchProduct) throw new Error("Stock record not found");
+  const inventory = await BranchProduct.findOne({ branchId: user?.branchId || branchId, "products._id": id });
+  if (!inventory) throw new ApiError(404, "Không tìm thấy bản ghi tồn kho");
+  validateBranchAccess(user, inventory.branchId, "update sale price");
 
-    // Defense-in-depth: Validate branch access
-    if (user) {
-      // Admin: phải truyền branchId và branchId phải khớp với record
-      if (user.role === "admin") {
-        if (!branchId) {
-          throw new ApiError(400, "branchId is required for admin");
-        }
-        // Validate branchId khớp với record
-        if (branchId.toString() !== branchProduct.branchId.toString()) {
-          throw new ApiError(
-            400,
-            "branchId does not match the stock record's branch",
-          );
-        }
-      } else {
-        // Staff: validate branch access bằng branchId của user
-        validateBranchAccess(
-          user,
-          branchProduct.branchId,
-          "update sale price for",
-        );
-      }
-    }
-
-    return await BranchProduct.updateSalePrice(id, salePrice);
-  } catch (error) {
-    throw new Error(error.message || error);
+  const item = inventory.products.id(id);
+  const oldPrice = item.salePrice ?? null;
+  if (expectedOldPrice !== undefined && expectedOldPrice !== oldPrice) {
+    if (price === oldPrice) return { record: inventory, warning: null };
+    throw new ApiError(409, "Giá bán đã thay đổi kể từ lúc tạo phiếu nhập");
   }
+  if (oldPrice === price) return { record: inventory, warning: null };
+
+  const avgCost = item.avgCost ?? 0;
+  const isBelowCost = avgCost > 0 && price < avgCost;
+  const updated = await BranchProduct.updateSalePrice(inventory.branchId, id, price, oldPrice);
+  if (!updated) throw new ApiError(409, "Giá bán vừa thay đổi. Vui lòng thử lại.");
+
+  try {
+    const product = await Product.findById(item.productId).select("name barcode").lean();
+    await PriceHistory.create({
+      branchId: inventory.branchId,
+      productId: item.productId,
+      productName: product?.name || "",
+      productCode: item.productCode || product?.barcode || "",
+      oldPrice,
+      newPrice: price,
+      avgCostAtChange: avgCost,
+      isBelowCost,
+      changedBy: user.userId || user._id,
+    });
+  } catch (error) {
+    await BranchProduct.updateSalePrice(inventory.branchId, id, oldPrice, price);
+    throw error;
+  }
+
+  const warning = isBelowCost
+    ? `Giá bán mới (${price.toLocaleString("vi-VN")}đ) thấp hơn giá vốn bình quân (${Math.round(avgCost).toLocaleString("vi-VN")}đ).`
+    : null;
+  return { record: updated, warning };
+};
+
+const setProductSalePrice = async (productId, salePrice, user) => {
+  if (user?.role !== "manager") throw new ApiError(403, "Chỉ quản lý chi nhánh được đặt giá bán");
+  if (!Number.isFinite(Number(salePrice)) || Number(salePrice) <= 0) {
+    throw new ApiError(400, "Giá bán phải là số lớn hơn 0");
+  }
+  const product = await Product.findProductById(productId);
+  const item = await BranchProduct.ensureProductInBranch(user.branchId, product);
+  return updateSalePrice(item._id, salePrice, user);
 };
 
 const updateMinStock = async (id, minStock, user = null, branchId = null) => {
   try {
     if (minStock < 0) {
-      throw new ApiError(400, "Min stock cannot be negative");
+      throw new ApiError(400, "Định mức tồn tối thiểu không được âm");
     }
 
     // First, find the document to check branch access
-    const branchProduct = await BranchProduct.findOne({ "products._id": id });
-    if (!branchProduct) throw new Error("Stock record not found");
+    const branchProduct = await BranchProduct.findOne({ branchId: user?.branchId || branchId, "products._id": id });
+    if (!branchProduct) throw new Error("Không tìm thấy bản ghi tồn kho");
 
     // Defense-in-depth: Validate branch access
     if (user) {
       // Admin: phải truyền branchId và branchId phải khớp với record
       if (user.role === "admin") {
         if (!branchId) {
-          throw new ApiError(400, "branchId is required for admin");
+          throw new ApiError(400, "Quản trị viên cần chọn chi nhánh cho thao tác này");
         }
         // Validate branchId khớp với record
         if (branchId.toString() !== branchProduct.branchId.toString()) {
           throw new ApiError(
             400,
-            "branchId does not match the stock record's branch",
+            "Chi nhánh không khớp với bản ghi tồn kho",
           );
         }
       } else {
@@ -534,7 +555,7 @@ const updateMinStock = async (id, minStock, user = null, branchId = null) => {
       }
     }
 
-    return await BranchProduct.updateMinStock(id, minStock);
+    return await BranchProduct.updateMinStock(branchProduct.branchId, id, minStock);
   } catch (error) {
     throw new Error(error.message || error);
   }
@@ -543,25 +564,25 @@ const updateMinStock = async (id, minStock, user = null, branchId = null) => {
 const updateStatus = async (id, status, user = null, branchId = null) => {
   try {
     if (!["active", "inactive"].includes(status)) {
-      throw new ApiError(400, "Invalid status value");
+      throw new ApiError(400, "Giá trị trạng thái không hợp lệ");
     }
 
     // First, find the document to check branch access
-    const branchProduct = await BranchProduct.findOne({ "products._id": id });
-    if (!branchProduct) throw new Error("Stock record not found");
+    const branchProduct = await BranchProduct.findOne({ branchId: user?.branchId || branchId, "products._id": id });
+    if (!branchProduct) throw new Error("Không tìm thấy bản ghi tồn kho");
 
     // Defense-in-depth: Validate branch access
     if (user) {
       // Admin: phải truyền branchId và branchId phải khớp với record
       if (user.role === "admin") {
         if (!branchId) {
-          throw new ApiError(400, "branchId is required for admin");
+          throw new ApiError(400, "Quản trị viên cần chọn chi nhánh cho thao tác này");
         }
         // Validate branchId khớp với record
         if (branchId.toString() !== branchProduct.branchId.toString()) {
           throw new ApiError(
             400,
-            "branchId does not match the stock record's branch",
+            "Chi nhánh không khớp với bản ghi tồn kho",
           );
         }
       } else {
@@ -574,7 +595,7 @@ const updateStatus = async (id, status, user = null, branchId = null) => {
       }
     }
 
-    return await BranchProduct.updateStatus(id, status);
+    return await BranchProduct.updateStatus(branchProduct.branchId, id, status);
   } catch (error) {
     throw new Error(error.message || error);
   }
@@ -585,11 +606,43 @@ const getAdjustments = async (options = {}, user = null) => {
     const queryOptions = { ...options };
     if (user && user.role !== "admin") {
       if (!user.branchId) {
-        throw new ApiError(403, "User does not belong to any branch");
+        throw new ApiError(403, "Tài khoản chưa được phân công chi nhánh");
       }
       queryOptions.branchId = user.branchId;
     }
     return await StockAdjustment.findPaginated(queryOptions);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new Error(error.message || error);
+  }
+};
+
+const getMovements = async (options = {}, user = null) => {
+  try {
+    const queryOptions = { ...options };
+    if (user && user.role !== "admin") {
+      if (!user.branchId) {
+        throw new ApiError(403, "Tài khoản chưa được phân công chi nhánh");
+      }
+      queryOptions.branchId = user.branchId;
+    }
+    return await StockMovement.findPaginated(queryOptions);
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new Error(error.message || error);
+  }
+};
+
+const getPriceHistory = async (options = {}, user = null) => {
+  try {
+    const queryOptions = { ...options };
+    if (user && user.role !== "admin") {
+      if (!user.branchId) {
+        throw new ApiError(403, "Tài khoản chưa được phân công chi nhánh");
+      }
+      queryOptions.branchId = user.branchId;
+    }
+    return await PriceHistory.findPaginated(queryOptions);
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
@@ -613,7 +666,10 @@ export const branchProductService = {
   deleteStock,
   updateNote,
   updateSalePrice,
+  setProductSalePrice,
   updateMinStock,
   updateStatus,
   getAdjustments,
+  getMovements,
+  getPriceHistory,
 };

@@ -86,6 +86,12 @@ const importReceiptSchema = new mongoose.Schema(
       enum: ["pending", "processing", "completed", "cancelled"],
       default: "pending",
     },
+    importKey: { type: String },
+    proposedPrices: {
+      type: [{ _id: false, productId: Schema.Types.ObjectId, salePrice: Number, oldPrice: Number }],
+      default: undefined,
+    },
+    priceWarnings: { type: [String], default: undefined },
     completedAt: { type: Date, default: null },
     cancelReason: {
       type: String,
@@ -125,6 +131,10 @@ const importReceiptSchema = new mongoose.Schema(
   }
 );
 
+importReceiptSchema.index({ branchId: 1, importKey: 1 }, {
+  unique: true,
+  partialFilterExpression: { importKey: { $type: "string" } },
+});
 importReceiptSchema.index({ branchId: 1 });
 importReceiptSchema.index({ createdBy: 1 });
 importReceiptSchema.index({ status: 1 });
@@ -339,7 +349,7 @@ importReceiptSchema.statics = {
       .populate("createdBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .lean();
-    if (!receipt) throw new Error("Import receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
     return receipt;
   },
 
@@ -390,7 +400,7 @@ importReceiptSchema.statics = {
       { status },
       { new: true, runValidators: true }
     );
-    if (!receipt) throw new Error("Import receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
     return receipt;
   },
 
@@ -430,13 +440,13 @@ importReceiptSchema.statics = {
       .populate("createdBy", "userName name")
       .populate("errorMarkedBy", "userName name");
 
-    if (!receipt) throw new Error("Import receipt not found");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
     return receipt;
   },
 
   async deleteErrorReceipt(id) {
     const receipt = await this.findOneAndDelete({ _id: id, isError: true });
-    if (!receipt) throw new Error("Error receipt not found or not an error receipt");
+    if (!receipt) throw new Error("Không tìm thấy phiếu nhập lỗi");
     return receipt;
   },
 };

@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "SmartPOS — API Documentation",
+    "description": "Collection được tạo từ route Express trong dự án CSDL-PHIQH. Chưa chạy nghiệm thu các request trong lần tạo tài liệu. Dùng environment Local, điền tài khoản của môi trường thử nghiệm rồi gửi login trước các request bảo vệ.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01. Kết nối và xác thực",
+      "item": [
+        {
+          "name": "Kiểm tra API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/status",
+            "description": "Endpoint công khai kiểm tra backend.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập và lưu access_token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{network}}/v1/auth/login",
+            "description": "Điền userName và password của môi trường thử nghiệm. Token trả ở trường access_token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"{{userName}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.access_token) pm.environment.set(\"access_token\", body.access_token);",
+                  "  const branch = body.data && body.data.user && body.data.user.branchId;",
+                  "  if (branch) pm.environment.set(\"branchId\", typeof branch === \"object\" ? branch._id : branch);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tài khoản hiện tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/auth/me",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Danh mục, sản phẩm và chi nhánh",
+      "item": [
+        {
+          "name": "Danh mục sản phẩm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/category",
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách sản phẩm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/product",
+            "description": ""
+          }
+        },
+        {
+          "name": "Tìm sản phẩm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/product/search?name=banh",
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách chi nhánh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/branch",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Kho và chứng từ",
+      "item": [
+        {
+          "name": "Tồn kho",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/stock",
+            "description": ""
+          }
+        },
+        {
+          "name": "Tồn kho một chi nhánh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/stock/branch/{{branchId}}",
+            "description": "Điền branchId hợp lệ; nhân viên chỉ dùng chi nhánh của mình."
+          }
+        },
+        {
+          "name": "Danh sách hóa đơn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/receipt",
+            "description": ""
+          }
+        },
+        {
+          "name": "Thống kê hóa đơn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/receipt/stats",
+            "description": ""
+          }
+        },
+        {
+          "name": "Danh sách phiếu nhập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/import-receipt",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Báo cáo Aggregation",
+      "item": [
+        {
+          "name": "Tổng quan tháng",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/dashboard/summary?period=month",
+            "description": ""
+          }
+        },
+        {
+          "name": "Doanh thu theo ngày",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/dashboard/daily-stats?period=month",
+            "description": ""
+          }
+        },
+        {
+          "name": "Sản phẩm bán chạy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/dashboard/top-products?period=month&limit=10",
+            "description": ""
+          }
+        },
+        {
+          "name": "Theo phương thức thanh toán",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/dashboard/payment-stats?period=month",
+            "description": ""
+          }
+        },
+        {
+          "name": "Doanh thu theo chi nhánh (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{network}}/v1/dashboard/revenue-by-branch?period=month",
+            "description": "Chỉ admin được gọi; manager/staff phải bị từ chối."
+          }
+        }
+      ]
+    }
+  ]
+}

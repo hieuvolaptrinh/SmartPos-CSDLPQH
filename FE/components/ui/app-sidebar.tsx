@@ -35,11 +35,12 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
       );
     }
     
-    // Staff: xem Trang quản lý (Dashboard theo chi nhánh), loại sản phẩm, sản phẩm, nhập hàng, hóa đơn; không xem quản lý user và chi nhánh
+    // Staff: xem Loại sản phẩm (chỉ xem), Sản phẩm chi nhánh (chỉ xem, ẩn giá vốn) và Hóa đơn / Bán hàng POS
     return navItems.navMain.filter(
       (item) =>
-        item.url !== ROUTES.USERS && 
-        item.url !== ROUTES.BRANCHES
+        item.url === ROUTES.INVOICES ||
+        item.url === ROUTES.PRODUCT_TYPES ||
+        item.url === ROUTES.PRODUCTS
     );
   }, [user]);
 

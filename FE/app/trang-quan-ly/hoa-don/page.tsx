@@ -91,6 +91,8 @@ export default function Page() {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const isManager = user?.role === "manager";
+  const isStaff = user?.role === "staff";
+  const canSellPOS = isManager || isStaff;
   const isMobile = useIsMobile();
 
   // Use custom hooks
@@ -116,7 +118,7 @@ export default function Page() {
   });
 
   const { stats } = useStats<ReceiptStats>({
-    fetchFn: () =>
+    fetchFn: () => isStaff || !user ? Promise.resolve({ data: undefined }) :
       receiptService.getStats(
         isAdmin ? filters.branchId : user?.branchId,
         filters.period,
@@ -129,6 +131,7 @@ export default function Page() {
       filters.startDate,
       filters.endDate,
       isAdmin,
+      isStaff,
       user?.branchId,
     ],
   });
@@ -233,6 +236,7 @@ export default function Page() {
 
   // Fetch error count on mount
   React.useEffect(() => {
+    if (!user || isStaff) return;
     const fetchErrorCount = async () => {
       try {
         const response = await receiptService.getErrors({
@@ -252,7 +256,7 @@ export default function Page() {
       }
     };
     fetchErrorCount();
-  }, [isAdmin, filters.branchId]);
+  }, [isAdmin, isStaff, user, filters.branchId]);
 
   // Fetch error receipts when tab changes
   React.useEffect(() => {
@@ -598,7 +602,7 @@ export default function Page() {
                   In hóa đơn
                 </DropdownMenuItem>
                 {/* Trả hàng một phần / toàn bộ (Admin & Manager) */}
-                {(isAdmin || isManager) &&
+                {(isManager) &&
                   row.original.status === "completed" &&
                   !row.original.isError &&
                   row.original.returnStatus !== "full" && (
@@ -616,8 +620,8 @@ export default function Page() {
                     </>
                   )}
                 {/* Chỉ admin và manager mới có quyền đánh dấu lỗi khi hóa đơn chưa bị hủy và chưa lỗi */}
-                {(isAdmin || isManager) &&
-                  row.original.status !== "cancelled" &&
+                {(isManager) &&
+                  row.original.status === "pending" &&
                   !row.original.isError && (
                     <>
                       <DropdownMenuSeparator />
@@ -631,7 +635,7 @@ export default function Page() {
                     </>
                   )}
                 {/* Chỉ admin và manager mới có quyền xóa */}
-                {(isAdmin || isManager) && (
+                {isManager && (row.original.isError || row.original.status === "cancelled") && (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -649,7 +653,7 @@ export default function Page() {
         },
       },
     ],
-    [branches, isAdmin, filters.branchId] // eslint-disable-line react-hooks/exhaustive-deps
+    [branches, isAdmin, isManager, filters.branchId] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Handle date range filter change
@@ -724,7 +728,7 @@ export default function Page() {
           Quản lý hóa đơn
         </h1>
         <div className="flex gap-2 w-full sm:w-auto">
-          {(isAdmin || isManager) && (
+          {(isManager) && (
             <Button
               variant="outline"
               onClick={handleDeleteByMonth}
@@ -735,18 +739,20 @@ export default function Page() {
               <span className="sm:hidden">Xóa tháng</span>
             </Button>
           )}
-          <Button 
-            onClick={() => router.push("/trang-quan-ly/hoa-don/tao-moi")} 
-            className="flex-1 sm:flex-none"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            <span className="hidden sm:inline">Tạo hóa đơn</span>
-            <span className="sm:hidden">Tạo mới</span>
-          </Button>
+          {canSellPOS && (
+            <Button 
+              onClick={() => router.push("/trang-quan-ly/hoa-don/tao-moi")} 
+              className="flex-1 sm:flex-none"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              <span className="hidden sm:inline">Tạo hóa đơn</span>
+              <span className="sm:hidden">Tạo mới</span>
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Stats Cards */}
+      {!isStaff && <>
       <div className={cn(
         "grid grid-cols-2 lg:grid-cols-4",
         isMobile ? "gap-2" : "gap-3 sm:gap-4"
@@ -795,6 +801,8 @@ export default function Page() {
         cardAmount={stats?.cardAmount}
       />
 
+      </>}
+
       {/* Tabs for Normal and Error Receipts */}
       <Tabs
         value={activeTab}
@@ -807,14 +815,14 @@ export default function Page() {
             <span className="sm:hidden">Tất cả</span>
             <Badge variant="secondary">{pagination.total}</Badge>
           </TabsTrigger>
-          <TabsTrigger value="errors" className="gap-2 flex-1 sm:flex-none text-xs sm:text-sm">
+          {!isStaff && <TabsTrigger value="errors" className="gap-2 flex-1 sm:flex-none text-xs sm:text-sm">
             <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Hóa đơn lỗi</span>
             <span className="sm:hidden">Lỗi</span>
             {errorPagination.total > 0 && (
               <Badge variant="destructive">{errorPagination.total}</Badge>
             )}
-          </TabsTrigger>
+          </TabsTrigger>}
         </TabsList>
 
         <TabsContent value="all" className="flex-1">
@@ -833,7 +841,7 @@ export default function Page() {
             bulkActionIcon="printer"
             onSelectionChange={setSelectedRows}
             additionalBulkActions={
-              isAdmin || isManager
+              isManager
                 ? [
                     {
                       label: "Xóa hóa đơn đã chọn",

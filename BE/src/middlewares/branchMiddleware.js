@@ -17,7 +17,7 @@ export const checkBranchAccess = (req, res, next) => {
 
     // Manager and Staff must have a branch
     if (!userBranchId) {
-      return next(new ApiError(403, "User does not belong to any branch"));
+      return next(new ApiError(403, "Tài khoản chưa được phân công chi nhánh"));
     }
 
     // If no branch specified in request, allow (will use user's branch from injection)
@@ -35,7 +35,7 @@ export const checkBranchAccess = (req, res, next) => {
     for (const branchId of providedBranchIds) {
       if (userBranchId.toString() !== branchId.toString()) {
         return next(
-          new ApiError(403, "You do not have access to this branch")
+          new ApiError(403, "Bạn không có quyền truy cập chi nhánh này")
         );
       }
     }
@@ -60,7 +60,7 @@ export const injectUserBranch = (options = {}) => {
       if (role === "admin") {
         if (requireBranchForWrite && isWriteOperation && !req.body?.branchId) {
           return next(
-            new ApiError(400, "branchId is required for this operation")
+            new ApiError(400, "Vui lòng chọn chi nhánh cho thao tác này")
           );
         }
         // GET: Admin có thể xem tất cả hoặc filter theo branchId
@@ -70,7 +70,7 @@ export const injectUserBranch = (options = {}) => {
       // Manager and Staff: Kiểm tra user có branchId không
       if (!userBranchId) {
         return next(
-          new ApiError(403, "User does not belong to any branch")
+          new ApiError(403, "Tài khoản chưa được phân công chi nhánh")
         );
       }
 
@@ -79,11 +79,6 @@ export const injectUserBranch = (options = {}) => {
         req.body.branchId = userBranchId;
       }
       
-      // Inject vào query (cho GET)
-      if (!req.query.branchId) {
-        req.query.branchId = userBranchId;
-      }
-
       // Kiểm tra TẤT CẢ nguồn branchId được truyền lên (params, body, query) để tránh bypass bằng short-circuit
       const explicitBranchIds = [
         req.params.branchId,
@@ -94,7 +89,7 @@ export const injectUserBranch = (options = {}) => {
       for (const explicitBranchId of explicitBranchIds) {
         if (explicitBranchId.toString() !== userBranchId.toString()) {
           return next(
-            new ApiError(403, "Forbidden: You can only access your own branch")
+            new ApiError(403, "Bạn chỉ có quyền truy cập dữ liệu của chi nhánh mình")
           );
         }
       }
@@ -123,7 +118,7 @@ export const validateRecordBranchAccess = (getRecordBranchId) => {
 
       // Manager and Staff must have a branch
       if (!userBranchId) {
-        return next(new ApiError(403, "User does not belong to any branch"));
+        return next(new ApiError(403, "Tài khoản chưa được phân công chi nhánh"));
       }
 
       // Get the record's branchId
@@ -140,16 +135,19 @@ export const validateRecordBranchAccess = (getRecordBranchId) => {
         : recordBranchId.toString();
         
       if (recordBranchIdStr !== userBranchId.toString()) {
-        return next(new ApiError(403, "You do not have access to this record"));
+        return next(new ApiError(403, "Bạn không có quyền truy cập dữ liệu này"));
       }
 
       next();
     } catch (error) {
       // If record not found, let controller handle it
-      if (error.message?.includes("not found")) {
+      if (error.message?.includes("not found") || error.message?.includes("Không tìm thấy")) {
         return next();
       }
       next(error);
     }
   };
 };
+
+export const scopedBranchId = (req) =>
+  req.user.role === "admin" ? req.query.branchId : req.user.branchId;

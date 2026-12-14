@@ -10,6 +10,7 @@ export interface Product {
   currentSalePrice: number;
   salePrice?: number; // Giá bán theo chi nhánh (nếu có branchId)
   stock?: number; // Tồn kho theo chi nhánh (nếu có branchId)
+  inStock?: boolean;
   lastImportPrice?: number; // Giá nhập gần nhất (từ BranchProduct nếu có branchId)
   status: "active" | "inactive";
   desc?: string;

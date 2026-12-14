@@ -126,7 +126,7 @@ branchSchema.statics = {
       ? { _id: id }
       : { _id: id, isDeleted: { $ne: true } };
     const branch = await this.findOne(filter).lean();
-    if (!branch) throw new Error("Branch not found");
+    if (!branch) throw new Error("Không tìm thấy chi nhánh");
     return branch;
   },
 
@@ -145,7 +145,7 @@ branchSchema.statics = {
       data,
       { new: true, runValidators: true }
     );
-    if (!branch) throw new Error("Branch not found");
+    if (!branch) throw new Error("Không tìm thấy chi nhánh");
     return branch;
   },
 
@@ -156,7 +156,7 @@ branchSchema.statics = {
       { isDeleted: true, deletedAt: new Date() },
       { new: true }
     );
-    if (!branch) throw new Error("Branch not found");
+    if (!branch) throw new Error("Không tìm thấy chi nhánh");
     return branch;
   },
 
@@ -176,14 +176,14 @@ branchSchema.statics = {
       { isDeleted: false, deletedAt: null },
       { new: true }
     );
-    if (!branch) throw new Error("Branch not found or not deleted");
+    if (!branch) throw new Error("Không tìm thấy chi nhánh hoặc chi nhánh chưa bị xóa");
     return branch;
   },
 
   // Hard delete (xóa thật - chỉ dùng khi cần)
   async hardDeleteBranch(id) {
     const branch = await this.findByIdAndDelete(id);
-    if (!branch) throw new Error("Branch not found");
+    if (!branch) throw new Error("Không tìm thấy chi nhánh");
     return branch;
   },
 };

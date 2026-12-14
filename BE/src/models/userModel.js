@@ -1,6 +1,11 @@
 import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
 
+const passwordPattern = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+\-=]{6,25}$/;
+const bcryptHashPattern = /^\$2[ab]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+const passwordValidationMessage =
+  "Password must contain at least one letter and one number, no spaces.";
+
 const userSchema = new mongoose.Schema(
   {
     userName: {
@@ -36,12 +41,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
       validate: {
         validator(pwd) {
-          return /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+\-=]{6,25}$/.test(
-            pwd
-          );
+          // Query updates receive the hash. Document saves validate before hashing.
+          return (this instanceof mongoose.Query ? bcryptHashPattern : passwordPattern).test(pwd);
         },
         message:
-          "Password must contain at least one letter and one number, no spaces.",
+          "Mật khẩu phải chứa ít nhất một chữ cái và một chữ số, không có khoảng trắng",
       },
       select: false,
     },
@@ -59,6 +63,11 @@ const userSchema = new mongoose.Schema(
       type: Schema.Types.String,
       enum: ["active", "inactive"],
       default: "active",
+    },
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
     refresh_token: {
       type: String,
@@ -117,7 +126,7 @@ userSchema.statics = {
   async findUserById(id) {
     const user = await this.findById(id).lean();
     if (!user) {
-      throw new Error("User not found");
+      throw new Error("Không tìm thấy người dùng");
     }
     return user;
   },
@@ -181,23 +190,20 @@ userSchema.statics = {
     return this.find({ userName: new RegExp(name, "i") }).lean();
   },
   async updateUser(id, data) {
-    // If password is being updated, validate and hash it first
-    if (data.password) {
-      // Validate password before hashing
-      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+\-=]{6,25}$/;
-      if (!passwordRegex.test(data.password)) {
-        throw new Error("Password must contain at least one letter and one number, no spaces.");
+    const update = { ...data };
+    if (update.password) {
+      if (!passwordPattern.test(update.password)) {
+        throw new Error(passwordValidationMessage);
       }
-      data.password = await bcrypt.hash(data.password, 10);
+      update.password = await bcrypt.hash(update.password, 10);
     }
 
-    // Use runValidators but exclude password since we already validated and hashed it
-    const user = await this.findByIdAndUpdate(id, data, {
+    const user = await this.findByIdAndUpdate(id, update, {
       new: true,
       runValidators: true,
     });
     if (!user) {
-      throw new Error("Not found!");
+      throw new Error("Không tìm thấy dữ liệu");
     }
     return user;
   },

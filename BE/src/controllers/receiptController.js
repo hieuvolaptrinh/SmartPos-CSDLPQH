@@ -1,6 +1,23 @@
+import { scopedBranchId } from "../middlewares/branchMiddleware.js";
 import { StatusCodes } from "http-status-codes";
 import { receiptService } from "../services/receiptService.js";
 import ApiError from "../utils/apiError.js";
+
+const staffReceiptView = (req, data) => {
+  if (req.user?.role !== "staff" || !data) return data;
+  if (Array.isArray(data)) return data.map(receipt => staffReceiptView(req, receipt));
+  const receipt = data.toObject?.() ?? data;
+  const { totalCostOfGoodsSold, totalReturnedCostOfGoodsSold, listProduct, returns, ...view } = receipt;
+  const publicLine = ({ costOfGoodsSold, stockAllocations, costingMethod, ...line }) => line;
+  return {
+    ...view,
+    listProduct: listProduct?.map(publicLine),
+    returns: returns?.map(({ totalReturnedCostOfGoodsSold, items, ...record }) => ({
+      ...record,
+      items: items?.map(publicLine),
+    })),
+  };
+};
 
 const create = async (req, res, next) => {
   try {
@@ -15,7 +32,7 @@ const create = async (req, res, next) => {
         receipt.paymentMethod === "transfer"
           ? "Receipt created! Please complete payment."
           : "Receipt created successfully!",
-      data: receipt,
+      data: staffReceiptView(req, receipt),
     };
 
     res.status(StatusCodes.CREATED).json(responseData);
@@ -33,7 +50,7 @@ const createQRPreview = async (req, res, next) => {
     const result = await receiptService.createQRPreview(req.body, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "QR preview created successfully",
+      message: "Tạo mã QR thanh toán thành công",
       data: result,
     });
   } catch (error) {
@@ -89,7 +106,7 @@ const updateQRPreview = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "QR preview updated successfully",
+      message: "Cập nhật mã QR thanh toán thành công",
       data: result,
     });
   } catch (error) {
@@ -107,7 +124,7 @@ const confirmQRPreview = async (req, res, next) => {
     const result = await receiptService.confirmQRPreview(orderCode, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "QR preview confirmed successfully",
+      message: "Xác nhận thanh toán QR thành công",
       data: result,
     });
   } catch (error) {
@@ -121,8 +138,8 @@ const cancel = async (req, res, next) => {
     const receipt = await receiptService.cancel(req.params.id, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Receipt cancelled and stock restored!",
-      data: receipt,
+      message: "Đã hủy hóa đơn và hoàn hàng về kho!",
+      data: staffReceiptView(req, receipt),
     });
   } catch (error) {
     next(error);
@@ -139,8 +156,8 @@ const update = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Receipt updated successfully!",
-      data: receipt,
+      message: "Cập nhật hóa đơn thành công!",
+      data: staffReceiptView(req, receipt),
     });
   } catch (error) {
     next(error);
@@ -149,12 +166,13 @@ const update = async (req, res, next) => {
 
 const getStats = async (req, res, next) => {
   try {
-    const { branchId, period, startDate, endDate } = req.query;
+    const { period, startDate, endDate } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
     const stats = await receiptService.getStats(branchId, period, startDate, endDate);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipt stats successfully",
+      message: "Lấy thống kê hóa đơn thành công",
       data: stats,
     });
   } catch (error) {
@@ -164,7 +182,8 @@ const getStats = async (req, res, next) => {
 
 const getAll = async (req, res, next) => {
   try {
-    const { search, branchId, status, paymentMethod, period, startDate, endDate, page, limit } = req.query;
+    const { search, status, paymentMethod, period, startDate, endDate, page, limit } = req.query;
+    const branchId = scopedBranchId(req);
 
     // Nếu có params phân trang thì dùng paginated
     if (page || limit || search) {
@@ -183,8 +202,8 @@ const getAll = async (req, res, next) => {
       const result = await receiptService.getAllPaginated(options, req.user);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get receipts successfully",
-        data: result.data,
+        message: "Lấy danh sách hóa đơn thành công",
+        data: staffReceiptView(req, result.data),
         pagination: result.pagination,
       });
     }
@@ -199,9 +218,9 @@ const getAll = async (req, res, next) => {
     const receipts = await receiptService.getAll(filter, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipts successfully",
+      message: "Lấy danh sách hóa đơn thành công",
       results: receipts.length,
-      data: receipts,
+      data: staffReceiptView(req, receipts),
     });
   } catch (error) {
     next(error);
@@ -214,8 +233,8 @@ const getById = async (req, res, next) => {
     const receipt = await receiptService.getById(req.params.id, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipt successfully",
-      data: receipt,
+      message: "Lấy thông tin hóa đơn thành công",
+      data: staffReceiptView(req, receipt),
     });
   } catch (error) {
     next(error);
@@ -228,8 +247,8 @@ const getByCode = async (req, res, next) => {
     const receipt = await receiptService.getByCode(req.params.code, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipt successfully",
-      data: receipt,
+      message: "Lấy thông tin hóa đơn thành công",
+      data: staffReceiptView(req, receipt),
     });
   } catch (error) {
     next(error);
@@ -248,7 +267,7 @@ const getByBranch = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipts by branch successfully",
+      message: "Lấy hóa đơn theo chi nhánh thành công",
       results: receipts.length,
       data: receipts,
     });
@@ -259,7 +278,8 @@ const getByBranch = async (req, res, next) => {
 
 const getByDateRange = async (req, res, next) => {
   try {
-    const { startDate, endDate, branchId } = req.query;
+    const { startDate, endDate } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
 
     const receipts = await receiptService.getByDateRange(
@@ -269,7 +289,7 @@ const getByDateRange = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get receipts by date range successfully",
+      message: "Lấy hóa đơn theo khoảng thời gian thành công",
       results: receipts.length,
       data: receipts,
     });
@@ -280,7 +300,8 @@ const getByDateRange = async (req, res, next) => {
 
 const getRevenue = async (req, res, next) => {
   try {
-    const { period, branchId } = req.query;
+    const { period } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
 
     const result = await receiptService.getRevenue(
@@ -289,7 +310,7 @@ const getRevenue = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get revenue successfully",
+      message: "Lấy doanh thu thành công",
       data: result,
     });
   } catch (error) {
@@ -299,7 +320,8 @@ const getRevenue = async (req, res, next) => {
 
 const getDailyRevenue = async (req, res, next) => {
   try {
-    const { period, branchId } = req.query;
+    const { period } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
 
     const result = await receiptService.getDailyRevenue(
@@ -308,7 +330,7 @@ const getDailyRevenue = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get daily revenue successfully",
+      message: "Lấy doanh thu theo ngày thành công",
       data: result,
     });
   } catch (error) {
@@ -318,7 +340,8 @@ const getDailyRevenue = async (req, res, next) => {
 
 const getTopProducts = async (req, res, next) => {
   try {
-    const { period, branchId, limit } = req.query;
+    const { period, limit } = req.query;
+    const branchId = scopedBranchId(req);
     // branchId is already injected for staff by middleware
 
     const result = await receiptService.getTopProducts(
@@ -328,7 +351,7 @@ const getTopProducts = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get top products successfully",
+      message: "Lấy sản phẩm bán chạy thành công",
       data: result,
     });
   } catch (error) {
@@ -366,8 +389,8 @@ const checkPaymentStatus = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Payment status retrieved successfully",
-      data: result,
+      message: "Kiểm tra trạng thái thanh toán thành công",
+      data: { ...result, receipt: staffReceiptView(req, result.receipt) },
     });
   } catch (error) {
     next(error);
@@ -389,7 +412,7 @@ const markError = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Đã đánh dấu hóa đơn lỗi và hoàn hàng về kho",
-      data: receipt,
+      data: staffReceiptView(req, receipt),
     });
   } catch (error) {
     next(error);
@@ -401,7 +424,8 @@ const markError = async (req, res, next) => {
  */
 const getErrors = async (req, res, next) => {
   try {
-    const { page, limit, search, branchId, sortBy, sortOrder } = req.query;
+    const { page, limit, search, sortBy, sortOrder } = req.query;
+    const branchId = scopedBranchId(req);
     const user = req.user;
 
     const result = await receiptService.getErrorReceipts(
@@ -424,7 +448,7 @@ const getErrors = async (req, res, next) => {
  */
 const getErrorStats = async (req, res, next) => {
   try {
-    const { branchId } = req.query;
+    const branchId = scopedBranchId(req);
     const user = req.user;
 
     const stats = await receiptService.getErrorStats(branchId, user);

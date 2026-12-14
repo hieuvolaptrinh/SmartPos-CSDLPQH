@@ -46,6 +46,10 @@ const createdNew = async (reqBody, currentUser = null) => {
       }
     }
 
+    if (currentUser && (currentUser.userId || currentUser._id)) {
+      reqBody.createdBy = currentUser.userId || currentUser._id;
+    }
+
     return await User.createUser(reqBody);
   } catch (error) {
     // Throw original error to preserve MongoDB error codes
@@ -108,7 +112,7 @@ const getStats = async (currentUser = null) => {
 const getUserById = async (id, currentUser = null) => {
   try {
     if (!id || id.trim() === "") {
-      throw new ApiError(400, "Id is required!");
+      throw new ApiError(400, "Thiếu mã định danh");
     }
     const user = await User.findUserById(id);
     
@@ -129,7 +133,7 @@ const getUserById = async (id, currentUser = null) => {
 const getUserByName = async (name, currentUser = null) => {
   try {
     if (!name || name.trim() === "") {
-      throw new ApiError(400, "Search name is required!");
+      throw new ApiError(400, "Vui lòng nhập từ khóa tìm kiếm");
     }
     let users = await User.findUsersByName(name);
     
@@ -253,56 +257,6 @@ const updateUser = async (id, data, currentUser = null) => {
   }
 };
 
-const deleteUser = async (id, currentUser = null) => {
-  try {
-    const userToDelete = await User.findUserById(id);
-    if (!userToDelete) {
-      throw new ApiError(404, "Không tìm thấy người dùng");
-    }
-
-    if (userToDelete.userName === "admin" && userToDelete.role === "admin") {
-      throw new ApiError(403, "Không thể xóa tài khoản admin hệ thống");
-    }
-
-    if (currentUser && String(currentUser.userId) === String(id)) {
-      throw new ApiError(403, "Không thể tự xóa tài khoản đang đăng nhập của chính mình");
-    }
-    
-    // Manager can only delete users in their branch
-    if (currentUser && currentUser.role === "manager") {
-      if (!userToDelete.branchId || userToDelete.branchId.toString() !== currentUser.branchId.toString()) {
-        throw new ApiError(403, "Bạn không có quyền xóa người dùng này");
-      }
-      // Manager cannot delete other managers or admins
-      if (userToDelete.role === "admin" || userToDelete.role === "manager") {
-        throw new ApiError(403, "Manager không thể xóa tài khoản admin hoặc manager khác");
-      }
-    }
-
-    // Referential integrity check: Do not hard-delete user if they have any audit/transaction history
-    const { Receipt } = await import("../models/receiptModel.js");
-    const { ImportReceipt } = await import("../models/importReceiptModel.js");
-    const { StockAdjustment } = await import("../models/stockAdjustmentModel.js");
-    const [hasReceipts, hasImportReceipts, hasStockAdjustments] = await Promise.all([
-      Receipt.exists({ $or: [{ createdBy: id }, { markedErrorBy: id }] }),
-      ImportReceipt.exists({ $or: [{ createdBy: id }, { errorMarkedBy: id }] }),
-      StockAdjustment.exists({ adjustedBy: id }),
-    ]);
-
-    if (hasReceipts || hasImportReceipts || hasStockAdjustments) {
-      throw new ApiError(
-        400,
-        "Không thể xóa người dùng đã phát sinh hóa đơn, phiếu nhập kho hoặc lịch sử kiểm kho để đảm bảo toàn vẹn dữ liệu. Vui lòng chuyển trạng thái sang Tạm khóa (Inactive)!"
-      );
-    }
-    
-    return await User.deleteUser(id);
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    throw new Error(error.message || error);
-  }
-};
-
 const toggleUserStatus = async (id, currentUser = null) => {
   try {
     const user = await User.findUserById(id);
@@ -401,7 +355,6 @@ export const userService = {
   getAllUserPaginated,
   getStats,
   updateUser,
-  deleteUser,
   toggleUserStatus,
   bulkToggleStatus,
 };

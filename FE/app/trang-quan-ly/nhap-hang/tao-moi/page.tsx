@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -42,11 +44,24 @@ import {
 import stockService from "@/service/stock.service";
 
 export default function CreateImportReceiptPage() {
+  return <ProtectedRoute allowedRoles={["manager"]}><NewImportReceipt /></ProtectedRoute>;
+}
+
+function NewImportReceipt() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuthContext();
   const isAdmin = user?.role === "admin";
-  const canCreateProduct = isAdmin || user?.role === "manager";
+  const isManager = user?.role === "manager";
+  // Chỉ Admin mới được tạo sản phẩm mới; Manager chỉ tạo phiếu nhập từ sản phẩm đã có
+  const canCreateProduct = isAdmin;
+
+  React.useEffect(() => {
+    if (user && !isAdmin && !isManager) {
+      toast.info("Nhân viên không có quyền tạo phiếu nhập hàng");
+      router.replace("/trang-quan-ly/hoa-don/tao-moi");
+    }
+  }, [user, isManager, isAdmin, router]);
 
   const [branches, setBranches] = React.useState<Branch[]>([]);
   const [selectedBranch, setSelectedBranch] = React.useState<string>("");
@@ -252,7 +267,7 @@ export default function CreateImportReceiptPage() {
     }
   };
 
-  const { searchProducts } = useProductSearch({ branchId: selectedBranch, isAdmin });
+  const { searchProducts } = useProductSearch({ branchId: selectedBranch, isAdmin, includeCatalog: true });
 
   const handleProductSelect = React.useCallback(
     (product: Product) => {

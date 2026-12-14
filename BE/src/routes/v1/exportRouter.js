@@ -21,6 +21,6 @@ router.get("/products/by-category", authorize("admin", "manager"), exportControl
 router.get("/stock/aggregated", authorize("admin"), exportController.exportAggregatedStock);
 
 // Export stock by specific branch (branch scoped)
-router.get("/stock/branch/:branchId", checkBranchAccess, exportController.exportStockByBranch);
+router.get("/stock/branch/:branchId", authorize("admin", "manager"), checkBranchAccess, exportController.exportStockByBranch);
 
 export const exportRouter = router;

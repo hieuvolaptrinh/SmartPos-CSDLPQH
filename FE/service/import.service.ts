@@ -7,10 +7,12 @@ export interface ImportPreviewResult {
     categoryName: string;
     barcode?: string;
     name: string;
-    price: number;
+    unit: string;
     images: string[];
   }>;
   categories: string[];
+  newCategories: string[];
+  existingCount: number;
   validationErrors: string[];
   isValid: boolean;
 }
@@ -58,9 +60,11 @@ class ImportService {
   /**
    * Import products from Excel file
    */
-  async importProducts(file: File): Promise<ImportResult> {
+  async importProducts(file: File, updateExisting = false): Promise<ImportResult> {
     const formData = new FormData();
     formData.append("file", file);
+
+    formData.append("updateExisting", String(updateExisting));
 
     const response = await apiPost<{
       summary: {

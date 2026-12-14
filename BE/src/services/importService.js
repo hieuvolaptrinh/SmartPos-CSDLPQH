@@ -1,5 +1,6 @@
 import { parseExcelFile, getCellValue } from "../utils/excelParser.js";
 import { Product } from "../models/productModel.js";
+import { BranchProduct } from "../models/branchProductModel.js";
 import { Category } from "../models/categoryModel.js";
 import ApiError from "../utils/apiError.js";
 
@@ -10,7 +11,7 @@ import ApiError from "../utils/apiError.js";
 const mapRowToProduct = (row, rowIndex) => {
   // Extract data with multiple possible column names
   const categoryName = getCellValue(row, [
-    "nhom hang", "nhóm hàng",
+    "nhom hang", "nhóm hàng", "Nhóm hàng(3 Cấp)",
     "loai san pham", "loại sản phẩm", 
     "loai", "category"
   ]);
@@ -29,11 +30,6 @@ const mapRowToProduct = (row, rowIndex) => {
     "name", "product name"
   ]);
   
-  const price = getCellValue(row, [
-    "gia ban", "giá bán",
-    "price", "sale price"
-  ]);
-  
   const images = getCellValue(row, [
     "hinh anh", "hình ảnh",
     "images", "image"
@@ -48,7 +44,7 @@ const mapRowToProduct = (row, rowIndex) => {
     categoryName,
     barcode: barcode || undefined, 
     name,
-    price: price ? parseFloat(String(price).replace(/[^\d.-]/g, "")) : 0,
+    unit: getCellValue(row, ["Đơn vị", "Đơn vị tính", "unit"]),
     images: images ? images.split(",").map(url => url.trim()).filter(url => url) : [],
     desc,
     _rowIndex: rowIndex, 
@@ -74,9 +70,6 @@ const validateProductData = (product, rowIndex) => {
     errors.push(`Dòng ${rowIndex + 2}: Tên sản phẩm phải có ít nhất 2 ký tự`);
   }
 
-  if (!Number.isFinite(product.price) || product.price < 0) {
-    errors.push(`Dòng ${rowIndex + 2}: Giá bán phải là số hợp lệ và không được âm`);
-  }
 
   return errors;
 };
@@ -149,7 +142,7 @@ const createCategoriesInBulk = async (products) => {
   return categoryCache;
 };
 
-const importProducts = async (fileBuffer) => {
+const importProducts = async (fileBuffer, { updateExisting = false } = {}) => {
   try {
     const rawData = parseExcelFile(fileBuffer);
     
@@ -174,8 +167,6 @@ const importProducts = async (fileBuffer) => {
       }
     });
 
-    const categoryCache = await createCategoriesInBulk(validProducts);
-
     const barcodes = validProducts
       .map(p => p.barcode)
       .filter(barcode => barcode && barcode.trim());
@@ -188,6 +179,7 @@ const importProducts = async (fileBuffer) => {
       existingProducts.map(p => [p.barcode, p._id])
     );
 
+    const categoryCache = await createCategoriesInBulk(validProducts.filter(p => updateExisting || !existingBarcodeMap.has(p.barcode)));
     const bulkOps = [];
     const operationProducts = [];
     const results = {
@@ -204,6 +196,11 @@ const importProducts = async (fileBuffer) => {
 
     validProducts.forEach((productData) => {
       try {
+        const existingId = existingBarcodeMap.get(productData.barcode);
+        if (existingId && !updateExisting) {
+          results.skipped++;
+          return;
+        }
         const category = categoryCache.get(productData.categoryName);
         
         if (!category) {
@@ -232,17 +229,16 @@ const importProducts = async (fileBuffer) => {
           processedBarcodes.add(productData.barcode);
         }
 
-        const existingId = productData.barcode ? existingBarcodeMap.get(productData.barcode) : null;
-
         if (existingId) {
           // Do not overwrite existing unit, status, or images with defaults/blanks
           const updatePayload = {
             categoryId: category._id,
             name: productData.name,
             barcode: productData.barcode,
-            currentSalePrice: productData.price,
             updatedAt: new Date(),
           };
+          if (productData.unit) updatePayload.unit = productData.unit;
+          if (productData.desc) updatePayload.desc = productData.desc;
           if (Array.isArray(productData.images) && productData.images.length > 0) {
             updatePayload.images = productData.images;
           }
@@ -259,9 +255,10 @@ const importProducts = async (fileBuffer) => {
             categoryId: category._id,
             name: productData.name,
             barcode: productData.barcode,
-            currentSalePrice: productData.price,
+            currentSalePrice: 0,
             images: productData.images,
-            unit: "cái",
+            unit: productData.unit || "cái",
+            desc: productData.desc || "",
             status: "active",
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -323,6 +320,8 @@ const importProducts = async (fileBuffer) => {
       }
     }
 
+    const syncedProducts = await Product.find({ barcode: { $in: barcodes } }, "_id barcode").lean();
+    await BranchProduct.syncCatalogProducts(syncedProducts);
     return results;
   } catch (error) {
     if (error instanceof ApiError) {
@@ -344,8 +343,16 @@ const previewExcelData = async (fileBuffer) => {
 
     const uniqueCategories = [...new Set(products.map(p => p.categoryName).filter(Boolean))];
 
+    const [existing, categories] = await Promise.all([
+      Product.find({ barcode: { $in: products.map(product => product.barcode).filter(Boolean) } }, "barcode").lean(),
+      Category.find({}, "name").lean(),
+    ]);
+    const existingCodes = new Set(existing.map(product => product.barcode));
+    const existingNames = new Set(categories.map(category => category.name.toLowerCase()));
     return {
       total: products.length,
+      existingCount: products.filter(product => existingCodes.has(product.barcode)).length,
+      newCategories: uniqueCategories.filter(name => !existingNames.has(name.toLowerCase())),
       preview: products.slice(0, 10),
       categories: uniqueCategories,
       validationErrors,

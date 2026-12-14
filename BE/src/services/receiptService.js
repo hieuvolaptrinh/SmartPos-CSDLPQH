@@ -3,6 +3,7 @@ import { Receipt } from "../models/receiptModel.js";
 import { Product } from "../models/productModel.js";
 import { BranchProduct } from "../models/branchProductModel.js";
 import { Branch } from "../models/branchModel.js";
+import { StockMovement } from "../models/stockMovementModel.js";
 import ApiError from "../utils/apiError.js";
 import { payosService } from "./payosService.js";
 import { socketService } from "./socketService.js";
@@ -28,7 +29,7 @@ const getBranchPayOSCredentials = async (branchId) => {
     .lean();
 
   if (!branch) {
-    throw new ApiError(404, "Branch not found");
+    throw new ApiError(404, "Không tìm thấy chi nhánh");
   }
 
   const credentials = {
@@ -65,6 +66,12 @@ const cancelPayOSLinkSilently = async (orderCode, reason, credentials) => {
 };
 
 // Helper: Populate receipt with branch and user info for response
+const assertReceiptOwner = (user, receipt) => {
+  if (user?.role === "staff" && String(receipt.createdBy?._id ?? receipt.createdBy) !== String(user.userId)) {
+    throw new ApiError(403, "Bạn chỉ có thể thao tác trên hóa đơn do mình lập");
+  }
+};
+
 const populateReceipt = async (receiptId) => {
   return Receipt.findById(receiptId)
     .populate("branchId", "branchName address")
@@ -77,6 +84,32 @@ const reserveReceiptStock = (branchId, items) => BranchProduct.reserveReceiptIte
 const restoreReceiptStock = (branchId, items) => BranchProduct.restoreReceiptItems(branchId, items);
 const totalCost = items => items.some(item => item.costOfGoodsSold == null)
   ? null : items.reduce((sum, item) => sum + item.costOfGoodsSold, 0);
+
+const recordReceiptMovements = async (branchId, items, type, refReceipt, actorId, note = "") => {
+  if (!actorId || !Array.isArray(items) || items.length === 0 || mongoose.connection.readyState !== 1) return [];
+  const sign = type === "sale" ? -1 : 1;
+  const movements = items.map(item => ({
+        _id: new mongoose.Types.ObjectId(),
+        branchId,
+        productId: item.productId,
+        productName: item.productName || "",
+        type,
+        qty: sign * Math.abs(item.quantity),
+        unitCost: item.costOfGoodsSold != null && item.quantity > 0 ? item.costOfGoodsSold / item.quantity : null,
+        refId: refReceipt?._id || null,
+        refCode: refReceipt?.code || "",
+        note,
+        createdBy: actorId,
+  }));
+  const ids = movements.map(movement => movement._id);
+  try {
+    await StockMovement.insertMany(movements);
+    return ids;
+  } catch (error) {
+    await StockMovement.deleteMany({ _id: { $in: ids } });
+    throw error;
+  }
+};
 
 const completePaidReceipt = async (receipt) => {
   const branchId = receipt.branchId._id || receipt.branchId;
@@ -93,10 +126,20 @@ const completePaidReceipt = async (receipt) => {
   if (!claimed) return false;
 
   let reserved = [];
+  let movementIds = [];
   try {
     reserved = await reserveReceiptStock(branchId, receipt.listProduct);
+    movementIds = await recordReceiptMovements(
+      branchId,
+      reserved,
+      "sale",
+      receipt,
+      receipt.createdBy?._id || receipt.createdBy,
+      `Bán hàng chuyển khoản ${receipt.code || ""}`.trim(),
+    );
     await Receipt.findByIdAndUpdate(receipt._id, { $set: { status: "completed", listProduct: reserved, totalCostOfGoodsSold: totalCost(reserved) } });
   } catch (error) {
+    if (movementIds.length) await StockMovement.deleteMany({ _id: { $in: movementIds } });
     if (reserved.length) await restoreReceiptStock(branchId, reserved);
     await Receipt.findByIdAndUpdate(receipt._id, {
       $set: { status: "stock_error", "paymentInfo.status": "paid" },
@@ -130,7 +173,7 @@ const createQRPreview = async (data, user) => {
     // 1. Validate branchId
     const branchId = data.branchId;
     if (!branchId) {
-      throw new ApiError(400, "branchId is required");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
 
     // 2. Validate branch access
@@ -190,14 +233,18 @@ const createQRPreview = async (data, user) => {
       if ((productInfo.stock ?? 0) < nextTotalQty) {
         throw new ApiError(
           400,
-          `Sản phẩm "${product.name}" không đủ tồn kho (Tồn hiện tại: ${productInfo.stock ?? 0}, yêu cầu: ${nextTotalQty})`
+          user.role === "staff" ? `Sản phẩm "${product.name}" không đủ hàng cho số lượng yêu cầu`
+            : `Sản phẩm "${product.name}" không đủ tồn kho (Tồn hiện tại: ${productInfo.stock ?? 0}, yêu cầu: ${nextTotalQty})`
         );
       }
 
-      // Always derive authoritative salePrice from DB (never trust client-supplied price)
-      const authoritativePrice = productInfo.salePrice ?? product.currentSalePrice ?? 0;
-      if (!Number.isFinite(authoritativePrice) || authoritativePrice < 0) {
-        throw new ApiError(400, `Giá bán sản phẩm "${product.name}" không hợp lệ`);
+      // Always derive authoritative branch salePrice from DB (branch must set salePrice before selling)
+      const authoritativePrice = productInfo.salePrice;
+      if (authoritativePrice == null || !Number.isFinite(authoritativePrice) || authoritativePrice <= 0) {
+        throw new ApiError(
+          400,
+          `Sản phẩm "${product.name}" chưa được quản lý chi nhánh đặt giá bán`
+        );
       }
 
       listProduct.push({
@@ -292,15 +339,16 @@ const cancelQRPreview = async (orderCode, user) => {
     const receipt = await Receipt.findReceiptByOrderCode(orderCode);
 
     if (!receipt) {
-      return { success: true, message: "Receipt not found or already deleted" };
+      return { success: true, message: "Hóa đơn không tồn tại hoặc đã bị xóa" };
     }
 
     if (receipt.status !== "draft") {
-      return { success: true, message: "Receipt already confirmed" };
+      return { success: true, message: "Hóa đơn đã được xác nhận" };
     }
 
     const branchId = receipt.branchId._id || receipt.branchId;
     validateBranchAccess(user, branchId, "cancel QR preview for");
+    assertReceiptOwner(user, receipt);
 
     // Cancel PayOS link (best effort)
     try {
@@ -318,10 +366,10 @@ const cancelQRPreview = async (orderCode, user) => {
     });
 
     if (!deleted) {
-      return { success: true, message: "Receipt already processed or paid" };
+      return { success: true, message: "Hóa đơn đã được xử lý hoặc đã thanh toán" };
     }
 
-    return { success: true, message: "QR preview deleted" };
+    return { success: true, message: "Đã hủy mã QR thanh toán" };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     console.error("[QR Preview] Cancel error");
@@ -342,6 +390,7 @@ const getQRPreview = async (orderCode, user) => {
 
     const branchId = receipt.branchId._id || receipt.branchId;
     validateBranchAccess(user, branchId, "view QR preview for");
+    assertReceiptOwner(user, receipt);
 
     const createdAt = new Date(receipt.createdAt);
     const expiresAt = new Date(createdAt.getTime() + 15 * 60 * 1000);
@@ -380,6 +429,7 @@ const confirmQRPreview = async (orderCode, user) => {
 
     const branchId = receipt.branchId._id || receipt.branchId;
     validateBranchAccess(user, branchId, "confirm QR preview for");
+    assertReceiptOwner(user, receipt);
 
     if (receipt.status === "completed") {
       return receipt;
@@ -452,7 +502,7 @@ const updateQRPreview = async (orderCode, data, user) => {
       : data.branchId;
 
     if (!branchId) {
-      throw new ApiError(400, "branchId is required");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
 
     await cancelQRPreview(orderCode, user);
@@ -528,15 +578,19 @@ const create = async (data, user) => {
       if ((productInfo.stock ?? 0) < nextTotalQty) {
         throw new ApiError(
           400,
-          `Sản phẩm "${product.name}" không đủ tồn kho (Tồn hiện tại: ${productInfo.stock ?? 0}, yêu cầu: ${nextTotalQty})`
+          user.role === "staff" ? `Sản phẩm "${product.name}" không đủ hàng cho số lượng yêu cầu`
+            : `Sản phẩm "${product.name}" không đủ tồn kho (Tồn hiện tại: ${productInfo.stock ?? 0}, yêu cầu: ${nextTotalQty})`
         );
       }
 
-      // Always derive authoritative salePrice from DB (never trust client-supplied price)
-      const salePrice =
-        productInfo.salePrice ??
-        product.currentSalePrice ??
-        0;
+      // Always derive authoritative branch salePrice from DB (branch must set salePrice before selling)
+      const salePrice = productInfo.salePrice;
+      if (salePrice == null || !Number.isFinite(salePrice) || salePrice <= 0) {
+        throw new ApiError(
+          400,
+          `Sản phẩm "${product.name}" chưa được quản lý chi nhánh đặt giá bán`
+        );
+      }
       const subtotal = salePrice * item.quantity;
 
       listProduct.push({
@@ -551,7 +605,7 @@ const create = async (data, user) => {
 
     if (data.paymentMethod === "cash") {
       if (data.customerPaid != null && data.customerPaid < totalAmount) {
-        throw new ApiError(400, "Customer paid is less than the receipt total");
+        throw new ApiError(400, "Số tiền khách trả nhỏ hơn tổng tiền hóa đơn");
       }
       const customerPaid =
         data.customerPaid != null && data.customerPaid >= totalAmount
@@ -574,6 +628,20 @@ const create = async (data, user) => {
       } catch (error) {
         await restoreReceiptStock(data.branchId, reserved);
         throw error;
+      }
+
+      try {
+        await recordReceiptMovements(
+          data.branchId,
+          reserved,
+          "sale",
+          receipt,
+          user.userId || user._id,
+          `Bán hàng tiền mặt ${receipt.code || ""}`.trim(),
+        );
+      } catch (error) {
+        await Receipt.findByIdAndUpdate(receipt._id, { $set: { status: "stock_error" } });
+        throw new ApiError(409, "Đã tạo hóa đơn nhưng sổ kho gặp lỗi. Vui lòng đối soát hóa đơn trước khi bán lại.");
       }
 
       return populateReceipt(receipt._id);
@@ -633,7 +701,7 @@ const create = async (data, user) => {
       return populateReceipt(receipt._id);
     }
 
-    throw new ApiError(400, "Invalid payment method");
+    throw new ApiError(400, "Phương thức thanh toán không hợp lệ");
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
@@ -644,8 +712,11 @@ const cancel = async (id, user) => {
   try {
     const receipt = await Receipt.findReceiptById(id);
 
-    if (!["completed", "pending", "draft", "stock_error"].includes(receipt.status) || receipt.isError) {
-      throw new ApiError(409, "Receipt cannot be cancelled in its current state");
+    if (receipt.status === "completed") {
+      throw new ApiError(409, "Hóa đơn đã hoàn tất. Vui lòng dùng chức năng trả hàng.");
+    }
+    if (!["pending", "draft"].includes(receipt.status) || receipt.isError) {
+      throw new ApiError(409, "Không thể hủy hóa đơn ở trạng thái hiện tại");
     }
 
     if ((receipt.totalReturnedAmount || 0) > 0 || (receipt.returns && receipt.returns.length > 0)) {
@@ -667,16 +738,7 @@ const cancel = async (id, user) => {
       { $set: { status: "cancelled" } },
       { new: true }
     );
-    if (!cancelled) throw new ApiError(409, "Receipt was already changed");
-
-    if (receipt.status === "completed") {
-      try {
-        await restoreReceiptStock(branchId, cancelled.listProduct);
-      } catch (error) {
-        await Receipt.findByIdAndUpdate(id, { $set: { status: "stock_error" } });
-        throw error;
-      }
-    }
+    if (!cancelled) throw new ApiError(409, "Trạng thái hóa đơn đã thay đổi, vui lòng tải lại");
 
     // Cancel PayOS link if transfer payment
     if (
@@ -705,6 +767,7 @@ const cancel = async (id, user) => {
 const getAll = async (filter = {}, user = null) => {
   try {
     const secureFilter = user ? buildSecureFilter(user, filter) : filter;
+    if (user?.role === "staff") secureFilter.createdBy = user.userId;
     return await Receipt.findAllReceipts(secureFilter);
   } catch (error) {
     throw new Error(error.message || error);
@@ -716,6 +779,7 @@ const getAllPaginated = async (options = {}, user = null) => {
     if (user && user.role !== "admin" && user.branchId) {
       options.branchId = user.branchId;
     }
+    if (user?.role === "staff") options.createdBy = user.userId;
     return await Receipt.findAllReceiptsPaginated(options);
   } catch (error) {
     throw new Error(error.message || error);
@@ -725,16 +789,18 @@ const getAllPaginated = async (options = {}, user = null) => {
 const getById = async (id, user = null) => {
   try {
     if (!id || id.trim() === "") {
-      throw new ApiError(400, "Receipt ID is required!");
+      throw new ApiError(400, "Thiếu mã hóa đơn");
     }
     const receipt = await Receipt.findReceiptById(id);
 
     if (user) {
       validateRecordAccess(user, receipt, "receipt");
+      assertReceiptOwner(user, receipt);
     }
 
     return receipt;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -742,19 +808,21 @@ const getById = async (id, user = null) => {
 const getByCode = async (code, user = null) => {
   try {
     if (!code || code.trim() === "") {
-      throw new ApiError(400, "Code is required!");
+      throw new ApiError(400, "Thiếu mã chứng từ");
     }
     const receipt = await Receipt.findReceiptByCode(code);
     if (!receipt) {
-      throw new ApiError(404, "Receipt not found");
+      throw new ApiError(404, "Không tìm thấy hóa đơn");
     }
 
     if (user) {
       validateRecordAccess(user, receipt, "receipt");
+      assertReceiptOwner(user, receipt);
     }
 
     return receipt;
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     throw new Error(error.message || error);
   }
 };
@@ -762,7 +830,7 @@ const getByCode = async (code, user = null) => {
 const getByBranch = async (branchId, filter = {}) => {
   try {
     if (!branchId || branchId.trim() === "") {
-      throw new ApiError(400, "Branch ID is required!");
+      throw new ApiError(400, "Vui lòng chọn chi nhánh");
     }
     return await Receipt.findReceiptsByBranch(branchId, filter);
   } catch (error) {
@@ -857,7 +925,7 @@ const handlePaymentWebhook = async (webhookData) => {
       branchCredentials = credentials;
     } catch (branchError) {
       console.error(`[Webhook] Branch not found for receipt ${receipt.code}`);
-      return { success: true, message: "Branch not found" };
+      return { success: true, message: "Không tìm thấy chi nhánh" };
     }
 
     // Verify webhook signature
@@ -964,12 +1032,13 @@ const checkPaymentStatus = async (orderCode, user = null) => {
     const receipt = await Receipt.findReceiptByOrderCode(orderCode);
 
     if (!receipt) {
-      throw new ApiError(404, "Receipt not found");
+      throw new ApiError(404, "Không tìm thấy hóa đơn");
     }
 
     const branchId = receipt.branchId._id || receipt.branchId;
     if (user) {
       validateBranchAccess(user, branchId, "check payment status for");
+      assertReceiptOwner(user, receipt);
     }
 
     const { credentials: branchCredentials } = await getBranchPayOSCredentials(
@@ -1054,74 +1123,11 @@ const checkPaymentStatus = async (orderCode, user = null) => {
 // UPDATE & ERROR FUNCTIONS
 // ============================================================================
 
-const update = async (id, data, user) => {
+const update = async (id, _data, user) => {
   const receipt = await Receipt.findReceiptById(id);
-  if (!receipt) throw new ApiError(404, "Receipt not found");
-  const branchId = receipt.branchId._id || receipt.branchId;
-  validateBranchAccess(user, branchId, "update receipt for");
-  if (receipt.status !== "completed" || receipt.isError) throw new ApiError(409, "Chỉ có thể sửa hóa đơn đã hoàn tất và chưa đánh dấu lỗi");
-  if ((receipt.totalReturnedAmount || 0) > 0 || (receipt.returns && receipt.returns.length > 0)) {
-    throw new ApiError(409, "Không thể sửa trực tiếp hóa đơn đã có lịch sử trả hàng");
-  }
-  if (!Array.isArray(data.listProduct) || !data.listProduct.length) throw new ApiError(400, "Danh sách sản phẩm không được rỗng");
-  const items = [];
-  for (const item of data.listProduct) {
-    if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
-      throw new ApiError(400, "Số lượng sản phẩm phải là số nguyên lớn hơn 0");
-    }
-    const product = await Product.findProductById(item.productId);
-    if (product.status === "inactive") {
-      throw new ApiError(400, `Sản phẩm "${product.name}" đã ngừng kinh doanh`);
-    }
-    const productInfo = await BranchProduct.getProductInfo(branchId, item.productId);
-    if (productInfo.status === "inactive") {
-      throw new ApiError(400, `Sản phẩm "${product.name}" đã ngừng bán tại chi nhánh này`);
-    }
-    const authoritativePrice = productInfo.salePrice ?? product.currentSalePrice ?? 0;
-    items.push({
-      productId: product._id,
-      productName: product.name,
-      quantity: item.quantity,
-      salePrice: authoritativePrice,
-    });
-  }
-  const newTotalAmount = items.reduce((sum, item) => sum + item.quantity * item.salePrice, 0);
-  const newCustomerPaid =
-    data.customerPaid != null
-      ? Number(data.customerPaid)
-      : Math.max(receipt.customerPaid ?? 0, newTotalAmount);
-  if (receipt.paymentMethod === "cash" && newCustomerPaid < newTotalAmount) {
-    throw new ApiError(400, "Số tiền khách đưa nhỏ hơn tổng tiền hóa đơn mới");
-  }
-
-  const claimed = await Receipt.findOneAndUpdate(
-    { _id: id, status: "completed", isError: false },
-    { $set: { status: "processing" } }, { new: true },
-  );
-  if (!claimed) throw new ApiError(409, "Receipt was already changed");
-  let replacement;
-  try {
-    replacement = await BranchProduct.replaceReceiptItems(branchId, claimed.listProduct, items);
-    return await Receipt.findByIdAndUpdate(id, { $set: {
-      status: "completed", listProduct: replacement,
-      totalAmount: newTotalAmount,
-      customerPaid: newCustomerPaid,
-      totalCostOfGoodsSold: totalCost(replacement),
-    } }, { new: true, runValidators: true });
-  } catch (error) {
-    if (replacement) {
-      try {
-        await BranchProduct.replaceReceiptItems(branchId, replacement, claimed.listProduct);
-        await Receipt.findByIdAndUpdate(id, { $set: { status: "completed" } });
-      } catch (rollbackError) {
-        console.error(`[Receipt] Rollback failed for ${id}`, rollbackError);
-        await Receipt.findByIdAndUpdate(id, { $set: { status: "stock_error" } });
-      }
-    } else {
-      await Receipt.findByIdAndUpdate(id, { $set: { status: "completed" } });
-    }
-    throw error;
-  }
+  if (!receipt) throw new ApiError(404, "Không tìm thấy hóa đơn");
+  validateRecordAccess(user, receipt, "receipt");
+  throw new ApiError(409, "Giữ nguyên chứng từ gốc. Hãy dùng trả hàng hoặc tạo hóa đơn mới để điều chỉnh.");
 };
 
 const markAsError = async (receiptId, userId, user, errorReason = null) => {
@@ -1133,6 +1139,9 @@ const markAsError = async (receiptId, userId, user, errorReason = null) => {
 
     const branchId = receipt.branchId._id || receipt.branchId;
     validateBranchAccess(user, branchId, "mark error for");
+    if (receipt.status === "completed" || receipt.paymentInfo?.status === "paid") {
+      throw new ApiError(409, "Hóa đơn đã thanh toán. Vui lòng dùng chức năng trả hàng.");
+    }
 
     if (!["completed", "pending", "draft", "stock_error"].includes(receipt.status)) {
       throw new ApiError(409, "Không thể đánh dấu lỗi cho hóa đơn ở trạng thái hiện tại");
@@ -1158,7 +1167,7 @@ const markAsError = async (receiptId, userId, user, errorReason = null) => {
       } },
       { new: true }
     );
-    if (!updated) throw new ApiError(409, "Receipt was already changed");
+    if (!updated) throw new ApiError(409, "Trạng thái hóa đơn đã thay đổi, vui lòng tải lại");
 
     // Cancel active PayOS link if receipt was pending/draft transfer
     if (["draft", "pending"].includes(receipt.status) && receipt.paymentInfo?.orderCode) {
@@ -1171,15 +1180,6 @@ const markAsError = async (receiptId, userId, user, errorReason = null) => {
         );
       } catch (e) {
         // Best effort
-      }
-    }
-
-    if (receipt.status === "completed") {
-      try {
-        await restoreReceiptStock(branchId, updated.listProduct);
-      } catch (error) {
-        await Receipt.findByIdAndUpdate(receiptId, { $set: { status: "stock_error" } });
-        throw error;
       }
     }
 
@@ -1651,6 +1651,12 @@ const returnItems = async (id, data, user) => {
           lineReturnCogs = Math.round((line.costOfGoodsSold / line.quantity) * takeQty);
         }
 
+        if (line.costingMethod === "weighted-average" && line.costOfGoodsSold != null) {
+          const returned = line.returnedQuantity || 0;
+          lineReturnCogs = Math.round(line.costOfGoodsSold * returned / line.quantity)
+            - Math.round(line.costOfGoodsSold * (returned - takeQty) / line.quantity);
+        }
+
         if (lineReturnCogs == null) {
           hasUnknownCogs = true;
         } else {
@@ -1664,6 +1670,8 @@ const returnItems = async (id, data, user) => {
           productId: line.productId,
           quantity: takeQty,
           stockAllocations: lineReturnAllocs,
+          costingMethod: line.costingMethod,
+          costOfGoodsSold: lineReturnCogs,
         });
 
         returnRecordItems.push({
@@ -1722,6 +1730,15 @@ const returnItems = async (id, data, user) => {
       .populate("createdBy", "userName name")
       .populate("returns.returnedBy", "userName name")
       .lean();
+
+    await recordReceiptMovements(
+      branchId,
+      returnRecordItems,
+      "return",
+      updated,
+      user.userId || user._id,
+      `Trả hàng ${returnCode}${reason ? `: ${reason}` : ""}`,
+    );
 
     return {
       receipt: updated,

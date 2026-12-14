@@ -1,0 +1,114 @@
+[{
+  "_id": {
+    "$oid": "6acc77cb6f133a1338030c68"
+  },
+  "userName": "admin",
+  "email": "admin@smartpos.com",
+  "phone": "",
+  "name": "",
+  "password": "$2a$12$S6BuVuGkNm8gMj/sLFi7oOvvM0QG7yDbUgcyNzQRl.yQhYNYhH4cS",
+  "role": "admin",
+  "branchId": null,
+  "status": "active",
+  "refresh_token": null,
+  "previous_refresh_token": null,
+  "token_updated_at": null,
+  "createdAt": {
+    "$date": "2026-10-12T06:01:47.271Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-12T06:01:47.271Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5b372ef12d90d2080119f"
+  },
+  "userName": "dangviet",
+  "phone": "",
+  "name": "Nguyễn Đăng Việt",
+  "password": "$2a$12$S6BuVuGkNm8gMj/sLFi7oOvvM0QG7yDbUgcyNzQRl.yQhYNYhH4cS",
+  "role": "staff",
+  "branchId": {
+    "$oid": "6ae5b283ef12d90d20801180"
+  },
+  "status": "active",
+  "refresh_token": null,
+  "previous_refresh_token": null,
+  "token_updated_at": null,
+  "createdAt": {
+    "$date": "2026-10-31T09:22:58.664Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:22:58.664Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5b38fef12d90d208011a3"
+  },
+  "userName": "daihieu",
+  "phone": "",
+  "name": "Võ Nguyễn Đại Hiếu",
+  "password": "$2a$12$S6BuVuGkNm8gMj/sLFi7oOvvM0QG7yDbUgcyNzQRl.yQhYNYhH4cS",
+  "role": "staff",
+  "branchId": {
+    "$oid": "6ae5b319ef12d90d20801189"
+  },
+  "status": "active",
+  "refresh_token": null,
+  "previous_refresh_token": null,
+  "token_updated_at": null,
+  "createdAt": {
+    "$date": "2026-10-31T09:23:27.360Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:23:27.360Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5b3a5ef12d90d208011a7"
+  },
+  "userName": "nguyenphuong",
+  "phone": "",
+  "name": "Nguyễn Phương",
+  "password": "$2a$12$S6BuVuGkNm8gMj/sLFi7oOvvM0QG7yDbUgcyNzQRl.yQhYNYhH4cS",
+  "role": "staff",
+  "branchId": {
+    "$oid": "6ae5b340ef12d90d2080118e"
+  },
+  "status": "active",
+  "refresh_token": null,
+  "previous_refresh_token": null,
+  "token_updated_at": null,
+  "createdAt": {
+    "$date": "2026-10-31T09:23:49.894Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:23:49.894Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b153f0981f8ae5b5aa2d49d"
+  },
+  "userName": "abc",
+  "phone": "",
+  "name": "Nguyễn Văn ABC",
+  "password": "$2b$10$I.JM70Q02Nv5hCj8k0j2e.D9GyHf28dWlgFooZU3BFOzo6qUSm9xe",
+  "role": "staff",
+  "branchId": {
+    "$oid": "6ae5b340ef12d90d2080118e"
+  },
+  "status": "active",
+  "refresh_token": null,
+  "previous_refresh_token": null,
+  "token_updated_at": null,
+  "createdAt": {
+    "$date": "2026-12-06T10:55:05.696Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:59:39.183Z"
+  }
+}]

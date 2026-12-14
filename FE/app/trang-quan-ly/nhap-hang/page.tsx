@@ -1,5 +1,7 @@
 "use client";
 
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CommonTable } from "@/components/common/common-table";
@@ -12,7 +14,6 @@ import { RowActions } from "@/components/common/row-actions";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import Barcode from "react-barcode";
 import { DetailModal } from "@/components/common/detail-modal";
 import { ConfirmDeleteDialog } from "@/components/common/confirm-delete-dialog";
 import { ImportReceiptFormModal } from "@/components/forms/import-receipt-form-modal";
@@ -75,10 +76,15 @@ const getStatusBadge = (status: ImportReceipt["status"]) => {
 };
 
 export default function Page() {
+  return <ProtectedRoute allowedRoles={["admin", "manager"]}><ImportReceiptsPage /></ProtectedRoute>;
+}
+
+function ImportReceiptsPage() {
   const router = useRouter();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const isManager = user?.role === "manager";
+
 
   // Use custom hooks - Backend will auto-inject branchId for staff via middleware
   const { 
@@ -218,7 +224,8 @@ export default function Page() {
     if (!selectedItem) return;
     try {
       setIsSubmitting(true);
-      await importReceiptService.confirm(selectedItem._id);
+      const result = await importReceiptService.confirm(selectedItem._id);
+      result.data?.priceWarnings?.forEach(message => toast.warning(message));
       toast.success("Xác nhận phiếu nhập thành công! Đã cập nhật tồn kho.");
       setIsConfirmOpen(false);
       setSelectedItem(null);
@@ -351,15 +358,11 @@ export default function Page() {
         cell: ({ row, table }) => {
           const item = row.original;
           const isPending = item.status === "pending";
-          const isCompleted = item.status === "completed";
           const isAnyRowSelected = table.getFilteredSelectedRowModel().rows.length > 0;
 
-          // Check nếu phiếu được tạo trong vòng 1 tiếng (chỉ Admin/Manager được đánh dấu lỗi & xác nhận/hủy)
-          const canManageImport = isAdmin || isManager;
-          const createdAt = new Date(item.createdAt);
-          const now = new Date();
-          const diffInMinutes = (now.getTime() - createdAt.getTime()) / (1000 * 60);
-          const canMarkError = canManageImport && isCompleted && diffInMinutes <= 60;
+          // Admin và Manager được xác nhận/hủy/đánh dấu lỗi phiếu nhập
+          const canManageImport = isManager;
+          const canMarkError = canManageImport && isPending;
 
           return (
             <div className="flex items-center gap-2">
@@ -388,7 +391,7 @@ export default function Page() {
         },
       },
     ],
-    [isAdmin, filters.branchId]
+    [isAdmin, isManager, filters.branchId]
   );
 
   // Handle date range filter change
@@ -448,8 +451,8 @@ export default function Page() {
     <div className="flex flex-1 flex-col gap-4 p-2 sm:p-4 pt-0">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">Quản lý nhập hàng</h1>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          {(isAdmin || isManager) && (
+        {(isManager) && (
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               onClick={() => setIsImportExcelOpen(true)}
@@ -459,13 +462,13 @@ export default function Page() {
               <span className="hidden sm:inline">Nhập Excel</span>
               <span className="sm:hidden">Nhập</span>
             </Button>
-          )}
-          <Button onClick={handleCreate} className="flex-1 sm:flex-none">
-            <Plus className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Tạo phiếu nhập</span>
-            <span className="sm:hidden">Tạo phiếu</span>
-          </Button>
-        </div>
+            <Button onClick={handleCreate} className="flex-1 sm:flex-none">
+              <Plus className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Tạo phiếu nhập</span>
+              <span className="sm:hidden">Tạo phiếu</span>
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Tabs */}
@@ -524,7 +527,7 @@ export default function Page() {
               data={data}
               filterCol="code"
               filterPlaceholder="Tìm mã phiếu nhập..."
-              onBulkAction={isAdmin || isManager ? handleDeleteMany : undefined}
+              onBulkAction={isManager ? handleDeleteMany : undefined}
               bulkActionLabel="Hủy đã chọn"
               bulkActionIcon="trash"
               toolbarActions={toolbarActions}
@@ -664,7 +667,7 @@ export default function Page() {
         title="Chi tiết phiếu nhập"
         maxWidth="3xl"
         footer={
-          selectedItem ? (
+          isManager && selectedItem?.status === "pending" ? (
             <div className="flex flex-col sm:flex-row gap-2">
               {selectedItem.status === "pending" ? (
                 <>
@@ -690,27 +693,6 @@ export default function Page() {
                     Xác nhận
                   </Button>
                 </>
-              ) : selectedItem.status === "completed" ? (
-                (() => {
-                  const createdAt = new Date(selectedItem.createdAt);
-                  const now = new Date();
-                  const diffInMinutes = (now.getTime() - createdAt.getTime()) / (1000 * 60);
-                  const canMarkError = diffInMinutes <= 60; // Cả staff và admin
-                  
-                  return canMarkError ? (
-                    <Button
-                      variant="destructive"
-                      onClick={() => {
-                        setIsDetailOpen(false);
-                        handleMarkError(selectedItem);
-                      }}
-                      className="w-full sm:w-auto"
-                    >
-                      <AlertTriangle className="mr-2 h-4 w-4" />
-                      Đánh dấu lỗi
-                    </Button>
-                  ) : null;
-                })()
               ) : null}
             </div>
           ) : undefined
@@ -727,6 +709,16 @@ export default function Page() {
               <div>{getStatusBadge(selectedItem.status)}</div>
             </div>
 
+            {!!selectedItem.priceWarnings?.length && (
+              <ul className="list-disc pl-5 text-sm text-amber-700">
+                {selectedItem.priceWarnings.map((warning, index) => <li key={index}>{warning}</li>)}
+              </ul>
+            )}
+            {!!selectedItem.proposedPrices?.length && selectedItem.status === "pending" && (
+              <p className="text-sm text-muted-foreground">
+                Phiếu có {selectedItem.proposedPrices.length} giá bán sẽ áp dụng khi xác nhận.
+              </p>
+            )}
             {/* Info Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-1">
@@ -759,21 +751,11 @@ export default function Page() {
               <h4 className="mb-3 font-medium">
                 Danh sách sản phẩm ({selectedItem.listProduct.length})
               </h4>
-              {selectedItem.listProduct.length > 100 ? (
-                <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-center">
-                  <p className="text-yellow-800 font-medium">
-                    Danh sách sản phẩm quá dài ({selectedItem.listProduct.length} sản phẩm).
-                  </p>
-                  <p className="text-sm text-yellow-700 mt-1">
-                    Vui lòng xem chi tiết trong file Excel gốc hoặc xuất dữ liệu để kiểm tra.
-                  </p>
-                </div>
-              ) : (
-                <ImportReceiptDetailTable 
-                  products={selectedItem.listProduct} 
-                  totalAmount={selectedItem.totalAmount}
-                />
-              )}
+              <ImportReceiptDetailTable
+                key={selectedItem._id}
+                products={selectedItem.listProduct}
+                totalAmount={selectedItem.totalAmount}
+              />
             </div>
           </div>
         )}
@@ -781,9 +763,6 @@ export default function Page() {
 
       {/* Import Excel Modal */}
       <ImportReceiptExcelModal
-        branches={branches}
-        userBranchId={user?.branchId}
-        isAdmin={isAdmin}
         open={isImportExcelOpen}
         onOpenChange={setIsImportExcelOpen}
         onSuccess={() => {

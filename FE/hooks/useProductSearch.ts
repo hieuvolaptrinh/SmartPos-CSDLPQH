@@ -4,6 +4,7 @@ import productService, { Product } from "@/service/product.service";
 interface UseProductSearchOptions {
   branchId?: string;
   isAdmin: boolean;
+  includeCatalog?: boolean;
 }
 
 interface UseProductSearchReturn {
@@ -17,18 +18,19 @@ interface UseProductSearchReturn {
 export function useProductSearch({
   branchId,
   isAdmin,
+  includeCatalog = false,
 }: UseProductSearchOptions): UseProductSearchReturn {
   const searchProducts = React.useCallback(
     async (term: string): Promise<Product[]> => {
       const searchBranchId = isAdmin && branchId ? branchId : undefined;
       const response = await productService.search({
         name: term,
-        branchOnly: true,
+        branchOnly: !includeCatalog,
         branchId: searchBranchId,
       });
       return response.success && response.data ? response.data : [];
     },
-    [branchId, isAdmin]
+    [branchId, isAdmin, includeCatalog]
   );
 
   const getProductByBarcode = React.useCallback(

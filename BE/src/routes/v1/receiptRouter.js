@@ -22,18 +22,18 @@ Router.post("/webhook/payos", receiptController.handlePayosWebhook);
 // PROTECTED ROUTES (Auth required) - Apply authMiddleware individually
 // ============================================================================
 
-// QR Preview routes
-Router.post("/preview-qr", authMiddleware, injectUserBranch(), receiptController.createQRPreview);
-Router.post("/cancel-preview", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.cancelQRPreview);
-Router.post("/confirm-preview", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.confirmQRPreview);
-Router.get("/preview-qr/:orderCode", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.getQRPreview);
-Router.put("/preview-qr/:orderCode", authMiddleware, injectUserBranch({ requireBranchForWrite: false }), receiptController.updateQRPreview);
+// QR Preview routes (POS selling - Manager & Staff)
+Router.post("/preview-qr", authMiddleware, authorize("manager", "staff"), injectUserBranch(), receiptController.createQRPreview);
+Router.post("/cancel-preview", authMiddleware, authorize("manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.cancelQRPreview);
+Router.post("/confirm-preview", authMiddleware, authorize("manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.confirmQRPreview);
+Router.get("/preview-qr/:orderCode", authMiddleware, authorize("manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.getQRPreview);
+Router.put("/preview-qr/:orderCode", authMiddleware, authorize("manager", "staff"), injectUserBranch({ requireBranchForWrite: false }), receiptController.updateQRPreview);
 
-// Mark receipt as error - Admin and Manager only (prevents staff self-voiding cash sales)
+// Mark receipt as error - Manager
 Router.patch(
   "/:id/mark-error",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   validateRecordBranchAccess(async (req) => {
     const receipt = await receiptService.getById(req.params.id);
@@ -42,29 +42,29 @@ Router.patch(
   receiptController.markError
 );
 
-// Cancel receipt - Admin and Manager only
+// Cancel receipt - Manager
 Router.patch(
   "/:id/cancel",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   receiptController.cancel
 );
 
-// Partial / full return items on a completed receipt - Admin and Manager only
+// Partial / full return items on a completed receipt - Manager
 Router.post(
   "/:id/return",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   receiptController.returnItems
 );
 
-// Delete error receipt - Admin and Manager only
+// Delete error receipt - Manager only
 Router.delete(
   "/errors/:id",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   validateRecordBranchAccess(async (req) => {
     const receipt = await receiptService.getById(req.params.id);
@@ -73,29 +73,29 @@ Router.delete(
   receiptController.deleteErrorReceipt
 );
 
-// Delete multiple receipts - Admin and Manager only
+// Delete multiple receipts - Manager only
 Router.post(
   "/delete-many",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   receiptController.deleteManyReceipts
 );
 
-// Delete receipts by month - Admin and Manager only
+// Delete receipts by month - Manager only
 Router.post(
   "/delete-by-month",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   receiptController.deleteReceiptsByMonth
 );
 
-// Delete single receipt - Admin and Manager only
+// Delete single receipt - Manager only
 Router.delete(
   "/:id",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   validateRecordBranchAccess(async (req) => {
     const receipt = await receiptService.getById(req.params.id);
@@ -104,11 +104,11 @@ Router.delete(
   receiptController.deleteReceipt
 );
 
-// Update receipt - Admin and Manager only
+// Update receipt - Manager only
 Router.patch(
   "/:id",
   authMiddleware,
-  authorize("admin", "manager"),
+  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: false }),
   receiptController.update
 );
@@ -119,13 +119,13 @@ Router.patch(
 
 // Get routes - list (filtered by injectUserBranch)
 Router.get("/", authMiddleware, injectUserBranch(), receiptController.getAll);
-Router.get("/errors", authMiddleware, injectUserBranch(), receiptController.getErrors);
-Router.get("/errors/stats", authMiddleware, injectUserBranch(), receiptController.getErrorStats);
-Router.get("/date-range", authMiddleware, injectUserBranch(), receiptController.getByDateRange);
-Router.get("/revenue", authMiddleware, injectUserBranch(), receiptController.getRevenue);
-Router.get("/daily-revenue", authMiddleware, injectUserBranch(), receiptController.getDailyRevenue);
-Router.get("/top-products", authMiddleware, injectUserBranch(), receiptController.getTopProducts);
-Router.get("/stats", authMiddleware, injectUserBranch(), receiptController.getStats);
+Router.get("/errors", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getErrors);
+Router.get("/errors/stats", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getErrorStats);
+Router.get("/date-range", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getByDateRange);
+Router.get("/revenue", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getRevenue);
+Router.get("/daily-revenue", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getDailyRevenue);
+Router.get("/top-products", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getTopProducts);
+Router.get("/stats", authMiddleware, authorize("admin", "manager"), injectUserBranch(), receiptController.getStats);
 Router.get("/payment-status/:orderCode", authMiddleware, injectUserBranch(), receiptController.checkPaymentStatus);
 
 // Get by code - validate branch access
@@ -144,6 +144,7 @@ Router.get(
 Router.get(
   "/branch/:branchId",
   authMiddleware,
+  authorize("admin", "manager"),
   injectUserBranch(),
   checkBranchAccess,
   receiptController.getByBranch
@@ -161,7 +162,7 @@ Router.get(
   receiptController.getById
 );
 
-// Create receipt (all authenticated staff can sell)
-Router.post("/", authMiddleware, injectUserBranch(), receiptValidation.createReceipt, receiptController.create);
+// Create receipt (Manager & Staff)
+Router.post("/", authMiddleware, authorize("manager", "staff"), injectUserBranch(), receiptValidation.createReceipt, receiptController.create);
 
 export const receiptRouter = Router;

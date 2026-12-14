@@ -1,0 +1,78 @@
+[{
+  "_id": {
+    "$oid": "6ae5b283ef12d90d20801180"
+  },
+  "branchName": "Chi nhánh Ngũ Hành Sơn",
+  "address": "Ngũ Hành Sơn, Đà Nẵng",
+  "contactInfo": "chinhanhnguhanhson@smartpos.com",
+  "PAYOS_CLIENT_ID": "9cc5720e-fa58-4c60-b89c-7c9105279908",
+  "PAYOS_API_KEY": "96c7a183-53cc-4b3c-b21e-9840c64de122",
+  "PAYOS_CHECKSUM_KEY": "576ad4cabbedd73236a9af281b3f4e43a8129d473ab2cd6028f71e8fca861473",
+  "isDeleted": false,
+  "deletedAt": null,
+  "createdAt": {
+    "$date": "2026-10-31T09:18:59.730Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:20:35.472Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5b319ef12d90d20801189"
+  },
+  "branchName": "Chi nhánh Hải Châu",
+  "address": "Hải Châu, Đà Nẵng",
+  "contactInfo": "chinhanhhaichau@smartpos.com",
+  "PAYOS_CLIENT_ID": "9cc5720e-fa58-4c60-b89c-7c9105279908",
+  "PAYOS_API_KEY": "96c7a183-53cc-4b3c-b21e-9840c64de122",
+  "PAYOS_CHECKSUM_KEY": "576ad4cabbedd73236a9af281b3f4e43a8129d473ab2cd6028f71e8fca861473",
+  "isDeleted": false,
+  "deletedAt": null,
+  "createdAt": {
+    "$date": "2026-10-31T09:21:29.464Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:21:29.464Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6ae5b340ef12d90d2080118e"
+  },
+  "branchName": "Chi nhánh Hòa Khánh",
+  "address": "Hòa Khánh, Đà Nẵng",
+  "contactInfo": "chinhanhhoakhanh@smartpos.com",
+  "PAYOS_CLIENT_ID": "9cc5720e-fa58-4c60-b89c-7c9105279908",
+  "PAYOS_API_KEY": "96c7a183-53cc-4b3c-b21e-9840c64de122",
+  "PAYOS_CHECKSUM_KEY": "576ad4cabbedd73236a9af281b3f4e43a8129d473ab2cd6028f71e8fca861473",
+  "isDeleted": false,
+  "deletedAt": null,
+  "createdAt": {
+    "$date": "2026-10-31T09:22:08.021Z"
+  },
+  "updatedAt": {
+    "$date": "2026-10-31T09:22:08.021Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6b153ef781f8ae5b5aa2d48a"
+  },
+  "branchName": "chi nhánh test",
+  "address": "123 Nguyễn Huệ, thành phố Hồ Chí Minh",
+  "contactInfo": "0905507621",
+  "PAYOS_CLIENT_ID": "9cc5720e-fa58-4c60-b89c-7c9105279908",
+  "PAYOS_API_KEY": "96c7a183-53cc-4b3c-b21e-9840c64de122",
+  "PAYOS_CHECKSUM_KEY": "576ad4cabbedd73236a9af281b3f4e43a8129d473ab2cd6028f71e8fca861473",
+  "isDeleted": true,
+  "deletedAt": {
+    "$date": "2026-12-06T10:59:26.874Z"
+  },
+  "createdAt": {
+    "$date": "2026-12-06T10:54:47.094Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-06T10:59:26.874Z"
+  }
+}]

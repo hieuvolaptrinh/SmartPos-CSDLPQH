@@ -6,7 +6,7 @@ const create = async (req, res, next) => {
     const branch = await branchService.create(req.body);
     res.status(StatusCodes.CREATED).json({
       success: true,
-      message: "Branch created successfully!",
+      message: "Tạo chi nhánh thành công!",
       data: branch,
     });
   } catch (error) {
@@ -29,7 +29,7 @@ const getAll = async (req, res, next) => {
       const result = await branchService.getAllPaginated(options);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get branches successfully",
+        message: "Lấy danh sách chi nhánh thành công",
         data: result.data,
         pagination: result.pagination,
       });
@@ -39,7 +39,7 @@ const getAll = async (req, res, next) => {
     const branches = await branchService.getAll();
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get branches successfully",
+      message: "Lấy danh sách chi nhánh thành công",
       results: branches.length,
       data: branches,
     });
@@ -53,7 +53,7 @@ const getStats = async (req, res, next) => {
     const stats = await branchService.getStats();
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get branch stats successfully",
+      message: "Lấy thống kê chi nhánh thành công",
       data: stats,
     });
   } catch (error) {
@@ -66,7 +66,7 @@ const getById = async (req, res, next) => {
     const branch = await branchService.getById(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get branch successfully",
+      message: "Lấy thông tin chi nhánh thành công",
       data: branch,
     });
   } catch (error) {
@@ -79,7 +79,7 @@ const search = async (req, res, next) => {
     const branches = await branchService.getByName(req.query.name);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Search branches successfully",
+      message: "Tìm kiếm chi nhánh thành công",
       results: branches.length,
       data: branches,
     });
@@ -93,7 +93,7 @@ const update = async (req, res, next) => {
     const branch = await branchService.update(req.params.id, req.body);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Branch updated successfully!",
+      message: "Cập nhật chi nhánh thành công!",
       data: branch,
     });
   } catch (error) {
@@ -106,7 +106,7 @@ const remove = async (req, res, next) => {
     await branchService.deleteBranch(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Branch deleted successfully!",
+      message: "Xóa chi nhánh thành công!",
     });
   } catch (error) {
     next(error);
@@ -119,13 +119,13 @@ const deleteMany = async (req, res, next) => {
     if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(StatusCodes.BAD_REQUEST).json({
         success: false,
-        message: "ids must be a non-empty array",
+        message: "Danh sách ID không được để trống",
       });
     }
     await branchService.deleteMany(ids);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Branches deleted successfully!",
+      message: "Xóa các chi nhánh thành công!",
     });
   } catch (error) {
     next(error);
@@ -137,7 +137,7 @@ const restore = async (req, res, next) => {
     const branch = await branchService.restore(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Branch restored successfully!",
+      message: "Khôi phục chi nhánh thành công!",
       data: branch,
     });
   } catch (error) {
@@ -150,7 +150,7 @@ const checkCanDelete = async (req, res, next) => {
     const result = await branchService.checkHasRelatedData(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Check related data successfully",
+      message: "Kiểm tra dữ liệu liên quan thành công",
       data: {
         canDelete: !result.hasData,
         ...result,
@@ -166,7 +166,7 @@ const hardDelete = async (req, res, next) => {
     await branchService.hardDelete(req.params.id);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Branch permanently deleted!",
+      message: "Đã xóa vĩnh viễn chi nhánh!",
     });
   } catch (error) {
     next(error);

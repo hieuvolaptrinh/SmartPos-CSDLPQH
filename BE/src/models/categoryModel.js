@@ -16,6 +16,11 @@ const categorySchema = new mongoose.Schema(
       maxlength: [500, "Description max 500 characters"],
       default: "",
     },
+    status: {
+      type: Schema.Types.String,
+      enum: ["active", "hidden"],
+      default: "active",
+    },
   },
   {
     timestamps: true,
@@ -40,19 +45,8 @@ categorySchema.statics = {
     return category;
   },
 
-  async getCategoryStats(branchId = null) {
-    if (branchId) {
-      const { BranchProduct } = await import("./branchProductModel.js");
-      const { Product } = await import("./productModel.js");
-      const branchDoc = await BranchProduct.findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) }).lean();
-      if (branchDoc && branchDoc.products && branchDoc.products.length > 0) {
-        const productIds = branchDoc.products.map(p => p.productId);
-        const products = await Product.find({ _id: { $in: productIds } }).select("categoryId").lean();
-        const categoryIds = [...new Set(products.map(p => p.categoryId?.toString()).filter(Boolean))];
-        return { total: categoryIds.length };
-      }
-      return { total: 0 };
-    }
+  async getCategoryStats() {
+    // Categories are global master data shared across all branches
     const total = await this.countDocuments({});
     return { total };
   },
@@ -64,27 +58,16 @@ categorySchema.statics = {
   },
 
   async findAllCategoriesPaginated(options = {}) {
-    const { search, page = 1, limit = 20, branchId } = options;
-    
+    const { search, page = 1, limit = 20 } = options;
+
+    // Categories are global master data shared across all branches (including empty newly-created ones).
+    // Per-branch product counts are provided separately by /v1/product/stats/category?branchId=...
     const query = {};
 
-    if (branchId) {
-      const { BranchProduct } = await import("./branchProductModel.js");
-      const { Product } = await import("./productModel.js");
-      const branchDoc = await BranchProduct.findOne({ branchId: new mongoose.Types.ObjectId(String(branchId)) }).lean();
-      if (branchDoc && branchDoc.products && branchDoc.products.length > 0) {
-        const productIds = branchDoc.products.map(p => p.productId);
-        const products = await Product.find({ _id: { $in: productIds } }).select("categoryId").lean();
-        const categoryIds = [...new Set(products.map(p => p.categoryId?.toString()).filter(Boolean))];
-        query._id = { $in: categoryIds.map(id => new mongoose.Types.ObjectId(id)) };
-      } else {
-        query._id = { $in: [] };
-      }
-    }
-    
-    // Search by name
+    // Search by name (escaped regex)
     if (search && search.trim()) {
-      query.name = { $regex: search, $options: "i" };
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.name = { $regex: escaped, $options: "i" };
     }
 
     const total = await this.countDocuments(query);
@@ -109,7 +92,7 @@ categorySchema.statics = {
 
   async findCategoryById(id) {
     const category = await this.findOne({ _id: id }).lean();
-    if (!category) throw new Error("Category not found");
+    if (!category) throw new Error("Không tìm thấy danh mục");
     return category;
   },
 
@@ -125,13 +108,13 @@ categorySchema.statics = {
       data,
       { new: true, runValidators: true }
     );
-    if (!category) throw new Error("Category not found");
+    if (!category) throw new Error("Không tìm thấy danh mục");
     return category;
   },
 
   async deleteCategory(id) {
     const category = await this.findByIdAndDelete(id);
-    if (!category) throw new Error("Category not found");
+    if (!category) throw new Error("Không tìm thấy danh mục");
     return category;
   },
 

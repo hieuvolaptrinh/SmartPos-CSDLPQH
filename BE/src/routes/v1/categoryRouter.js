@@ -2,31 +2,37 @@ import express from "express";
 import { categoryController } from "../../controllers/categoryController.js";
 import { categoryValidation } from "../../validations/categoryValidation.js";
 import { authMiddleware, authorize } from "../../middlewares/authMiddleware.js";
-import { injectUserBranch } from "../../middlewares/branchMiddleware.js";
 
 const Router = express.Router();
 
 // Public routes (need auth)
 Router.use(authMiddleware);
 
-// Get routes (branch scoped for stats/list)
-Router.get("/stats", injectUserBranch({ requireBranchForWrite: false }), categoryController.getStats);
-Router.get("/", injectUserBranch({ requireBranchForWrite: false }), categoryController.getAll);
+// Get routes (categories are global master data shared across all branches)
+Router.get("/stats", categoryController.getStats);
+Router.get("/", categoryController.getAll);
 Router.get("/search", categoryController.search);
 Router.get("/:id", categoryController.getById);
 
+// Only Admin can create, update, hide/show, or delete global categories
 Router.post(
   "/",
-  authorize("admin", "manager"),
+  authorize("admin"),
   categoryValidation.create,
   categoryController.create
 );
 
 Router.put(
   "/:id",
-  authorize("admin", "manager"),
+  authorize("admin"),
   categoryValidation.update,
   categoryController.update
+);
+
+Router.patch(
+  "/:id/status",
+  authorize("admin"),
+  categoryController.updateStatus
 );
 
 // Only Admin can delete global categories

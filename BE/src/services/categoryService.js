@@ -37,7 +37,7 @@ const getAllPaginated = async (options = {}) => {
 const getById = async (id) => {
   try {
     if (!id || id.trim() === "") {
-      throw new ApiError(400, "Category ID is required!");
+      throw new ApiError(400, "Thiếu mã danh mục");
     }
     return await Category.findCategoryById(id);
   } catch (error) {
@@ -48,7 +48,7 @@ const getById = async (id) => {
 const getByName = async (name) => {
   try {
     if (!name || name.trim() === "") {
-      throw new ApiError(400, "Search name is required!");
+      throw new ApiError(400, "Vui lòng nhập từ khóa tìm kiếm");
     }
     return await Category.findCategoryByName(name);
   } catch (error) {
@@ -105,6 +105,25 @@ const hardDelete = async (id) => {
   }
 };
 
+const updateStatus = async (id, status) => {
+  try {
+    if (!["active", "hidden"].includes(status)) {
+      throw new ApiError(400, "Trạng thái danh mục không hợp lệ (chỉ chấp nhận active hoặc hidden)");
+    }
+    const category = await Category.findByIdAndUpdate(
+      id,
+      { $set: { status } },
+      { new: true, runValidators: true }
+    );
+    if (!category) {
+      throw new ApiError(404, "Không tìm thấy danh mục");
+    }
+    return category;
+  } catch (error) {
+    throw error instanceof ApiError ? error : new Error(error.message || error);
+  }
+};
+
 export const categoryService = {
   create,
   getAll,
@@ -113,6 +132,7 @@ export const categoryService = {
   getById,
   getByName,
   update,
+  updateStatus,
   deleteCategory,
   deleteMany,
 };
