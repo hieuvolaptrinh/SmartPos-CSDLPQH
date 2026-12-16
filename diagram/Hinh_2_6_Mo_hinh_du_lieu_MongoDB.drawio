@@ -1,0 +1,446 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram name="Mô hình dữ liệu MongoDB" id="smartpos-2-6">
+    <mxGraphModel dx="1794" dy="1490" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1794" pageHeight="1490" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" value="Mô hình dữ liệu MongoDB" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=31;fontColor=#142F49;fontStyle=1;">
+          <mxGeometry x="40" y="22" width="1492" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="brand" parent="1" vertex="1" value="SmartPOS" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=right;fontFamily=Arial;fontSize=26;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="1573" y="24" width="179" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="header_rule" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#CDDBE5;strokeWidth=2;">
+          <mxGeometry x="40" y="81" width="1714" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="branches" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#235B92;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="110" y="124" width="563" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="branches_bar" parent="branches" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#235B92;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="563" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="branches_collection" parent="branches" vertex="1" value="branches" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="531" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="branches_vn" parent="branches" vertex="1" value="Chi nhánh" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="531" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branches-f81-0" parent="branches" vertex="1" value="_id   ·   branchName *" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="81" width="534" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branches-f81-1" parent="branches" vertex="1" value="address, contactInfo" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="111" width="534" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branches-f81-2" parent="branches" vertex="1" value="isDeleted, deletedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="141" width="534" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branches-f81-3" parent="branches" vertex="1" value="Cấu hình PayOS theo chi nhánh" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="171" width="534" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#654B95;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="1064" y="124" width="572" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="users_bar" parent="users" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#654B95;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="572" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="users_collection" parent="users" vertex="1" value="users" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="540" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="users_vn" parent="users" vertex="1" value="Tài khoản" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="540" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="users-f81-0" parent="users" vertex="1" value="_id   ·   userName *   ·   name, email, phone" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="81" width="543" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="users-f81-1" parent="users" vertex="1" value="password (đã băm), status" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="111" width="543" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="users-f81-2" parent="users" vertex="1" value="role  ·  admin / manager / staff" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="141" width="543" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="users-f81-3" parent="users" vertex="1" value="branchId  ·  Có thể trống với quản trị viên" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="171" width="543" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="account-branch" value="branchId" edge="1" source="users" target="branches" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0;exitY=0.51;entryX=1;entryY=0.51;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=20;fontColor=#235B92;">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-19" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="user-branch-multi" parent="1" vertex="1" value="Một tài khoản thuộc tối đa một chi nhánh" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=center;fontFamily=Arial;fontSize=18;fontColor=#435C71;fontStyle=0;">
+          <mxGeometry x="674" y="237" width="389" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#0F736B;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="40" y="512" width="328" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments_bar" parent="stockadjustments" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#0F736B;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="328" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments_collection" parent="stockadjustments" vertex="1" value="stockadjustments" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="296" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments_vn" parent="stockadjustments" vertex="1" value="Lịch sử điều chỉnh tồn" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="296" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f85-0" parent="stockadjustments" vertex="1" value="_id, createdAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="85" width="299" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f85-1" parent="stockadjustments" vertex="1" value="branchId, productId" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="115" width="299" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f85-2" parent="stockadjustments" vertex="1" value="adjustedBy" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="145" width="299" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f85-3" parent="stockadjustments" vertex="1" value="productName, productCode" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="175" width="299" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-delta_bg" parent="stockadjustments" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#E8F4F3;strokeWidth=2;">
+          <mxGeometry x="10" y="215" width="308" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-delta" parent="stockadjustments" vertex="1" value="Kết quả kiểm kê" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="19" y="217" width="297" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f259-0" parent="stockadjustments" vertex="1" value="previousStock" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="23" y="259" width="293" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f259-1" parent="stockadjustments" vertex="1" value="newStock" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="23" y="292" width="293" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f259-2" parent="stockadjustments" vertex="1" value="difference" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="23" y="325" width="293" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-f259-3" parent="stockadjustments" vertex="1" value="reason, note" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="23" y="358" width="293" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#0F736B;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="420" y="512" width="347" height="478" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts_bar" parent="importreceipts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#0F736B;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="347" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts_collection" parent="importreceipts" vertex="1" value="importreceipts" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="315" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts_vn" parent="importreceipts" vertex="1" value="Phiếu nhập hàng" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="315" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f83-0" parent="importreceipts" vertex="1" value="_id   ·   code *   ·   barcode *" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="83" width="318" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f83-1" parent="importreceipts" vertex="1" value="branchId, createdBy" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="111" width="318" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f83-2" parent="importreceipts" vertex="1" value="supplierName, totalAmount" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="139" width="318" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f83-3" parent="importreceipts" vertex="1" value="status, completedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="167" width="318" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f83-4" parent="importreceipts" vertex="1" value="isError, errorMarkedBy" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="195" width="318" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f83-5" parent="importreceipts" vertex="1" value="createdAt, updatedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="223" width="318" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-lines_bg" parent="importreceipts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#E8F4F3;strokeWidth=2;">
+          <mxGeometry x="10" y="260" width="327" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-lines" parent="importreceipts" vertex="1" value="listProduct[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="19" y="262" width="316" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f305-0" parent="importreceipts" vertex="1" value="productId, barcode" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="305" width="309" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f305-1" parent="importreceipts" vertex="1" value="productName" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="341" width="309" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f305-2" parent="importreceipts" vertex="1" value="quantity, importPrice" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="377" width="309" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-f305-3" parent="importreceipts" vertex="1" value="subtotal" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="413" width="309" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#0F736B;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="915" y="512" width="334" height="553" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts_bar" parent="branchproducts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#0F736B;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="334" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts_collection" parent="branchproducts" vertex="1" value="branchproducts" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="302" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts_vn" parent="branchproducts" vertex="1" value="Kho chi nhánh" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="302" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f82-0" parent="branchproducts" vertex="1" value="_id   ·   branchId *" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="82" width="305" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f82-1" parent="branchproducts" vertex="1" value="createdAt, updatedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="109" width="305" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-inventory_bg" parent="branchproducts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#E8F4F3;strokeWidth=2;">
+          <mxGeometry x="10" y="145" width="314" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-inventory" parent="branchproducts" vertex="1" value="products[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="19" y="147" width="303" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f184-0" parent="branchproducts" vertex="1" value="productId, status" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="184" width="296" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f184-1" parent="branchproducts" vertex="1" value="stock, minStock" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="212" width="296" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f184-2" parent="branchproducts" vertex="1" value="salePrice, lastImportPrice" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="240" width="296" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f184-3" parent="branchproducts" vertex="1" value="productCode, note" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="26" y="268" width="296" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-lots_bg" parent="branchproducts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#D5EBE8;strokeWidth=2;">
+          <mxGeometry x="26" y="309" width="298" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-lots" parent="branchproducts" vertex="1" value="stockLots[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="35" y="311" width="287" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f353-0" parent="branchproducts" vertex="1" value="lotId, source" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="41" y="353" width="281" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f353-1" parent="branchproducts" vertex="1" value="importReceiptId" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="41" y="389" width="281" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f353-2" parent="branchproducts" vertex="1" value="receivedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="41" y="425" width="281" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f353-3" parent="branchproducts" vertex="1" value="quantity, remainingQuantity" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="41" y="461" width="281" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-f353-4" parent="branchproducts" vertex="1" value="importPrice" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="41" y="497" width="281" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#0F736B;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="1363" y="512" width="391" height="595" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts_bar" parent="receipts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#0F736B;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="391" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts_collection" parent="receipts" vertex="1" value="receipts" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="359" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts_vn" parent="receipts" vertex="1" value="Hóa đơn bán hàng" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="359" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f81-0" parent="receipts" vertex="1" value="_id   ·   code *   ·   branchId, createdBy" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="81" width="362" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f81-1" parent="receipts" vertex="1" value="status, isError, markedErrorBy" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="108" width="362" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f81-2" parent="receipts" vertex="1" value="totalAmount, totalCostOfGoodsSold" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="135" width="362" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f81-3" parent="receipts" vertex="1" value="paymentMethod, paymentInfo {…}" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="162" width="362" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f81-4" parent="receipts" vertex="1" value="returnStatus, totalReturnedAmount" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="189" width="362" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f81-5" parent="receipts" vertex="1" value="totalReturnedCostOfGoodsSold" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="216" width="362" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-lines_bg" parent="receipts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#E8F4F3;strokeWidth=2;">
+          <mxGeometry x="10" y="254" width="371" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-lines" parent="receipts" vertex="1" value="listProduct[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="19" y="256" width="360" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f293-0" parent="receipts" vertex="1" value="productId, productName, salePrice" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="24" y="293" width="355" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f293-1" parent="receipts" vertex="1" value="quantity, returnedQuantity" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="24" y="321" width="355" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f293-2" parent="receipts" vertex="1" value="costOfGoodsSold" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="24" y="349" width="355" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-alloc_bg" parent="receipts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#D5EBE8;strokeWidth=2;">
+          <mxGeometry x="26" y="381" width="355" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-alloc" parent="receipts" vertex="1" value="stockAllocations[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="35" y="383" width="344" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-allocation" parent="receipts" vertex="1" value="lotId, quantity, importPrice" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="39" y="418" width="340" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-returns_bg" parent="receipts" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#E8F4F3;strokeWidth=2;">
+          <mxGeometry x="10" y="454" width="371" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-returns" parent="receipts" vertex="1" value="returns[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="19" y="456" width="360" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f494-0" parent="receipts" vertex="1" value="returnCode, totalRefund" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="24" y="494" width="355" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f494-1" parent="receipts" vertex="1" value="returnedBy, returnedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="24" y="523" width="355" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-f494-2" parent="receipts" vertex="1" value="items[]  ·  productId, stockAllocations[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="24" y="552" width="355" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="products" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#235B92;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="577" y="1223" width="610" height="224" as="geometry" />
+        </mxCell>
+        <mxCell id="products_bar" parent="products" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#235B92;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="610" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="products_collection" parent="products" vertex="1" value="products" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="578" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="products_vn" parent="products" vertex="1" value="Sản phẩm dùng chung" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="578" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="products-f89-0" parent="products" vertex="1" value="_id   ·   barcode *   ·   categoryId" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="89" width="581" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="products-f89-1" parent="products" vertex="1" value="name, desc, unit, images[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="121" width="581" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="products-f89-2" parent="products" vertex="1" value="currentSalePrice, status" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="153" width="581" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="products-f89-3" parent="products" vertex="1" value="createdAt, updatedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="185" width="581" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="categories" parent="1" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=#235B92;fillColor=#FFFFFF;strokeWidth=2;container=0;">
+          <mxGeometry x="1352" y="1223" width="402" height="224" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_bar" parent="categories" vertex="1" value="" style="shape=rectangle;html=1;whiteSpace=wrap;arcSize=10;absoluteArcSize=1;rounded=0;strokeColor=none;fillColor=#235B92;strokeWidth=2;">
+          <mxGeometry x="0" y="0" width="402" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_collection" parent="categories" vertex="1" value="categories" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=24;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry x="17" y="6" width="370" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_vn" parent="categories" vertex="1" value="Loại sản phẩm" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=0;">
+          <mxGeometry x="17" y="40" width="370" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="categories-f89-0" parent="categories" vertex="1" value="_id   ·   name *" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="89" width="373" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="categories-f89-1" parent="categories" vertex="1" value="desc" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="122" width="373" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="categories-f89-2" parent="categories" vertex="1" value="createdAt, updatedAt" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#243F57;fontStyle=0;">
+          <mxGeometry x="17" y="155" width="373" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="category" value="categoryId" edge="1" source="products" target="categories" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=19;fontColor=#235B92;">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-18" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-title" parent="1" vertex="1" value="Ký hiệu" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=22;fontColor=#142F49;fontStyle=1;">
+          <mxGeometry x="40" y="1220" width="470" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="symbol0" parent="1" vertex="1" value="→" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=center;fontFamily=Arial;fontSize=25;fontColor=#235B92;fontStyle=1;">
+          <mxGeometry x="40" y="1262" width="50" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symboltext0" parent="1" vertex="1" value="Tham chiếu ObjectId tới _id của đích" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#435C71;fontStyle=0;">
+          <mxGeometry x="99" y="1262" width="454" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symbol1" parent="1" vertex="1" value="⇢" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=center;fontFamily=Arial;fontSize=25;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="40" y="1306" width="50" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symboltext1" parent="1" vertex="1" value="Đối chiếu mã lô lotId (chuỗi)" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#435C71;fontStyle=0;">
+          <mxGeometry x="99" y="1306" width="454" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symbol2" parent="1" vertex="1" value="[]" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=center;fontFamily=Arial;fontSize=25;fontColor=#0F736B;fontStyle=1;">
+          <mxGeometry x="40" y="1350" width="50" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symboltext2" parent="1" vertex="1" value="Mảng lồng trong document" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#435C71;fontStyle=0;">
+          <mxGeometry x="99" y="1350" width="454" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symbol3" parent="1" vertex="1" value="*" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=center;fontFamily=Arial;fontSize=25;fontColor=#235B92;fontStyle=1;">
+          <mxGeometry x="40" y="1394" width="50" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="symboltext3" parent="1" vertex="1" value="Trường có chỉ mục duy nhất" style="text;html=1;whiteSpace=wrap;resizable=1;rotatable=0;strokeColor=none;spacing=0;overflow=visible;verticalAlign=middle;fillColor=none;align=left;fontFamily=Arial;fontSize=19;fontColor=#435C71;fontStyle=0;">
+          <mxGeometry x="99" y="1394" width="454" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-branches" value="branchId" edge="1" source="stockadjustments" target="branches" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.31402439024390244;exitY=0;entryX=0.0586145648312611;entryY=1;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#235B92;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.61749" y="0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="importreceipts-branches" value="branchId" edge="1" source="importreceipts" target="branches" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.2334293948126801;exitY=0;entryX=0.69449378330373;entryY=1;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#235B92;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.61749" y="0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-branches" value="branchId *" edge="1" source="branchproducts" target="branches" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.4161676646706587;exitY=0;entryX=0.8188277087033747;entryY=1;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#235B92;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.89489" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1054" y="412" />
+              <mxPoint x="571" y="412" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="receipts-branches" value="branchId" edge="1" source="receipts" target="branches" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.2020460358056266;exitY=0;entryX=0.9467140319715808;entryY=1;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#235B92;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.92872" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1442" y="368" />
+              <mxPoint x="643" y="368" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="stockadjustments-users" value="adjustedBy" edge="1" source="stockadjustments" target="users" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.7439024390243902;exitY=0;entryX=0.055944055944055944;entryY=1;strokeWidth=2;strokeColor=#654B95;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#654B95;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.92965" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="284" y="389" />
+              <mxPoint x="1096" y="389" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="importreceipts-users" value="createdBy" edge="1" source="importreceipts" target="users" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.7550432276657061;exitY=0;entryX=0.17832167832167833;entryY=1;strokeWidth=2;strokeColor=#654B95;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#654B95;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.89505" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="682" y="445" />
+              <mxPoint x="1166" y="445" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="receipts-users" value="createdBy" edge="1" source="receipts" target="users" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.5805626598465473;exitY=0;entryX=0.9195804195804196;entryY=1;strokeWidth=2;strokeColor=#654B95;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=18;fontColor=#654B95;jumpStyle=arc;jumpSize=12;">
+          <mxGeometry x="-0.61749" y="0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="stockadjustments-product" value="productId" edge="1" source="stockadjustments" target="products" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.5;exitY=1;entryX=0.06885245901639345;entryY=0;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=19;fontColor=#235B92;">
+          <mxGeometry x="-0.86034" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="204" y="1152" />
+              <mxPoint x="619" y="1152" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="importreceipts-product" value="productId" edge="1" source="importreceipts" target="products" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.8242074927953891;exitY=1;entryX=0.21147540983606558;entryY=0;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=19;fontColor=#235B92;">
+          <mxGeometry x="-0.57082" y="0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="branchproducts-product" value="productId" edge="1" source="branchproducts" target="products" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.344311377245509;exitY=1;entryX=0.7426229508196721;entryY=0;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=19;fontColor=#235B92;">
+          <mxGeometry x="-0.36709" y="0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="receipts-product" value="productId" edge="1" source="receipts" target="products" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0.47570332480818417;exitY=1;entryX=0.9180327868852459;entryY=0;strokeWidth=2;strokeColor=#235B92;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=19;fontColor=#235B92;">
+          <mxGeometry x="-0.81061" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1549" y="1184" />
+              <mxPoint x="1137" y="1184" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="source-receipt" value="importReceiptId" edge="1" source="branchproducts" target="importreceipts" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0;exitY=0.7269439421338155;entryX=1;entryY=0.8410041841004184;strokeWidth=2;strokeColor=#0F736B;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=0;fontSize=17;fontColor=#0F736B;">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-19" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lookup-lot" value="lotId" edge="1" source="receipts" target="branchproducts" parent="1" style="edgeStyle=none;noEdgeStyle=1;orthogonalLoop=1;rounded=0;html=1;exitPerimeter=0;entryPerimeter=0;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;fontFamily=Arial;exitX=0;exitY=0.7243697478991596;entryX=1;entryY=0.6618444846292948;strokeWidth=2;strokeColor=#0F736B;startArrow=none;endArrow=block;endFill=1;startFill=1;endSize=10;startSize=9;dashed=1;fontSize=18;fontColor=#0F736B;dashPattern=5 4;">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1306" y="943" />
+              <mxPoint x="1306" y="878" />
+            </Array>
+            <mxPoint x="0" y="-61" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
