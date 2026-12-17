@@ -368,10 +368,14 @@ const update = async (id, data, user) => {
   const source = sourceCode ? await ImportReceipt.findOne({
     code: sourceCode,
     branchId: inventory.branchId,
-    status: "completed",
-    "listProduct.productId": item.productId,
+    isError: { $ne: true },
+    status: { $in: ["completed", "partially_received"] },
+    $or: [
+      { "receivingBatches.0": { $exists: false }, "listProduct.productId": item.productId },
+      { listProduct: { $elemMatch: { productId: item.productId, receivedQuantity: { $gt: 0 } } } },
+    ],
   }, "_id code").lean() : null;
-  if (sourceCode && !source) throw new ApiError(400, "Mã phiếu nhập đã hoàn tất phải thuộc chi nhánh và có sản phẩm này");
+  if (sourceCode && !source) throw new ApiError(400, "Phiếu phải thuộc chi nhánh và đã thực nhập sản phẩm này");
 
   const productDoc = await Product.findById(item.productId).select("name barcode").lean();
   const result = await BranchProduct.adjustStock(inventory.branchId, item.productId, newStock, item.avgCost ?? undefined, previousStock);

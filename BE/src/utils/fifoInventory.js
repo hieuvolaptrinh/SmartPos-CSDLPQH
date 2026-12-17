@@ -3,6 +3,7 @@ import ApiError from "./apiError.js";
 
 export const makeLot = (quantity, importPrice = null, options = {}) => ({
   lotId: options.lotId || randomUUID(),
+  batchCode: options.batchCode,
   importReceiptId: options.importReceiptId || null,
   receivedAt: options.receivedAt || new Date(),
   quantity,
@@ -97,15 +98,16 @@ export const restoreLots = (product, quantity, allocations) => {
   product.stock += quantity;
 };
 
-export const removeImportLots = (product, receiptId) => {
+export const removeImportLots = (product, receiptId, batchCode) => {
   initializeLots(product);
-  const lots = product.stockLots.filter(lot => String(lot.importReceiptId) === String(receiptId));
+  const lots = product.stockLots.filter(lot => String(lot.importReceiptId) === String(receiptId) &&
+    (!batchCode || lot.batchCode === batchCode));
   if (!lots.length) throw new ApiError(409, "Phiếu nhập cũ chưa có dữ liệu lô FIFO. Vui lòng đối soát trước khi hủy");
   if (lots.some(lot => lot.remainingQuantity !== lot.quantity)) {
     throw new ApiError(409, "Lô nhập đã được xuất bán hoặc điều chỉnh. Cần hoàn hàng về lô trước khi hủy phiếu nhập");
   }
   product.stock -= lots.reduce((sum, lot) => sum + lot.remainingQuantity, 0);
-  product.stockLots = product.stockLots.filter(lot => String(lot.importReceiptId) !== String(receiptId));
+  product.stockLots = product.stockLots.filter(lot => !lots.includes(lot));
   const latest = [...product.stockLots].filter(lot => lot.source === "import")
     .sort((a, b) => new Date(a.receivedAt) - new Date(b.receivedAt)).at(-1);
   product.lastImportPrice = latest?.importPrice ?? 0;

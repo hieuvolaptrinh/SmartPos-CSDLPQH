@@ -17,6 +17,7 @@ import { ImportItem } from "./import-items-table";
 
 interface ConfirmDialogProps {
   open: boolean;
+  editing: boolean;
   onOpenChange: (open: boolean) => void;
   items: ImportItem[];
   supplierName: string;
@@ -25,6 +26,7 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
+  editing,
   open,
   onOpenChange,
   items,
@@ -57,7 +59,7 @@ export function ConfirmDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Xác nhận tạo phiếu nhập</AlertDialogTitle>
+          <AlertDialogTitle>{editing ? "Lưu thay đổi phiếu nhập?" : "Xác nhận tạo phiếu nhập"}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-4">
               <div className="space-y-2">
@@ -83,7 +85,7 @@ export function ConfirmDialog({
                 </div>
               </div>
               <p className="text-sm text-muted-foreground">
-                Phiếu nhập sẽ ở trạng thái &quot;Chờ xử lý&quot;. Bạn cần xác nhận phiếu để cập nhật tồn kho.
+                Phiếu chờ xử lý. Kho sẽ tăng theo từng đợt thực nhận.
               </p>
             </div>
           </AlertDialogDescription>

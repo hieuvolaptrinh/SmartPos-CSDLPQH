@@ -16,6 +16,7 @@ const importProductSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    receivedQuantity: { type: Number, min: 0, validate: Number.isSafeInteger },
     quantity: {
       type: Number,
       required: true,
@@ -36,6 +37,27 @@ const importProductSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+
+const receivingBatchSchema = new Schema({
+  batchCode: { type: String, required: true },
+  batchNumber: { type: Number, required: true },
+  requestId: String,
+  items: [{
+    lineIndex: { type: Number, required: true },
+    productId: { type: Schema.Types.ObjectId, ref: "Product", required: true },
+    productName: String,
+    barcode: String,
+    quantity: { type: Number, min: 0, required: true },
+    rejectedQuantity: { type: Number, min: 0, default: 0 },
+    rejectReason: String,
+    importPrice: { type: Number, min: 0, required: true },
+    subtotal: { type: Number, min: 0, required: true },
+  }],
+  batchTotalAmount: { type: Number, required: true, min: 0 },
+  note: String,
+  receivedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+  receivedAt: { type: Date, required: true },
+});
 
 const importReceiptSchema = new mongoose.Schema(
   {
@@ -83,9 +105,18 @@ const importReceiptSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "processing", "completed", "cancelled"],
+      enum: ["pending", "processing", "partially_received", "completed", "cancelled"],
       default: "pending",
     },
+    revision: { type: Number, default: 0 },
+    receivedAmount: { type: Number, min: 0 },
+    receivingBatches: [receivingBatchSchema],
+    processingBatch: { type: receivingBatchSchema, select: false },
+    expectedDeliveryDate: Date,
+    closedShort: Boolean,
+    closeShortReason: String,
+    closedAt: Date,
+    closedBy: { type: Schema.Types.ObjectId, ref: "User" },
     importKey: { type: String },
     proposedPrices: {
       type: [{ _id: false, productId: Schema.Types.ObjectId, salePrice: Number, oldPrice: Number }],
@@ -135,7 +166,7 @@ importReceiptSchema.index({ branchId: 1, importKey: 1 }, {
   unique: true,
   partialFilterExpression: { importKey: { $type: "string" } },
 });
-importReceiptSchema.index({ branchId: 1 });
+importReceiptSchema.index({ branchId: 1, status: 1, expectedDeliveryDate: 1 });
 importReceiptSchema.index({ createdBy: 1 });
 importReceiptSchema.index({ status: 1 });
 importReceiptSchema.index({ createdAt: -1 });
@@ -148,6 +179,34 @@ importReceiptSchema.pre("validate", function () {
     return sum + item.subtotal;
   }, 0);
 });
+
+const openStatuses = ["pending", "partially_received"];
+
+export function overdueFilter(now = new Date()) {
+  return {
+    status: { $in: openStatuses },
+    isError: { $ne: true },
+    expectedDeliveryDate: { $ne: null, $lt: now },
+  };
+}
+
+export function receiptView(document, now = new Date()) {
+  if (!document) return document;
+  const receipt = document.toObject ? document.toObject() : { ...document };
+  delete receipt.processingBatch;
+  receipt.receivingBatches ??= [];
+  receipt.revision ??= 0;
+  const legacy = receipt.status === "completed" && !receipt.closedShort && !receipt.receivingBatches.length;
+  receipt.receivedAmount ??= legacy ? receipt.totalAmount : 0;
+  receipt.listProduct = receipt.listProduct.map(item => {
+    const receivedQuantity = item.receivedQuantity ?? (legacy ? item.quantity : 0);
+    return { ...item, receivedQuantity, remainingQuantity: item.quantity - receivedQuantity };
+  });
+  const due = receipt.expectedDeliveryDate;
+  receipt.isOverdue = !!due && !receipt.isError && openStatuses.includes(receipt.status) && now > due;
+  receipt.overdueDays = receipt.isOverdue ? Math.max(1, Math.floor((now - due) / 86400000)) : 0;
+  return receipt;
+}
 
 // Static methods
 importReceiptSchema.statics = {
@@ -173,17 +232,22 @@ importReceiptSchema.statics = {
           pendingCount: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
           completedCount: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
           cancelledCount: { $sum: { $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0] } },
-          totalValue: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, "$totalAmount", 0] } },
+          partiallyReceivedCount: { $sum: { $cond: [{ $eq: ["$status", "partially_received"] }, 1, 0] } },
+          overdueCount: { $sum: { $cond: [{ $and: [
+            { $in: ["$status", openStatuses] },
+            { $ne: [{ $ifNull: ["$expectedDeliveryDate", null] }, null] },
+            { $lt: ["$expectedDeliveryDate", "$$NOW"] },
+          ] }, 1, 0] } },
         },
       },
     ]);
 
-    return result[0] || {
-      totalReceipts: 0,
-      pendingCount: 0,
-      completedCount: 0,
-      cancelledCount: 0,
-      totalValue: 0,
+    const range = dateFilter?.createdAt;
+    const { totalAmount } = await this.getTotalImportByDateRange(range?.$gte, range?.$lte, branchId);
+    return {
+      totalReceipts: 0, pendingCount: 0, completedCount: 0, cancelledCount: 0,
+      partiallyReceivedCount: 0, overdueCount: 0,
+      ...result[0], totalValue: totalAmount,
     };
   },
 
@@ -237,6 +301,7 @@ importReceiptSchema.statics = {
     return this.find(queryFilter)
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .sort({ createdAt: -1 })
       .lean();
   },
@@ -246,6 +311,7 @@ importReceiptSchema.statics = {
     return this.find(queryFilter)
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .sort({ errorMarkedAt: -1 })
       .lean();
@@ -274,6 +340,7 @@ importReceiptSchema.statics = {
     const data = await this.find(query)
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .sort({ errorMarkedAt: -1 })
       .skip(skip)
@@ -297,6 +364,7 @@ importReceiptSchema.statics = {
       page = 1,
       limit = 20,
       includeError = false,
+      overdue = false,
     } = options;
 
     const query = {};
@@ -316,6 +384,7 @@ importReceiptSchema.statics = {
       query.branchId = new mongoose.Types.ObjectId(String(branchId));
     }
 
+    if (overdue) query.$and = [overdueFilter()];
     if (status) {
       query.status = status;
     }
@@ -332,6 +401,7 @@ importReceiptSchema.statics = {
     const data = await this.find(query)
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -347,6 +417,7 @@ importReceiptSchema.statics = {
     const receipt = await this.findById(id)
       .populate("branchId", "branchName address")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .lean();
     if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
@@ -357,6 +428,7 @@ importReceiptSchema.statics = {
     return this.findOne({ code })
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .lean();
   },
@@ -365,6 +437,7 @@ importReceiptSchema.statics = {
     return this.findOne({ barcode })
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .lean();
   },
@@ -377,6 +450,7 @@ importReceiptSchema.statics = {
     return this.find(queryFilter)
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .sort({ createdAt: -1 })
       .lean();
   },
@@ -384,7 +458,7 @@ importReceiptSchema.statics = {
   async findImportReceiptsByDateRange(startDate, endDate, branchId = null) {
     const query = {
       createdAt: { $gte: startDate, $lte: endDate },
-      status: "completed",
+      status: { $in: ["completed", "partially_received"] },
       isError: { $ne: true },
     };
     if (branchId) query.branchId = branchId;
@@ -405,22 +479,26 @@ importReceiptSchema.statics = {
   },
 
   async getTotalImportByDateRange(startDate, endDate, branchId = null) {
-    const matchStage = {
-      createdAt: { $gte: startDate, $lte: endDate },
-      status: "completed",
-      isError: { $ne: true },
-    };
-    if (branchId) matchStage.branchId = new mongoose.Types.ObjectId(String(branchId));
+    const match = { isError: { $ne: true }, status: { $in: ["completed", "partially_received", "processing"] } };
+    if (branchId) match.branchId = new mongoose.Types.ObjectId(String(branchId));
 
+    // Represent legacy receipts as one delivery in their original reporting period.
     const result = await this.aggregate([
-      { $match: matchStage },
-      {
-        $group: {
-          _id: null,
-          totalAmount: { $sum: "$totalAmount" },
-          count: { $sum: 1 },
-        },
-      },
+      { $match: match },
+      { $project: {
+        deliveries: { $cond: [
+          { $gt: [{ $size: { $ifNull: ["$receivingBatches", []] } }, 0] },
+          { $filter: { input: "$receivingBatches", as: "batch", cond: {
+            $gt: [{ $max: "$$batch.items.quantity" }, 0],
+          } } },
+          { $cond: [{ $eq: ["$status", "completed"] },
+            [{ receivedAt: "$createdAt", batchTotalAmount: { $ifNull: ["$receivedAmount", "$totalAmount"] } }], []] },
+        ] },
+      } },
+      { $unwind: "$deliveries" },
+      ...(startDate && endDate ? [{ $match: { "deliveries.receivedAt": { $gte: startDate, $lte: endDate } } }] : []),
+      { $group: { _id: "$_id", amount: { $sum: "$deliveries.batchTotalAmount" } } },
+      { $group: { _id: null, totalAmount: { $sum: "$amount" }, count: { $sum: 1 } } },
     ]);
     return result[0] || { totalAmount: 0, count: 0 };
   },
@@ -438,6 +516,7 @@ importReceiptSchema.statics = {
     )
       .populate("branchId", "branchName")
       .populate("createdBy", "userName name")
+      .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name");
 
     if (!receipt) throw new Error("Không tìm thấy phiếu nhập");

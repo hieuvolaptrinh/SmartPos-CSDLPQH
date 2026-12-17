@@ -1,3 +1,4 @@
+import { overdueFilter, receiptView } from "../models/importReceiptModel.js";
 import { scopedBranchId } from "../middlewares/branchMiddleware.js";
 import { StatusCodes } from "http-status-codes";
 import { importReceiptService } from "../services/importReceiptService.js";
@@ -10,7 +11,7 @@ const create = async (req, res, next) => {
     res.status(StatusCodes.CREATED).json({
       success: true,
       message: "Tạo phiếu nhập thành công!",
-      data: receipt,
+      data: receiptView(receipt),
     });
   } catch (error) {
     next(error);
@@ -20,12 +21,24 @@ const create = async (req, res, next) => {
 const confirm = async (req, res, next) => {
   try {
     // Pass user for branch validation
-    const receipt = await importReceiptService.confirm(req.params.id, req.user);
+    const receipt = await importReceiptService.confirm(req.params.id, req.user, req.body.revision);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Import receipt confirmed and stock updated!",
-      data: receipt,
+      message: "Đã nhập đủ hàng và cập nhật tồn kho",
+      data: receiptView(receipt),
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateReceipt = (method, message) => async (req, res, next) => {
+  try {
+    const result = await importReceiptService[method](req.params.id, req.body, req.user);
+    const data = method === "receiveBatch"
+      ? { receipt: receiptView(result.receipt), batch: result.batch }
+      : receiptView(result);
+    res.json({ success: true, message, data });
   } catch (error) {
     next(error);
   }
@@ -59,8 +72,8 @@ const cancel = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Import receipt cancelled!",
-      data: receipt,
+      message: "Đã hủy phiếu nhập",
+      data: receiptView(receipt),
     });
   } catch (error) {
     next(error);
@@ -77,8 +90,8 @@ const markAsError = async (req, res, next) => {
     );
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Import receipt marked as error and stock reverted!",
-      data: receipt,
+      message: "Đã đánh dấu phiếu lỗi",
+      data: receiptView(receipt),
     });
   } catch (error) {
     next(error);
@@ -91,7 +104,7 @@ const getErrorStats = async (req, res, next) => {
     const stats = await importReceiptService.getErrorStats(branchId);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get error receipt stats successfully",
+      message: "Đã lấy thống kê phiếu lỗi",
       data: stats,
     });
   } catch (error) {
@@ -114,8 +127,8 @@ const getAllErrorReceipts = async (req, res, next) => {
       const result = await importReceiptService.getAllErrorReceiptsPaginated(options, req.user);
       return res.status(StatusCodes.OK).json({
         success: true,
-        message: "Get error receipts successfully",
-        data: result.data,
+        message: "Đã lấy danh sách phiếu lỗi",
+        data: result.data.map(item => receiptView(item)),
         pagination: result.pagination,
       });
     }
@@ -126,9 +139,9 @@ const getAllErrorReceipts = async (req, res, next) => {
     const receipts = await importReceiptService.getAllErrorReceipts(filter, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Get error receipts successfully",
+      message: "Đã lấy danh sách phiếu lỗi",
       results: receipts.length,
-      data: receipts,
+      data: receipts.map(item => receiptView(item)),
     });
   } catch (error) {
     next(error);
@@ -140,7 +153,7 @@ const deleteErrorReceipt = async (req, res, next) => {
     await importReceiptService.deleteErrorReceipt(req.params.id, req.user);
     res.status(StatusCodes.OK).json({
       success: true,
-      message: "Error receipt deleted successfully!",
+      message: "Đã xóa phiếu lỗi",
     });
   } catch (error) {
     next(error);
@@ -158,6 +171,7 @@ const getAll = async (req, res, next) => {
         search,
         branchId,
         status,
+        overdue: req.query.overdue === "true",
         period,
         startDate,
         endDate,
@@ -169,7 +183,7 @@ const getAll = async (req, res, next) => {
       return res.status(StatusCodes.OK).json({
         success: true,
         message: "Lấy danh sách phiếu nhập thành công",
-        data: result.data,
+        data: result.data.map(item => receiptView(item)),
         pagination: result.pagination,
       });
     }
@@ -177,6 +191,7 @@ const getAll = async (req, res, next) => {
     // Fallback: lấy tất cả (cho các API cũ)
     const filter = {};
     if (status) filter.status = status;
+    if (req.query.overdue === "true") filter.$and = [overdueFilter()];
     if (branchId) filter.branchId = branchId;
 
     // Pass user for defense-in-depth security
@@ -185,7 +200,7 @@ const getAll = async (req, res, next) => {
       success: true,
       message: "Lấy danh sách phiếu nhập thành công",
       results: receipts.length,
-      data: receipts,
+      data: receipts.map(item => receiptView(item)),
     });
   } catch (error) {
     next(error);
@@ -199,7 +214,7 @@ const getById = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Lấy thông tin phiếu nhập thành công",
-      data: receipt,
+      data: receiptView(receipt),
     });
   } catch (error) {
     next(error);
@@ -213,7 +228,7 @@ const getByCode = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Lấy thông tin phiếu nhập thành công",
-      data: receipt,
+      data: receiptView(receipt),
     });
   } catch (error) {
     next(error);
@@ -227,7 +242,7 @@ const getByBarcode = async (req, res, next) => {
     res.status(StatusCodes.OK).json({
       success: true,
       message: "Tìm phiếu nhập theo mã vạch thành công",
-      data: receipt,
+      data: receiptView(receipt),
     });
   } catch (error) {
     next(error);
@@ -248,7 +263,7 @@ const getByBranch = async (req, res, next) => {
       success: true,
       message: "Lấy phiếu nhập theo chi nhánh thành công",
       results: receipts.length,
-      data: receipts,
+      data: receipts.map(item => receiptView(item)),
     });
   } catch (error) {
     next(error);
@@ -270,7 +285,7 @@ const getByDateRange = async (req, res, next) => {
       success: true,
       message: "Lấy phiếu nhập theo khoảng thời gian thành công",
       results: receipts.length,
-      data: receipts,
+      data: receipts.map(item => receiptView(item)),
     });
   } catch (error) {
     next(error);
@@ -298,6 +313,10 @@ const getTotalImport = async (req, res, next) => {
 };
 
 export const importReceiptController = {
+  receiveBatch: updateReceipt("receiveBatch", "Đã ghi nhận đợt giao"),
+  edit: updateReceipt("edit", "Đã cập nhật phiếu nhập"),
+  closeShort: updateReceipt("closeShort", "Đã chốt phiếu theo thực nhận"),
+  changeExpectedDate: updateReceipt("changeExpectedDate", "Đã cập nhật ngày giao"),
   getStats,
   getErrorStats,
   create,

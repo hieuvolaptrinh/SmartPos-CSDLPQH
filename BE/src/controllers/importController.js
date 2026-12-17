@@ -77,7 +77,7 @@ import { importReceiptService } from "../services/importReceiptService.js";
 const previewReceipt = async (req, res, next) => {
   try {
     if (!req.file) throw new ApiError(400, "Vui lòng tải lên file Excel");
-    const data = await importReceiptService.previewImportReceipt(req.file.buffer, req.user.branchId);
+    const data = await importReceiptService.previewImportReceipt(req.file.buffer, req.body.branchId);
     res.json({ success: true, data });
   } catch (error) {
     next(error);
@@ -89,9 +89,9 @@ const importReceipt = async (req, res, next) => {
     if (!req.file) throw new ApiError(400, "Vui lòng tải lên file Excel");
     const { importKey, applyPrices } = req.body || {};
     if (importKey && !/^[a-f0-9-]{36}$/i.test(importKey)) throw new ApiError(400, "Mã yêu cầu không hợp lệ");
-    const receipt = await importReceiptService.importReceiptFromExcel(req.file.buffer, req.user, {
+    const receipt = await importReceiptService.importReceiptFromExcel(req.file.buffer, { ...req.user, branchId: req.body.branchId }, {
       importKey,
-      applyPrices: applyPrices == null || applyPrices === "true",
+      applyPrices: req.user.role === "manager" && (applyPrices == null || applyPrices === "true"),
     });
     res.status(StatusCodes.CREATED).json({
       success: true,

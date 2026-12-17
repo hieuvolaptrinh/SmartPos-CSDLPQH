@@ -10,21 +10,21 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { RowActions } from "@/components/common/row-actions";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ReceivingDialog, ReceivingAction } from "@/components/import-receipt/receiving-dialog";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { DetailModal } from "@/components/common/detail-modal";
 import { ConfirmDeleteDialog } from "@/components/common/confirm-delete-dialog";
-import { ImportReceiptFormModal } from "@/components/forms/import-receipt-form-modal";
 import { toast } from "sonner";
-import { Loader2, Plus, Upload, Check, X, FileText, CheckCircle, Clock, DollarSign, AlertTriangle } from "lucide-react";
+import { Loader2, Plus, Upload, Eye, MoreHorizontal, FileText, CheckCircle, Clock, DollarSign, AlertTriangle } from "lucide-react";
 import { formatCurrency } from "@/utils/format.utils";
 import { formatSmartCurrency } from "@/utils/number.utils";
 import { useAuth } from "@/hooks/useAuth";
-import importReceiptService, { CreateImportReceiptRequest } from "@/service/import-receipt.service";
+import importReceiptService, { deliveryDay } from "@/service/import-receipt.service";
 import branchService, { Branch } from "@/service/branch.service";
-import { ImportReceiptDetailTable } from "@/components/import-receipt/import-receipt-detail-table";
+import { ImportReceiptDetailTable, BatchHistory } from "@/components/import-receipt/import-receipt-detail-table";
 import { ImportReceiptExcelModal } from "@/components/forms/import-receipt-excel-modal";
 import { StatsCard } from "@/components/common/stats-card";
 import {
@@ -66,7 +66,9 @@ const getCreatedByName = (createdBy: ImportReceipt["createdBy"]): string => {
 
 // Status badge helper
 const getStatusBadge = (status: ImportReceipt["status"]) => {
+  if (status === "partially_received") return <Badge className="bg-amber-100 text-amber-900">Nhập một phần</Badge>;
   const config = {
+    processing: { label: "Đang xử lý", variant: "outline" as const },
     completed: { label: "Hoàn thành", variant: "default" as const },
     pending: { label: "Chờ xử lý", variant: "secondary" as const },
     cancelled: { label: "Đã hủy", variant: "destructive" as const },
@@ -117,7 +119,16 @@ function ImportReceiptsPage() {
   const [selectedItems, setSelectedItems] = React.useState<ImportReceipt[]>([]);
 
   const [isDetailOpen, setIsDetailOpen] = React.useState(false);
-  const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [action, setAction] = React.useState<ReceivingAction | null>(null);
+  const refresh = () => {
+    refetch();
+    refetchStats();
+  };
+  const startAction = (item: ImportReceipt, next: ReceivingAction) => {
+    setIsDetailOpen(false);
+    setSelectedItem(item);
+    setAction(next);
+  };
   const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
   const [isCancelOpen, setIsCancelOpen] = React.useState(false);
   const [isBulkCancelOpen, setIsBulkCancelOpen] = React.useState(false);
@@ -163,13 +174,15 @@ function ImportReceiptsPage() {
       const promises = selectedItems.map((item) =>
         importReceiptService.cancel(item._id, cancelReason || "Hủy hàng loạt")
       );
-      await Promise.all(promises);
-      toast.success(`Đã hủy ${selectedItems.length} phiếu nhập`);
+      const results = await Promise.allSettled(promises);
+      const failed = results.filter(result => result.status === "rejected");
+      if (failed.length) {
+        toast.error(`Có ${failed.length} phiếu đã thay đổi hoặc không thể hủy`);
+      }
+      if (results.length > failed.length) toast.success(`Đã hủy ${results.length - failed.length} phiếu nhập`);
       setSelectedItems([]);
       setIsBulkCancelOpen(false);
-      refetch();
-    } catch (error: any) {
-      toast.error(error?.message || "Có lỗi xảy ra khi hủy phiếu");
+      refresh();
     } finally {
       setIsSubmitting(false);
     }
@@ -202,34 +215,17 @@ function ImportReceiptsPage() {
     setIsMarkErrorOpen(true);
   };
 
-  // Create receipt
-  const handleFormSubmit = async (formData: CreateImportReceiptRequest) => {
-    try {
-      setIsSubmitting(true);
-      await importReceiptService.create(formData);
-      toast.success("Tạo phiếu nhập thành công!");
-      setIsFormOpen(false);
-      refetch();
-    } catch (error: unknown) {
-      console.error("Create error:", error);
-      const errMsg = error instanceof Error ? error.message : "Có lỗi xảy ra";
-      toast.error(errMsg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   // Confirm receipt (update stock)
   const confirmReceipt = async () => {
     if (!selectedItem) return;
     try {
       setIsSubmitting(true);
-      const result = await importReceiptService.confirm(selectedItem._id);
+      const result = await importReceiptService.confirm(selectedItem._id, selectedItem.revision);
       result.data?.priceWarnings?.forEach(message => toast.warning(message));
       toast.success("Xác nhận phiếu nhập thành công! Đã cập nhật tồn kho.");
       setIsConfirmOpen(false);
       setSelectedItem(null);
-      refetch();
+      refresh();
     } catch (error: unknown) {
       console.error("Confirm error:", error);
       const errMsg = error instanceof Error ? error.message : "Có lỗi xảy ra";
@@ -248,7 +244,7 @@ function ImportReceiptsPage() {
       toast.success("Đã hủy phiếu nhập!");
       setIsCancelOpen(false);
       setSelectedItem(null);
-      refetch();
+      refresh();
     } catch (error: unknown) {
       console.error("Cancel error:", error);
       const errMsg = error instanceof Error ? error.message : "Có lỗi xảy ra";
@@ -271,11 +267,11 @@ function ImportReceiptsPage() {
     try {
       setIsSubmitting(true);
       await importReceiptService.markAsError(selectedItem._id, errorNote);
-      toast.success("Đã đánh dấu phiếu lỗi! Kho hàng đã được hoàn lại.");
+      toast.success("Đã đánh dấu phiếu lỗi.");
       setIsMarkErrorOpen(false);
       setSelectedItem(null);
       setErrorNote("");
-      refetch();
+      refresh();
     } catch (error: unknown) {
       console.error("Mark error:", error);
       const errMsg = error instanceof Error ? error.message : "Có lỗi xảy ra";
@@ -285,8 +281,7 @@ function ImportReceiptsPage() {
     }
   };
 
-  const columns = React.useMemo<ColumnDef<ImportReceipt>[]>(
-    () => [
+  const columns: ColumnDef<ImportReceipt>[] = [
       {
         id: "select",
         header: ({ table }) => (
@@ -296,14 +291,15 @@ function ImportReceiptsPage() {
               (table.getIsSomePageRowsSelected() && "indeterminate")
             }
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Select all"
+            aria-label="Chọn tất cả phiếu chờ"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
+            disabled={!row.getCanSelect()}
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label="Chọn phiếu"
           />
         ),
         enableSorting: false,
@@ -311,88 +307,95 @@ function ImportReceiptsPage() {
       },
       {
         accessorKey: "code",
-        header: "Mã phiếu nhập",
-        cell: ({ row }) => (
-          <span className="font-mono font-medium">{row.getValue("code")}</span>
+        header: "Phiếu nhập",
+        cell: ({ row: { original: item } }) => (
+          <div>
+            <button className="font-mono font-medium text-primary hover:underline" onClick={() => handleView(item)}>{item.code}</button>
+            <div className="text-xs text-muted-foreground">{format(new Date(item.createdAt), "dd/MM/yyyy HH:mm")}</div>
+          </div>
         ),
-      },
-      // Chỉ hiển thị cột chi nhánh khi admin chọn "Tất cả chi nhánh"
-      ...(isAdmin && !filters.branchId ? [{
-        accessorKey: "branchId" as const,
-        header: "Chi nhánh",
-        cell: ({ row }: { row: any }) => getBranchName(row.original.branchId),
-      }] : []),
-      {
-        accessorKey: "supplierName",
-        header: "Nhà cung cấp",
-        cell: ({ row }) => row.getValue("supplierName") || "---",
-      },
-      {
-        accessorKey: "createdBy",
-        header: "Người tạo",
-        cell: ({ row }) => getCreatedByName(row.original.createdBy),
-      },
-      {
-        accessorKey: "createdAt",
-        header: "Ngày tạo",
-        cell: ({ row }) => {
-          try {
-            return format(new Date(row.getValue("createdAt")), "dd/MM/yyyy HH:mm");
-          } catch {
-            return row.getValue("createdAt");
-          }
-        },
-      },
-      {
-        accessorKey: "totalAmount",
-        header: "Tổng tiền",
-        cell: ({ row }) => formatCurrency(row.getValue("totalAmount")),
-      },
-      {
-        accessorKey: "status",
-        header: "Trạng thái",
-        cell: ({ row }) => getStatusBadge(row.getValue("status")),
       },
       {
         id: "actions",
+        header: "Thao tác",
         cell: ({ row, table }) => {
           const item = row.original;
-          const isPending = item.status === "pending";
-          const isAnyRowSelected = table.getFilteredSelectedRowModel().rows.length > 0;
-
-          // Admin và Manager được xác nhận/hủy/đánh dấu lỗi phiếu nhập
-          const canManageImport = isManager;
-          const canMarkError = canManageImport && isPending;
-
+          const pending = item.status === "pending";
+          const partial = item.status === "partially_received";
+          const disabled = table.getFilteredSelectedRowModel().rows.length > 0;
           return (
-            <div className="flex items-center gap-2">
-              <RowActions
-                onView={() => handleView(item)}
-                onAction={canManageImport && isPending ? () => handleConfirm(item) : undefined}
-                actionLabel="Xác nhận"
-                actionIcon="check"
-                onDelete={canManageImport && isPending ? () => handleCancel(item) : undefined}
-                disabled={isAnyRowSelected}
-              />
-              {canMarkError && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleMarkError(item)}
-                  disabled={isAnyRowSelected}
-                  className="h-8 text-destructive hover:text-destructive"
-                  title="Đánh dấu lỗi (chỉ trong 1 tiếng)"
-                >
-                  <AlertTriangle className="h-4 w-4" />
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" title="Xem chi tiết" onClick={() => handleView(item)}><Eye /></Button>
+              {(pending || partial) && <>
+                <Button size="sm" variant="outline" disabled={disabled} onClick={() => startAction(item, "receive")}>
+                  {partial ? "Nhập tiếp" : "Nhập đợt"}
                 </Button>
-              )}
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" disabled={disabled} aria-label="Thao tác khác"><MoreHorizontal /></Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => handleConfirm(item)}>
+                      {partial ? "Xác nhận đủ phần còn lại" : "Xác nhận nhập đủ"}
+                    </DropdownMenuItem>
+                    {pending && !item.receivingBatches.length && <DropdownMenuItem
+                      onSelect={() => router.push(`/trang-quan-ly/nhap-hang/tao-moi?edit=${item._id}`)}>Sửa phiếu</DropdownMenuItem>}
+                    <DropdownMenuItem onSelect={() => startAction(item, "date")}>Đổi ngày giao</DropdownMenuItem>
+                    {partial && <DropdownMenuItem onSelect={() => startAction(item, "close")}>Chốt thiếu</DropdownMenuItem>}
+                    {pending && <DropdownMenuItem onSelect={() => handleMarkError(item)}>Đánh dấu lỗi</DropdownMenuItem>}
+                    {pending && <DropdownMenuItem onSelect={() => handleCancel(item)}>Hủy phiếu</DropdownMenuItem>}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>}
             </div>
           );
         },
       },
-    ],
-    [isAdmin, isManager, filters.branchId]
-  );
+      {
+        accessorKey: "supplierName",
+        header: "Nhà cung cấp",
+        cell: ({ row: { original: item } }) => (
+          <div className="max-w-40 truncate" title={item.supplierName}>
+            {item.supplierName || "—"}
+            {isAdmin && !filters.branchId && <div className="truncate text-xs text-muted-foreground">{getBranchName(item.branchId)}</div>}
+          </div>
+        ),
+      },
+      {
+        id: "progress",
+        header: "Tiến độ nhập",
+        cell: ({ row: { original: item } }) => {
+          const ordered = item.listProduct.reduce((sum, line) => sum + line.quantity, 0);
+          const received = item.listProduct.reduce((sum, line) => sum + line.receivedQuantity, 0);
+          return <div className="min-w-24 text-xs">
+            {received}/{ordered} {item.closedShort && <span className="text-amber-700">· Chốt thiếu</span>}
+            <progress className="mt-1 block h-1.5 w-full accent-blue-600" max={ordered || 1} value={received} />
+          </div>;
+        },
+      },
+      {
+        accessorKey: "receivedAmount",
+        header: "Thực nhập / Đặt",
+        cell: ({ row: { original: item } }) => <div className="text-right">
+          <div className="font-medium">{formatCurrency(item.receivedAmount)}</div>
+          <div className="text-xs text-muted-foreground">{formatCurrency(item.totalAmount)}</div>
+        </div>,
+      },
+      {
+        accessorKey: "expectedDeliveryDate",
+        header: "Dự kiến giao",
+        cell: ({ row: { original: item } }) => <div>
+          {deliveryDay(item.expectedDeliveryDate).split("-").reverse().join("/") || "—"}
+          {item.isOverdue && <div className="text-xs font-medium text-destructive">Quá hạn {item.overdueDays} ngày</div>}
+        </div>,
+      },
+      {
+        accessorKey: "status",
+        header: "Trạng thái",
+        cell: ({ row }) => getStatusBadge(row.original.status),
+      },
+
+    ];
 
   // Handle date range filter change
   const handleDateRangeChange = (value: DateRangeValue) => {
@@ -431,6 +434,8 @@ function ImportReceiptsPage() {
         <SelectContent>
           <SelectItem value="all">Tất cả trạng thái</SelectItem>
           <SelectItem value="pending">Chờ xử lý</SelectItem>
+          <SelectItem value="partially_received">Nhập một phần</SelectItem>
+          <SelectItem value="overdue">Quá hạn giao</SelectItem>
           <SelectItem value="completed">Hoàn thành</SelectItem>
           <SelectItem value="cancelled">Đã hủy</SelectItem>
         </SelectContent>
@@ -451,7 +456,7 @@ function ImportReceiptsPage() {
     <div className="flex flex-1 flex-col gap-4 p-2 sm:p-4 pt-0">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">Quản lý nhập hàng</h1>
-        {(isManager) && (
+        {(isManager || isAdmin) && (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
@@ -488,33 +493,17 @@ function ImportReceiptsPage() {
 
         <TabsContent value="normal" className="flex-1 flex flex-col gap-4 mt-4">
           {/* Stats Cards */}
-          <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-            <StatsCard
-              title="Tổng phiếu nhập"
-              value={stats?.totalReceipts || 0}
-              icon={FileText}
-              description="Tổng số phiếu nhập hàng"
-            />
-            <StatsCard
-              title="Chờ xử lý"
-              value={stats?.pendingCount || 0}
-              icon={Clock}
-              description="Phiếu nhập đang chờ duyệt"
-              trend="neutral"
-            />
-            <StatsCard
-              title="Hoàn thành"
-              value={stats?.completedCount || 0}
-              icon={CheckCircle}
-              description="Phiếu nhập đã hoàn tất"
-              trend="positive"
-            />
-            <StatsCard
-              title="Tổng giá trị nhập"
-              value={formatSmartCurrency(stats?.totalValue || 0)}
-              icon={DollarSign}
-              description="Giá trị hàng đã nhập kho"
-            />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <StatsCard compact title="Tổng phiếu nhập" value={stats?.totalReceipts || 0} icon={FileText} />
+            <StatsCard compact title="Chờ xử lý" value={stats?.pendingCount || 0} icon={Clock} />
+            <StatsCard compact title="Nhập một phần" value={stats?.partiallyReceivedCount || 0} icon={Clock} />
+            <button className="cursor-pointer text-left [&>*]:h-full" onClick={() => updateFilter("status", "overdue")}>
+              <StatsCard compact title="Quá hạn giao" value={stats?.overdueCount || 0} icon={AlertTriangle}
+                className={stats?.overdueCount ? "border-red-200 bg-red-50 dark:bg-red-950/20" : ""} />
+            </button>
+            <StatsCard compact title="Hoàn thành" value={stats?.completedCount || 0} icon={CheckCircle} />
+            <StatsCard compact title="Tiền thực nhập" value={formatSmartCurrency(stats?.totalValue || 0)}
+              rawValue={stats?.totalValue} showDetailedTooltip icon={DollarSign} />
           </div>
 
           {loading ? (
@@ -527,7 +516,9 @@ function ImportReceiptsPage() {
               data={data}
               filterCol="code"
               filterPlaceholder="Tìm mã phiếu nhập..."
-              onBulkAction={isManager ? handleDeleteMany : undefined}
+              canSelectRow={item => item.status === "pending"}
+              onBulkAction={handleDeleteMany}
+              getRowClassName={item => item.isOverdue ? "bg-red-50/70 dark:bg-red-950/30" : ""}
               bulkActionLabel="Hủy đã chọn"
               bulkActionIcon="trash"
               toolbarActions={toolbarActions}
@@ -549,16 +540,10 @@ function ImportReceiptsPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Create Form Modal */}
-      <ImportReceiptFormModal
-        open={isFormOpen}
-        onOpenChange={setIsFormOpen}
-        branches={branches}
-        userBranchId={user?.branchId}
-        isAdmin={isAdmin}
-        onSubmit={handleFormSubmit}
-        isSubmitting={isSubmitting}
-      />
+      {action && selectedItem && <ReceivingDialog
+        receipt={selectedItem} action={action} onClose={() => { setAction(null); setSelectedItem(null); }}
+        onSaved={() => { setAction(null); setSelectedItem(null); refresh(); }}
+      />}
 
       {/* Confirm Dialog */}
       <ConfirmDeleteDialog
@@ -566,8 +551,8 @@ function ImportReceiptsPage() {
         onOpenChange={setIsConfirmOpen}
         onConfirm={confirmReceipt}
         isSubmitting={isSubmitting}
-        title="Xác nhận phiếu nhập?"
-        description={`Xác nhận phiếu ${selectedItem?.code}? Hành động này sẽ cập nhật số lượng tồn kho cho các sản phẩm trong phiếu.`}
+        title="Xác nhận nhập đủ phần còn lại?"
+        description={`Phiếu ${selectedItem?.code} sẽ nhập thêm ${selectedItem?.listProduct.reduce((sum, item) => sum + item.remainingQuantity, 0)} sản phẩm theo giá đặt ban đầu và hoàn thành.`}
         variant="default"
         confirmLabel="Xác nhận"
       />
@@ -630,21 +615,6 @@ function ImportReceiptsPage() {
             <p className="text-destructive font-medium">
               Đánh dấu phiếu {selectedItem?.code} là phiếu lỗi?
             </p>
-            <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3">
-              <div className="flex items-start gap-2">
-                <Clock className="h-4 w-4 text-amber-600 mt-0.5" />
-                <div className="text-sm text-amber-800">
-                  <p className="font-medium mb-1">Lưu ý</p>
-                  <ul className="list-disc list-inside space-y-1">
-                    <li>Chỉ có thể đánh dấu lỗi trong vòng 1 tiếng sau khi tạo phiếu</li>
-                    <li>Hệ thống không cho phép tồn kho âm (chỉ hoàn tác khi lô nhập chưa xuất bán)</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Hệ thống sẽ thu hồi lô hàng đã nhập khỏi kho. Nếu hàng trong lô này đã được xuất bán, vui lòng hoàn hàng về kho trước khi đánh dấu lỗi.
-            </p>
             <div className="space-y-2">
               <Label>Lý do đánh dấu lỗi <span className="text-destructive">*</span></Label>
               <Textarea
@@ -665,38 +635,16 @@ function ImportReceiptsPage() {
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
         title="Chi tiết phiếu nhập"
-        maxWidth="3xl"
-        footer={
-          isManager && selectedItem?.status === "pending" ? (
-            <div className="flex flex-col sm:flex-row gap-2">
-              {selectedItem.status === "pending" ? (
-                <>
-                  <Button
-                    variant="destructive"
-                    onClick={() => {
-                      setIsDetailOpen(false);
-                      handleCancel(selectedItem);
-                    }}
-                    className="w-full sm:w-auto"
-                  >
-                    <X className="mr-2 h-4 w-4" />
-                    Hủy phiếu
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      setIsDetailOpen(false);
-                      handleConfirm(selectedItem);
-                    }}
-                    className="w-full sm:w-auto"
-                  >
-                    <Check className="mr-2 h-4 w-4" />
-                    Xác nhận
-                  </Button>
-                </>
-              ) : null}
-            </div>
-          ) : undefined
-        }
+        maxWidth="4xl"
+        className="grid-cols-1"
+        footer={selectedItem && ["pending", "partially_received"].includes(selectedItem.status) ? (
+          <div className="flex flex-wrap gap-2">
+            {selectedItem.status === "pending" ?
+              <Button variant="outline" onClick={() => { setIsDetailOpen(false); handleCancel(selectedItem); }}>Hủy phiếu</Button> :
+              <Button variant="outline" onClick={() => startAction(selectedItem, "close")}>Chốt thiếu</Button>}
+            <Button variant="outline" onClick={() => { setIsDetailOpen(false); handleConfirm(selectedItem); }}>Xác nhận nhập đủ</Button>
+            <Button onClick={() => startAction(selectedItem, "receive")}>Nhập đợt</Button>
+          </div>) : undefined}
       >
         {selectedItem && (
           <div className="space-y-6">
@@ -746,6 +694,8 @@ function ImportReceiptsPage() {
               </div>
             )}
 
+            {selectedItem.expectedDeliveryDate && <p>Ngày dự kiến giao · {deliveryDay(selectedItem.expectedDeliveryDate).split("-").reverse().join("/")}</p>}
+            <BatchHistory receipt={selectedItem} />
             {/* Products Table */}
             <div>
               <h4 className="mb-3 font-medium">
@@ -763,12 +713,10 @@ function ImportReceiptsPage() {
 
       {/* Import Excel Modal */}
       <ImportReceiptExcelModal
+        branches={isAdmin ? branches : undefined}
         open={isImportExcelOpen}
         onOpenChange={setIsImportExcelOpen}
-        onSuccess={() => {
-          refetch();
-          refetchStats();
-        }}
+        onSuccess={refresh}
       />
     </div>
   );

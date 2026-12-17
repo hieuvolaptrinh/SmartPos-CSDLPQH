@@ -20,6 +20,9 @@ import { ImportItem } from "./import-items-table";
 
 interface ImportSummaryProps {
   items: ImportItem[];
+  editing: boolean;
+  expectedDate: string;
+  onExpectedDateChange: (value: string) => void;
   branches: Branch[];
   selectedBranch: string;
   onBranchChange: (branchId: string) => void;
@@ -34,6 +37,9 @@ interface ImportSummaryProps {
 
 export function ImportSummary({
   items,
+  editing,
+  expectedDate,
+  onExpectedDateChange,
   branches,
   selectedBranch,
   onBranchChange,
@@ -63,7 +69,7 @@ export function ImportSummary({
         {isAdmin && (
           <div className="space-y-2">
             <Label className="text-sm">Chi nhánh</Label>
-            <Select value={selectedBranch} onValueChange={onBranchChange}>
+            <Select disabled={editing} value={selectedBranch} onValueChange={onBranchChange}>
               <SelectTrigger className="h-10">
                 <SelectValue placeholder="Chọn chi nhánh" />
               </SelectTrigger>
@@ -86,6 +92,12 @@ export function ImportSummary({
             placeholder="Nhập tên nhà cung cấp"
             className="h-10"
           />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="delivery-date">Ngày dự kiến giao</Label>
+          <Input id="delivery-date" type="date" value={expectedDate}
+            onChange={event => onExpectedDateChange(event.target.value)} />
         </div>
 
         <div className="space-y-2">
@@ -127,7 +139,7 @@ export function ImportSummary({
           onClick={onSubmit}
         >
           <CheckCircle2 className="h-4 w-4 mr-2" />
-          Tạo phiếu nhập
+          {editing ? "Lưu thay đổi" : "Tạo phiếu nhập"}
         </Button>
       </div>
     </div>

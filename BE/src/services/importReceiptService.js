@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { Branch } from "../models/branchModel.js";
 import { parseExcelFile, getCellValue } from "../utils/excelParser.js";
 import { Product } from "../models/productModel.js";
@@ -9,6 +8,7 @@ import { StockMovement } from "../models/stockMovementModel.js";
 import ApiError from "../utils/apiError.js";
 import { inventoryValue } from "../utils/fifoInventory.js";
 import { validateBranchAccess } from "../utils/branchSecurity.js";
+import { loadReceipt, receiveBatch, changeExpectedDate, closeShort, updateOpenReceipt, deliveryDate } from "./receivingService.js";
 
 const readNumber = (value) => {
   if (value === "") return NaN;
@@ -148,7 +148,14 @@ const create = async (data, user) => {
     throw new ApiError(400, "Chi nhánh không tồn tại hoặc đã ngưng hoạt động");
   }
   
-  // Validate and enrich listProduct
+  const order = await prepareOrder(data);
+  return ImportReceipt.createImportReceipt({
+    ...order, branchId: data.branchId, createdBy: userId, status: "pending", isError: false,
+    importKey: data.importKey, proposedPrices: data.proposedPrices, receivedAmount: 0,
+  });
+};
+
+const prepareOrder = async (data) => {
   if (!data.listProduct || data.listProduct.length === 0) {
     throw new ApiError(400, "Danh sách sản phẩm không được rỗng");
   }
@@ -175,109 +182,71 @@ const create = async (data, user) => {
       productId: item.productId,
       productName: item.productName || product.name,
       barcode: item.barcode || product.barcode || "",
+      receivedQuantity: 0,
       quantity: item.quantity || 0,
       importPrice: item.importPrice || 0,
       subtotal: subtotal,
     };
   });
 
-  // Ignore caller totals: each receipt uses its own import prices.
-  const totalAmount = calculatedTotal;
-  
-  // Create receipt
-  return await ImportReceipt.createImportReceipt({
-    ...data,
-    listProduct: enrichedProducts,
-    totalAmount: totalAmount,
-    branchId: data.branchId,
-    createdBy: userId,
-    status: "pending",
-    isError: false,
-  });
+  if (!Number.isFinite(calculatedTotal)) throw new ApiError(400, "Tổng tiền không hợp lệ");
+  return {
+    supplierName: data.supplierName || "", note: data.note || "",
+    expectedDeliveryDate: deliveryDate(data.expectedDeliveryDate),
+    listProduct: enrichedProducts, totalAmount: calculatedTotal,
+  };
 };
 
-const confirm = async (id, user) => {
-  const receipt = await ImportReceipt.findById(id);
-  if (!receipt) throw new ApiError(404, "Không tìm thấy hóa đơn");
-  if (user) validateBranchAccess(user, receipt.branchId, "confirm import receipt");
-  if (receipt.status !== "pending" || receipt.isError) throw new ApiError(409, "Phiếu nhập không ở trạng thái chờ xác nhận");
-  const claimed = await ImportReceipt.findOneAndUpdate(
-    { _id: id, status: "pending", isError: { $ne: true } }, { $set: { status: "processing" } },
-  );
-  if (!claimed) throw new ApiError(409, "Phiếu nhập đang được xử lý");
-  let applied = false;
-  const completedAt = new Date();
-  const completeReceipt = (priceWarnings = []) => ImportReceipt.findByIdAndUpdate(id, {
-    $set: { status: "completed", completedAt, ...(priceWarnings.length ? { priceWarnings } : {}) },
-  }, { new: true, runValidators: true });
-  try {
-    await BranchProduct.bulkIncreaseStock(receipt.branchId, receipt.listProduct, receipt._id, completedAt);
-    applied = true;
-    const actorId = user?.userId || user?._id || receipt.createdBy;
-    if (actorId && mongoose.connection.readyState === 1) {
-      await StockMovement.insertMany(receipt.listProduct.map(item => ({
-        branchId: receipt.branchId,
-        productId: item.productId,
-        productName: item.productName,
-        productCode: item.barcode,
-        type: "import",
-        qty: item.quantity,
-        unitCost: item.importPrice,
-        refId: receipt._id,
-        refCode: receipt.code,
-        createdBy: actorId,
-      })));
-    }
-    if (!receipt.proposedPrices?.length) return await completeReceipt();
-  } catch (error) {
-    if (applied) {
-      await BranchProduct.bulkDecreaseStock(receipt.branchId, receipt.listProduct, receipt._id);
-      if (mongoose.connection.readyState === 1) {
-        await StockMovement.deleteMany({ branchId: receipt.branchId, refId: receipt._id, type: "import" });
-      }
-    }
-    await ImportReceipt.updateStatus(id, "pending");
-    throw error;
+const edit = async (id, data, user) => {
+  const receipt = await loadReceipt(id, user);
+  if (receipt.status !== "pending" || receipt.receivingBatches?.length) {
+    throw new ApiError(409, "Chỉ được sửa phiếu chưa có đợt giao");
   }
+  if (data.branchId && String(receipt.branchId) !== data.branchId) throw new ApiError(400, "Không thể đổi chi nhánh của phiếu");
+  const order = await prepareOrder(data);
+  return updateOpenReceipt(receipt, data.revision, { ...order, proposedPrices: [] });
+};
 
+const confirm = async (id, user, revision) => {
+  const { receipt } = await receiveBatch(id, { revision }, user);
+  if (!receipt.proposedPrices?.length) return receipt;
   const priceWarnings = [];
-  if (receipt.proposedPrices?.length) {
-    const inventory = await BranchProduct.findOne({ branchId: receipt.branchId }, "products._id products.productId").lean()
-      .catch(error => {
-        console.error("[ImportReceipt] Lỗi đọc kho khi áp dụng giá bán:", error.message);
-        return null;
-      });
-    const itemIds = new Map((inventory?.products || []).map(item => [String(item.productId), item._id]));
-    const productNames = new Map(receipt.listProduct.map(item => [String(item.productId), item.productName]));
-    const applyPrice = async (proposal) => {
-      try {
-        const itemId = itemIds.get(String(proposal.productId));
-        if (!itemId) throw new ApiError(409, "Không tìm thấy dòng tồn kho để đổi giá");
-        const { warning } = await branchProductService.updateSalePrice(
-          itemId, proposal.salePrice, user, null, proposal.oldPrice ?? null,
-        );
-        return warning;
-      } catch (error) {
-        const productName = productNames.get(String(proposal.productId)) || proposal.productId;
-        return `Chưa áp dụng giá cho ${productName}. ${error.message}`;
-      }
-    };
-
-    const batchSize = 6;
-    for (let offset = 0; offset < receipt.proposedPrices.length; offset += batchSize) {
-      const results = await Promise.all(receipt.proposedPrices.slice(offset, offset + batchSize).map(applyPrice));
-      priceWarnings.push(...results.filter(Boolean));
+  const inventory = await BranchProduct.findOne({ branchId: receipt.branchId }, "products._id products.productId").lean()
+    .catch(error => {
+      console.error("[ImportReceipt] Lỗi đọc kho khi áp dụng giá bán:", error.message);
+      return null;
+    });
+  const itemIds = new Map((inventory?.products || []).map(item => [String(item.productId), item._id]));
+  const productNames = new Map(receipt.listProduct.map(item => [String(item.productId), item.productName]));
+  const applyPrice = async (proposal) => {
+    try {
+      const itemId = itemIds.get(String(proposal.productId));
+      if (!itemId) throw new ApiError(409, "Không tìm thấy dòng tồn kho để đổi giá");
+      const { warning } = await branchProductService.updateSalePrice(
+        itemId, proposal.salePrice, user, null, proposal.oldPrice ?? null,
+      );
+      return warning;
+    } catch (error) {
+      const productName = productNames.get(String(proposal.productId)) || proposal.productId;
+      return `Chưa áp dụng giá cho ${productName}. ${error.message}`;
     }
+  };
+
+  const batchSize = 6;
+  for (let offset = 0; offset < receipt.proposedPrices.length; offset += batchSize) {
+    const results = await Promise.all(receipt.proposedPrices.slice(offset, offset + batchSize).map(applyPrice));
+    priceWarnings.push(...results.filter(Boolean));
   }
-  return completeReceipt(priceWarnings);
+  if (!priceWarnings.length) return receipt;
+  return ImportReceipt.findByIdAndUpdate(id, { $set: { priceWarnings } }, { new: true });
 };
 
 const reverseImport = async (id, user, errorNote, markError = false) => {
   const receipt = await ImportReceipt.findById(id);
   if (!receipt) throw new ApiError(404, "Không tìm thấy phiếu nhập");
   validateBranchAccess(user, receipt.branchId, "reverse import receipt");
-  if (receipt.status === "completed") {
-    throw new ApiError(409, "Phiếu đã hoàn tất. Vui lòng lập điều chỉnh tồn kho để ghi nhận sai lệch.");
+  if (["completed", "partially_received"].includes(receipt.status)) {
+    throw new ApiError(409, "Phiếu đã nhập kho. Vui lòng lập điều chỉnh tồn kho để ghi nhận sai lệch.");
   }
   const updates = markError
     ? { isError: true, errorNote: errorNote || "", errorMarkedAt: new Date(), errorMarkedBy: user.userId || user._id }
@@ -395,6 +364,10 @@ export const importReceiptService = {
   getErrorStats,
   create,
   confirm,
+  edit,
+  changeExpectedDate,
+  closeShort,
+  receiveBatch,
   cancel,
   markAsError,
   getAllErrorReceiptsPaginated,

@@ -11,7 +11,10 @@ import exportService from "@/service/export.service";
 import importReceiptService, { ImportReceiptPreview } from "@/service/import-receipt.service";
 import { formatCurrency } from "@/utils/format.utils";
 
+import type { Branch } from "@/service/branch.service";
+
 interface Props {
+  branches?: Branch[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
@@ -21,7 +24,8 @@ const money = (amount?: number | null) => amount == null ? "—" : formatCurrenc
 const PAGE_SIZE = 12;
 const numberFormat = new Intl.NumberFormat("vi-VN");
 
-export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props) {
+export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess, branches }: Props) {
+  const [branchId, setBranchId] = useState("");
   const busy = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<"reading" | "importing" | null>(null);
@@ -40,6 +44,10 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props
 
   const selectFile = async (file?: File) => {
     if (!file || busy.current) return;
+    if (branches && !branchId) {
+      toast.error("Vui lòng chọn chi nhánh trước khi tải tệp");
+      return;
+    }
     if (!/\.(xlsx|xls|csv)$/i.test(file.name) || !file.size || file.size > 5 * 1024 * 1024) {
       toast.error("Chọn file .xlsx, .xls hoặc .csv có dữ liệu, tối đa 5 MB");
       return;
@@ -49,7 +57,7 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props
     setDraft(null);
     setApplyPrices(true);
     try {
-      const result = await importReceiptService.previewExcel(file);
+      const result = await importReceiptService.previewExcel(file, branchId);
       if (!result.data) throw new Error("File chưa có dữ liệu nhập hàng");
       setPage(0);
       setDraft({ file, key: crypto.randomUUID(), preview: result.data });
@@ -66,7 +74,7 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props
     busy.current = true;
     setStatus("importing");
     try {
-      const response = await importReceiptService.importExcel(draft.file, hasSalePrices && applyPrices, draft.key);
+      const response = await importReceiptService.importExcel(draft.file, !branches && hasSalePrices && applyPrices, draft.key, branchId);
       const warnings = response.data?.priceWarnings ?? [];
       const code = response.data?.code;
       const message = code ? `Đã nhập kho theo phiếu ${code}` : "Đã nhập kho";
@@ -113,6 +121,15 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props
         </DialogHeader>
 
         <div className="min-h-0 overflow-y-auto px-4 py-4 sm:px-6" aria-busy={loading}>
+          {branches && (
+            <label className="mb-3 block text-sm font-medium">Chi nhánh nhận hàng
+              <select className="mt-1 block w-full rounded-md border bg-background p-2" value={branchId}
+                disabled={loading} onChange={event => { setBranchId(event.target.value); setDraft(null); }}>
+                <option value="">Chọn chi nhánh</option>
+                {branches.map(branch => <option key={branch._id} value={branch._id}>{branch.branchName}</option>)}
+              </select>
+            </label>
+          )}
           <input
             ref={fileInput}
             aria-label="File nhập hàng"
@@ -216,7 +233,8 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess }: Props
         </div>
 
         <div className="flex shrink-0 flex-col gap-3 border-t bg-background px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          {hasSalePrices && (
+          {branches && hasSalePrices && <p className="text-sm">Giá bán do quản lý chi nhánh cập nhật riêng.</p>}
+          {!branches && hasSalePrices && (
             <div className="min-w-0 space-y-1">
               <label className="flex items-center gap-2 text-sm font-medium">
                 <Checkbox disabled={loading} checked={applyPrices} aria-describedby="excel-sale-price-help" onCheckedChange={value => setApplyPrices(value === true)} />

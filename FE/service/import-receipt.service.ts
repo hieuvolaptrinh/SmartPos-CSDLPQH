@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPatch, apiDelete } from "./api.service";
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "./api.service";
 import { ApiResponse } from "./api.config";
 
 export interface ImportReceiptItem {
@@ -8,6 +8,41 @@ export interface ImportReceiptItem {
   quantity: number;
   importPrice: number;
   subtotal: number;
+  receivedQuantity: number;
+  remainingQuantity: number;
+}
+
+type Actor = string | { _id: string; userName: string; name?: string } | null;
+
+export interface BatchLine {
+  lineIndex: number;
+  productId: string;
+  quantity: number;
+  importPrice: number;
+  rejectedQuantity: number;
+  rejectReason: string;
+}
+
+export interface ReceivingBatch {
+  batchCode: string;
+  batchNumber: number;
+  items: (BatchLine & { productName: string; subtotal: number })[];
+  batchTotalAmount: number;
+  note?: string;
+  receivedBy: Actor;
+  receivedAt: string;
+}
+
+export interface ReceiveBatchRequest {
+  revision: number;
+  requestId: string;
+  items: BatchLine[];
+  note: string;
+}
+
+export function deliveryDay(date?: string | null) {
+  if (!date) return "";
+  return new Date(new Date(date).getTime() + 7 * 3600000).toISOString().slice(0, 10);
 }
 
 export interface ImportReceipt {
@@ -20,7 +55,17 @@ export interface ImportReceipt {
   createdBy: string | { _id: string; userName: string; name?: string };
   listProduct: ImportReceiptItem[];
   totalAmount: number;
-  status: "pending" | "completed" | "cancelled";
+  status: "pending" | "processing" | "partially_received" | "completed" | "cancelled";
+  revision: number;
+  receivedAmount: number;
+  receivingBatches: ReceivingBatch[];
+  expectedDeliveryDate?: string | null;
+  isOverdue: boolean;
+  overdueDays: number;
+  closedShort?: boolean;
+  closedBy?: Actor;
+  closedAt?: string;
+  closeShortReason?: string;
   isError?: boolean;
   errorNote?: string;
   errorMarkedAt?: string;
@@ -32,6 +77,7 @@ export interface ImportReceipt {
 }
 
 export interface CreateImportReceiptRequest {
+  expectedDeliveryDate?: string | null;
   branchId?: string;
   listProduct: {
     productId: string;
@@ -74,6 +120,8 @@ export interface TotalImportData {
 export interface ImportReceiptStats {
   totalReceipts: number;
   pendingCount: number;
+  partiallyReceivedCount: number;
+  overdueCount: number;
   completedCount: number;
   cancelledCount: number;
   totalValue: number;
@@ -121,7 +169,8 @@ const importReceiptService = {
     if (params?.page) queryParams.append("page", String(params.page));
     if (params?.limit) queryParams.append("limit", String(params.limit));
     if (params?.branchId) queryParams.append("branchId", params.branchId);
-    if (params?.status) queryParams.append("status", params.status);
+    if (params?.status === "overdue") queryParams.append("overdue", "true");
+    else if (params?.status) queryParams.append("status", params.status);
     if (params?.search) queryParams.append("search", params.search);
     if (params?.period && params.period !== "custom") queryParams.append("period", params.period);
     if (params?.startDate) queryParams.append("startDate", params.startDate);
@@ -227,9 +276,20 @@ const importReceiptService = {
    * Xác nhận phiếu nhập
    * PATCH /api/v1/import-receipt/:id/confirm
    */
-  confirm: async (id: string): Promise<ApiResponse<ImportReceipt>> => {
-    return apiPatch<ImportReceipt>(`/import-receipt/${id}/confirm`);
-  },
+  confirm: (id: string, revision?: number) =>
+    apiPatch<ImportReceipt>(`/import-receipt/${id}/confirm`, { revision }),
+
+  edit: (id: string, data: CreateImportReceiptRequest, revision: number) =>
+    apiPut<ImportReceipt>(`/import-receipt/${id}`, { ...data, revision }),
+
+  receiveBatch: (id: string, data: ReceiveBatchRequest) =>
+    apiPost<{ receipt: ImportReceipt; batch: ReceivingBatch }>(`/import-receipt/${id}/receive-batch`, data),
+
+  closeShort: (id: string, reason: string, revision: number) =>
+    apiPatch<ImportReceipt>(`/import-receipt/${id}/close-short`, { reason, revision }),
+
+  changeExpectedDate: (id: string, expectedDeliveryDate: string | null, revision: number) =>
+    apiPatch<ImportReceipt>(`/import-receipt/${id}/expected-date`, { expectedDeliveryDate, revision }),
 
   /**
    * Hủy phiếu nhập
@@ -294,15 +354,17 @@ const importReceiptService = {
    * Import phiếu nhập từ Excel
    * POST /api/v1/import/receipt
    */
-  previewExcel: async (file: File) => {
+  previewExcel: async (file: File, branchId?: string) => {
     const formData = new FormData();
     formData.append("file", file);
+    if (branchId) formData.append("branchId", branchId);
     return apiPost<ImportReceiptPreview>("/import/receipt/preview", formData);
   },
 
-  importExcel: async (file: File, applyPrices: boolean, importKey: string) => {
+  importExcel: async (file: File, applyPrices: boolean, importKey: string, branchId?: string) => {
     const formData = new FormData();
     formData.append("file", file);
+    if (branchId) formData.append("branchId", branchId);
     formData.append("applyPrices", String(applyPrices));
     formData.append("importKey", importKey);
     return apiPost<ImportReceipt>("/import/receipt", formData, { timeout: 120000 });

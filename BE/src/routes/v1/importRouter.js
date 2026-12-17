@@ -1,3 +1,4 @@
+import { injectUserBranch } from "../../middlewares/branchMiddleware.js";
 import express from "express";
 import { importController } from "../../controllers/importController.js";
 import { uploadMiddleware } from "../../middlewares/uploadMiddleware.js";
@@ -15,7 +16,7 @@ router.post("/preview", authorize("admin"), uploadMiddleware.single("file"), imp
 router.post("/products", authorize("admin"), uploadMiddleware.single("file"), importController.importProducts);
 
 // Import receipt from Excel (Admin & Manager)
-router.post("/receipt/preview", authorize("manager"), uploadMiddleware.single("file"), importController.previewReceipt);
-router.post("/receipt", authorize("manager"), uploadMiddleware.single("file"), importController.importReceipt);
+router.post("/receipt/preview", authorize("admin", "manager"), uploadMiddleware.single("file"), injectUserBranch(), importController.previewReceipt);
+router.post("/receipt", authorize("admin", "manager"), uploadMiddleware.single("file"), injectUserBranch(), importController.importReceipt);
 
 export const importRouter = router;

@@ -39,7 +39,7 @@ interface ImportReceiptFormModalProps {
   isSubmitting?: boolean;
 }
 
-interface SelectedProduct extends ImportReceiptItem {
+interface SelectedProduct extends Omit<ImportReceiptItem, "receivedQuantity" | "remainingQuantity"> {
   _id: string; // For key and tracking
 }
 

@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
 import xlsx from "xlsx";
+import { StockMovement } from "../src/models/stockMovementModel.js";
 import { BranchProduct } from "../src/models/branchProductModel.js";
-import { ImportReceipt } from "../src/models/importReceiptModel.js";
+import { deliveryDate } from "../src/services/receivingService.js";
+import { ImportReceipt, receiptView } from "../src/models/importReceiptModel.js";
 import { Product } from "../src/models/productModel.js";
 import { Receipt } from "../src/models/receiptModel.js";
 import { importReceiptService } from "../src/services/importReceiptService.js";
@@ -262,18 +264,18 @@ test("two confirmation requests apply an import exactly once", async t => {
   const receipt = { _id: firstReceipt, branchId, status: "pending", isError: false, listProduct: [{ productId, quantity: 10, importPrice: 10000 }] };
   t.mock.method(Product, "find", () => ({ select: async () => [{ _id: productId, currentSalePrice: 30000 }] }));
   t.mock.method(ImportReceipt, "findById", async () => ({ ...receipt }));
-  t.mock.method(ImportReceipt, "findOneAndUpdate", async () => {
-    if (receipt.status !== "pending") return null;
-    receipt.status = "processing";
-    return receipt;
+  t.mock.method(ImportReceipt, "findOneAndUpdate", async (filter, update) => {
+    if (receipt.status !== filter.status) return null;
+    return Object.assign(receipt, update.$set);
   });
-  t.mock.method(ImportReceipt, "findByIdAndUpdate", async (_id, update) => Object.assign(receipt, update.$set));
+  const ledger = t.mock.method(StockMovement, "bulkWrite", async () => {});
   t.mock.method(BranchProduct, "bulkIncreaseStock", (...args) => BranchProduct.schema.statics.bulkIncreaseStock.call(db, ...args));
   const results = await Promise.allSettled([importReceiptService.confirm(firstReceipt), importReceiptService.confirm(firstReceipt)]);
   assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
   assert.equal(db.read().products[0].stock, 10);
   assert.equal(receipt.status, "completed");
   assert.ok(receipt.completedAt instanceof Date);
+  assert.equal(ledger.mock.callCount(), 1);
 });
 
 test("cancelled imports cannot be confirmed again", async t => {
@@ -294,7 +296,7 @@ test("retrying an Excel import finishes its pending receipt and never adds stock
   });
   t.mock.method(ImportReceipt, "findById", async () => ({ ...receipt }));
   t.mock.method(ImportReceipt, "findOneAndUpdate", async (_filter, update) => Object.assign(receipt, update.$set));
-  t.mock.method(ImportReceipt, "findByIdAndUpdate", async (_id, update) => Object.assign(receipt, update.$set));
+  const ledger = t.mock.method(StockMovement, "bulkWrite", async () => {});
   const movement = t.mock.method(BranchProduct, "bulkIncreaseStock", async () => {});
 
   const completed = await importReceiptService.importReceiptFromExcel(null, user, { importKey });
@@ -304,6 +306,7 @@ test("retrying an Excel import finishes its pending receipt and never adds stock
   assert.equal(replay.status, "completed");
   assert.equal(replay._id, firstReceipt);
   assert.equal(movement.mock.callCount(), 1);
+  assert.equal(ledger.mock.callCount(), 1);
 });
 
 test("cash receipt keeps FIFO lot allocations and snapshots weighted-average cost", async t => {
@@ -414,4 +417,151 @@ test("cancelling a completed import requires an adjustment and preserves invento
   await assert.rejects(importReceiptService.cancel(firstReceipt, { role: "manager", branchId }), /điều chỉnh tồn kho/);
   assert.equal(receipt.status, "completed");
   assert.equal(db.read().products[0].stock, 19);
+});
+
+
+function receivingFixture(t, lines = [{ productId, quantity: 100, importPrice: 10000 }]) {
+  const db = memoryStock();
+  const user = { role: "manager", userId: id(), branchId };
+  const receipt = {
+    _id: firstReceipt, branchId, code: "PN001", status: "pending", revision: 0, receivingBatches: [],
+    listProduct: lines.map(line => ({ productName: "Nước", ...line })),
+  };
+  t.mock.method(Product, "find", () => ({ select: async () => [{ _id: productId, name: "Nước" }] }));
+  t.mock.method(ImportReceipt, "findById", async () => ({ ...receipt }));
+  t.mock.method(ImportReceipt, "findOneAndUpdate", async (filter, update) => {
+    if (filter.status !== receipt.status || receipt.isError) return null;
+    if (typeof filter.revision === "number" && filter.revision !== receipt.revision) return null;
+    if (filter["processingBatch._id"] && filter["processingBatch._id"] !== receipt.processingBatch._id) return null;
+    Object.assign(receipt, update.$set);
+    if (update.$inc) receipt.revision += update.$inc.revision;
+    if (update.$push) receipt.receivingBatches.push(update.$push.receivingBatches);
+    if (update.$unset) delete receipt.processingBatch;
+    return { ...receipt };
+  });
+  t.mock.method(ImportReceipt, "exists", async () => receipt.status === "processing");
+  t.mock.method(ImportReceipt, "updateOne", async (filter, update) => ImportReceipt.findOneAndUpdate(filter, update));
+  t.mock.method(BranchProduct, "exists", async () => db.read().products.some(item => item.stockLots.length));
+  for (const method of ["bulkIncreaseStock", "bulkDecreaseStock"]) {
+    t.mock.method(BranchProduct, method, (...args) => BranchProduct.schema.statics[method].call(db, ...args));
+  }
+  const ledger = t.mock.method(StockMovement, "bulkWrite", async () => {});
+  const cleanup = t.mock.method(StockMovement, "deleteMany", async () => {});
+  const receive = (items, extra) => importReceiptService.receiveBatch(firstReceipt, { items, ...extra }, user);
+  return { receipt, user, db, receive, ledger, cleanup };
+}
+
+test("a rejection leaves the order open, locks edits and never creates stock", async t => {
+  const { receipt, db, receive, ledger, user } = receivingFixture(t);
+  await receive([{ lineIndex: 0, quantity: 0, rejectedQuantity: 10, rejectReason: "Vỡ" }]);
+  assert.equal(receipt.status, "pending");
+  assert.equal(receipt.receivingBatches[0].items[0].rejectReason, "Vỡ");
+  assert.equal(db.writes, 0);
+  assert.equal(ledger.mock.callCount(), 0);
+  await assert.rejects(importReceiptService.edit(firstReceipt, {}, user), { statusCode: 409 });
+  await assert.rejects(importReceiptService.closeShort(firstReceipt, { reason: "Hết hàng" }, user), { statusCode: 409 });
+  await importReceiptService.cancel(firstReceipt, user);
+  assert.equal(receipt.status, "cancelled");
+});
+
+test("partial deliveries count accepted units only and reprice only the new lot", async t => {
+  const { receipt, db, receive, ledger } = receivingFixture(t);
+  await receive([{ lineIndex: 0, quantity: 55, rejectedQuantity: 5 }]);
+  assert.equal(receipt.status, "partially_received");
+  assert.equal(receiptView(receipt).listProduct[0].remainingQuantity, 45);
+  assert.equal(receipt.receivedAmount, 550000);
+  await assert.rejects(receive([{ lineIndex: 0, quantity: 46 }]), { statusCode: 400 });
+  await receive([{ lineIndex: 0, quantity: 45, importPrice: 11000 }]);
+  const product = db.read().products[0];
+  assert.equal(product.stock, 100);
+  assert.equal(product.avgCost, 10450);
+  assert.equal(receipt.status, "completed");
+  assert.equal(receipt.receivedAmount, 1045000);
+  assert.equal(receipt.listProduct[0].importPrice, 10000);
+  assert.deepEqual(product.stockLots.map(lot => lot.importPrice), [10000, 11000]);
+  assert.equal(new Set(product.stockLots.map(lot => lot.lotId)).size, 2);
+  assert.deepEqual(ledger.mock.calls.map(call => call.arguments[0][0].updateOne.update.$setOnInsert.refCode),
+    ["PN001-D01", "PN001-D02"]);
+});
+
+test("confirmation fills the remaining quantities per line after a sale, including duplicate product lines", async t => {
+  const { receipt, db, receive, user } = receivingFixture(t, [
+    { productId, quantity: 100, importPrice: 10000 }, { productId, quantity: 50, importPrice: 11000 },
+  ]);
+  await assert.rejects(receive([{ productId: String(productId), quantity: 2 }]), { statusCode: 400 });
+  await receive([{ lineIndex: 0, quantity: 60 }, { lineIndex: 1, quantity: 50 }]);
+  await assert.rejects(receive([{ lineIndex: 1, quantity: 1 }]), { statusCode: 400 });
+  await BranchProduct.reserveReceiptItems.call(db, branchId, [{ productId, quantity: 10 }]);
+  await importReceiptService.confirm(firstReceipt, user);
+  assert.equal(receipt.status, "completed");
+  assert.deepEqual(receipt.receivingBatches[1].items.map(i => i.quantity), [40]);
+  assert.equal(db.read().products[0].stock, 140);
+  assert.deepEqual(db.read().products[0].stockLots.map(lot => lot.remainingQuantity), [50, 50, 40]);
+});
+
+test("partial receipts cannot be reversed or edited and can close short with a reason", async t => {
+  const { receipt, receive, user, db } = receivingFixture(t);
+  await receive([{ lineIndex: 0, quantity: 30 }]);
+  await assert.rejects(importReceiptService.cancel(firstReceipt, user), { statusCode: 409 });
+  await assert.rejects(importReceiptService.markAsError(firstReceipt, "Sai", user), { statusCode: 409 });
+  await assert.rejects(importReceiptService.edit(firstReceipt, {}, user), { statusCode: 409 });
+  await assert.rejects(importReceiptService.closeShort(firstReceipt, { reason: "  " }, user), { statusCode: 400 });
+  await importReceiptService.closeShort(firstReceipt, { reason: "Hết hàng" }, user);
+  assert.equal(receipt.closedShort, true);
+  assert.equal(receipt.status, "completed");
+  assert.equal(receipt.receivedAmount, 300000);
+  assert.equal(db.writes, 1);
+  await assert.rejects(receive([{ lineIndex: 0, quantity: 30 }]), { statusCode: 409 });
+});
+
+test("concurrent requests and retries never apply a delivery twice", async t => {
+  const { db, receive, receipt } = receivingFixture(t);
+  const send = () => receive([{ lineIndex: 0, quantity: 10 }], { requestId: "delivery-one", revision: 0 });
+  const results = await Promise.allSettled([send(), send()]);
+  assert.equal(results.filter(r => r.status === "rejected" && r.reason.statusCode === 409).length, 1);
+  await send();
+  await assert.rejects(receive([{ lineIndex: 0, quantity: 7 }], { requestId: "delivery-one" }), { statusCode: 409 });
+  await assert.rejects(receive([{ lineIndex: 0, quantity: 5 }], { revision: 0 }), { statusCode: 409 });
+  assert.equal(receipt.receivingBatches.length, 1);
+  assert.equal(db.read().products[0].stock, 10);
+});
+
+test("ledger failure reverses only the current delivery and permits a clean retry", async t => {
+  const { db, receive, ledger, cleanup, receipt } = receivingFixture(t);
+  await receive([{ lineIndex: 0, quantity: 35 }]);
+  const first = receipt.receivingBatches[0];
+  ledger.mock.mockImplementationOnce(async () => { throw new Error("ledger error"); });
+  await assert.rejects(receive([{ lineIndex: 0, quantity: 20 }]), /ledger error/);
+  assert.equal(receipt.status, "partially_received");
+  assert.equal(db.read().products[0].stock, 35);
+  assert.equal(db.read().products[0].stockLots[0].batchCode, first.batchCode);
+  assert.equal(receipt.receivingBatches.length, 1);
+  assert.ok(!cleanup.mock.calls[0].arguments[0]._id.$in.includes(first.items[0]._id));
+  await receive([{ lineIndex: 0, quantity: 20 }]);
+  assert.equal(db.read().products[0].stock, 55);
+});
+
+test("legacy receipts, zero prices and the Vietnam delivery cutoff are distinguished", () => {
+  const receipt = { status: "completed", totalAmount: 120, listProduct: [{ quantity: 3 }] };
+  assert.equal(receiptView(receipt).receivedAmount, 120);
+  assert.equal(receiptView(receipt).listProduct[0].receivedQuantity, 3);
+  assert.equal(receiptView({ ...receipt, receivedAmount: 0 }).receivedAmount, 0);
+  const pending = { ...receipt, status: "pending", expectedDeliveryDate: deliveryDate("2026-12-01") };
+  assert.equal(receiptView(pending, new Date("2026-12-01T16:59:59.999Z")).isOverdue, false);
+  assert.equal(receiptView(pending, new Date("2026-12-01T17:00:00Z")).overdueDays, 1);
+  assert.equal(receiptView({ ...pending, status: "cancelled" }, new Date("2026-12-03")).isOverdue, false);
+});
+
+test("invalid batches and cross-branch access are rejected before writing", async t => {
+  const { receive, user, db } = receivingFixture(t);
+  const line = { lineIndex: 0, quantity: 5 };
+  for (const items of [[], [line, line], [{ ...line, quantity: -1 }], [{ ...line, quantity: 0.5 }],
+    [{ ...line, importPrice: -1 }], [{ ...line, rejectedQuantity: -1 }], [{ ...line, lineIndex: 3 }]]) {
+    await assert.rejects(receive(items), { statusCode: 400 });
+  }
+  await assert.rejects(importReceiptService.receiveBatch(firstReceipt, { items: [line] },
+    { ...user, branchId: id() }), { statusCode: 403 });
+  await assert.rejects(importReceiptService.receiveBatch(firstReceipt, { items: [line] },
+    { ...user, role: "staff" }), { statusCode: 403 });
+  assert.equal(db.writes, 0);
 });

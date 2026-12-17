@@ -2,6 +2,7 @@ import mongoose, { Schema } from "mongoose";
 
 export const stockLotSchema = new Schema({
   lotId: { type: String, required: true },
+  batchCode: String,
   importReceiptId: { type: Schema.Types.ObjectId, ref: "ImportReceipt", default: null },
   receivedAt: { type: Date, required: true },
   quantity: { type: Number, required: true, min: 0, validate: Number.isInteger },

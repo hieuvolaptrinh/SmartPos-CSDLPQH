@@ -11,6 +11,8 @@ import {
 import { CONNECT_DB } from "./config/mongodb.js";
 import { socketService } from "./services/socketService.js";
 
+import { recoverBatches } from "./services/receivingService.js";
+
 const app = express();
 // Nginx reaches the API through the local Docker network.
 app.set("trust proxy", ["loopback", "uniquelocal"]);
@@ -35,6 +37,10 @@ const allowOrigin = (origin, callback) => {
 };
 
 const START_SERVER = () => {
+  const recover = () => recoverBatches().catch(error => console.error("Lỗi đối soát nhập kho", error));
+  recover();
+  setInterval(recover, 60_000).unref();
+
   app.use(
     cors({
       origin: allowOrigin,

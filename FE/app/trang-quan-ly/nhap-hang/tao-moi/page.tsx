@@ -13,7 +13,7 @@ import productService, {
   UpdateProductRequest,
 } from "@/service/product.service";
 import importReceiptService, {
-  CreateImportReceiptRequest,
+  CreateImportReceiptRequest, deliveryDay,
 } from "@/service/import-receipt.service";
 import branchService, { Branch } from "@/service/branch.service";
 import categoryService, { Category } from "@/service/category.service";
@@ -31,25 +31,18 @@ import {
   ProductFormModal,
   InventoryProductFormData,
 } from "@/components/forms/product-form-modal";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import stockService from "@/service/stock.service";
 
 export default function CreateImportReceiptPage() {
-  return <ProtectedRoute allowedRoles={["manager"]}><NewImportReceipt /></ProtectedRoute>;
+  return <ProtectedRoute allowedRoles={["admin", "manager"]}><NewImportReceipt /></ProtectedRoute>;
 }
 
 function NewImportReceipt() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const [revision, setRevision] = React.useState<number | null>(null);
+  const [expectedDate, setExpectedDate] = React.useState("");
   const { user } = useAuthContext();
   const isAdmin = user?.role === "admin";
   const isManager = user?.role === "manager";
@@ -84,8 +77,6 @@ function NewImportReceipt() {
           setBranches(response.data);
           if (!isAdmin && user?.branchId) {
             setSelectedBranch(user.branchId);
-          } else if (response.data.length > 0 && isAdmin) {
-            setSelectedBranch(response.data[0]._id);
           }
         }
       } catch {
@@ -109,10 +100,32 @@ function NewImportReceipt() {
     loadCategories();
   }, []);
 
+  React.useEffect(() => {
+    if (!editId) return;
+    let active = true;
+    importReceiptService.getById(editId).then(({ data }) => {
+      if (!active) return;
+      if (!data || data.status !== "pending" || data.isError || data.receivingBatches.length) {
+        throw new Error("Phiếu đã thay đổi, vui lòng tải lại danh sách");
+      }
+      setSelectedBranch(typeof data.branchId === "string" ? data.branchId : data.branchId._id);
+      setSupplierName(data.supplierName ?? "");
+      setNote(data.note ?? "");
+      setExpectedDate(deliveryDay(data.expectedDeliveryDate));
+      setImportItems(data.listProduct.map(line => ({ ...line, unit: "", isImportPriceManual: true })));
+      setRevision(data.revision);
+    }).catch(error => {
+      if (!active) return;
+      toast.error(error.message);
+      router.replace(ROUTES.IMPORTS);
+    });
+    return () => { active = false; };
+  }, [editId, router]);
+
   // Load data from error receipt if fromError param exists
   React.useEffect(() => {
     const fromError = searchParams.get("fromError");
-    if (!fromError) return;
+    if (editId || !fromError) return;
 
     const loadErrorReceiptData = async () => {
       try {
@@ -183,7 +196,7 @@ function NewImportReceipt() {
     };
 
     loadErrorReceiptData();
-  }, [searchParams]);
+  }, [searchParams, editId]);
 
 
 
@@ -273,14 +286,11 @@ function NewImportReceipt() {
     (product: Product) => {
       if (!product?._id) return;
 
-      const existingItem = importItems.find(
-        (item) => item.productId === product._id,
-      );
-
-      if (existingItem) {
+      const existingIndex = importItems.findIndex(item => item.productId === product._id);
+      if (existingIndex >= 0) {
         setImportItems((prev) =>
-          prev.map((item) =>
-            item.productId === product._id
+          prev.map((item, index) =>
+            index === existingIndex
               ? { ...item, quantity: item.quantity + 1 }
               : item,
           ),
@@ -310,41 +320,18 @@ function NewImportReceipt() {
     [importItems],
   );
 
-  const updateQuantity = React.useCallback((productId: string, newQuantity: number) => {
-    if (newQuantity < 1) {
-      setImportItems((prev) =>
-        prev.filter((item) => item.productId !== productId),
-      );
-      return;
-    }
-    setImportItems((prev) =>
-      prev.map((item) =>
-        item.productId === productId
-          ? { ...item, quantity: Math.max(1, newQuantity) }
-          : item,
-      ),
-    );
-  }, []);
+  const updateQuantity = (index: number, quantity: number) => {
+    setImportItems(prev => prev.map((item, i) => i === index ? { ...item, quantity } : item));
+  };
 
-  const updateImportPrice = React.useCallback((productId: string, newPrice: number) => {
-    setImportItems((prev) =>
-      prev.map((item) =>
-        item.productId === productId
-          ? {
-            ...item,
-            importPrice: Math.max(0, newPrice),
-            isImportPriceManual: true, // Mark as manually entered
-          }
-          : item,
-      ),
-    );
-  }, []);
+  const updateImportPrice = (index: number, importPrice: number) => {
+    setImportItems(prev => prev.map((item, i) =>
+      i === index ? { ...item, importPrice, isImportPriceManual: true } : item));
+  };
 
-  const removeItem = React.useCallback((productId: string) => {
-    setImportItems((prev) =>
-      prev.filter((item) => item.productId !== productId),
-    );
-  }, []);
+  const removeItem = (index: number) => {
+    setImportItems(prev => prev.filter((_, i) => i !== index));
+  };
 
   const clearItems = React.useCallback(() => {
     setImportItems([]);
@@ -358,11 +345,11 @@ function NewImportReceipt() {
 
     // Chấp nhận cả giá auto-fill (isImportPriceManual: false) và giá manual
     const invalidItems = importItems.filter(
-      (item) => !item.importPrice || item.importPrice <= 0
+      (item) => !Number.isFinite(item.importPrice) || item.importPrice < 0 || (!item.isImportPriceManual && !item.importPrice) || !Number.isSafeInteger(item.quantity) || item.quantity < 1
     );
     if (invalidItems.length > 0) {
       toast.error(
-        `Vui lòng nhập giá cho: ${invalidItems
+        `Kiểm tra số lượng và giá nhập của ${invalidItems
           .map((i) => i.productName)
           .join(", ")}`,
       );
@@ -379,6 +366,7 @@ function NewImportReceipt() {
   }, [validateItems]);
 
   const handleSubmit = React.useCallback(async () => {
+    if (isSubmitting) return;
     if (isAdmin && !selectedBranch) {
       toast.error("Vui lòng chọn chi nhánh");
       return;
@@ -391,7 +379,9 @@ function NewImportReceipt() {
 
     setIsSubmitting(true);
     try {
+      if (editId && revision === null) return;
       const receiptData: CreateImportReceiptRequest = {
+        expectedDeliveryDate: expectedDate || null,
         ...(isAdmin && selectedBranch && { branchId: selectedBranch }),
         listProduct: importItems.map((item) => ({
           productId: item.productId,
@@ -402,10 +392,12 @@ function NewImportReceipt() {
         ...(note?.trim() && { note: note.trim() }),
       };
 
-      const response = await importReceiptService.create(receiptData);
+      const response = editId && revision !== null
+        ? await importReceiptService.edit(editId, receiptData, revision)
+        : await importReceiptService.create(receiptData);
 
       if (response.success) {
-        toast.success("Tạo phiếu nhập thành công!");
+        toast.success(editId ? "Đã cập nhật phiếu nhập" : "Tạo phiếu nhập thành công!");
         router.push(ROUTES.IMPORTS);
       } else {
         toast.error(response.message || "Tạo phiếu nhập thất bại");
@@ -416,7 +408,7 @@ function NewImportReceipt() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [isAdmin, selectedBranch, importItems, supplierName, note, router]);
+  }, [isAdmin, selectedBranch, importItems, supplierName, note, router, editId, revision, expectedDate, isSubmitting]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -463,7 +455,7 @@ function NewImportReceipt() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="flex-1">
-          <h1 className="text-xl font-semibold">Tạo phiếu nhập hàng</h1>
+          <h1 className="text-xl font-semibold">{editId ? "Sửa phiếu nhập" : "Tạo phiếu nhập hàng"}</h1>
           <p className="text-sm text-muted-foreground">
             Tìm kiếm sản phẩm để thêm vào phiếu nhập
           </p>
@@ -514,18 +506,22 @@ function NewImportReceipt() {
             branches={branches}
             selectedBranch={selectedBranch}
             onBranchChange={setSelectedBranch}
+            editing={!!editId}
+            expectedDate={expectedDate}
+            onExpectedDateChange={setExpectedDate}
             supplierName={supplierName}
             onSupplierChange={setSupplierName}
             note={note}
             onNoteChange={setNote}
             isAdmin={isAdmin}
             onSubmit={handleSubmitClick}
-            disabled={importItems.length === 0 || (isAdmin && !selectedBranch)}
+            disabled={isSubmitting || importItems.length === 0 || (isAdmin && !selectedBranch) || (!!editId && revision === null)}
           />
         </div>
       </div>
 
       <ConfirmDialog
+        editing={!!editId}
         open={showConfirmDialog}
         onOpenChange={setShowConfirmDialog}
         items={importItems}

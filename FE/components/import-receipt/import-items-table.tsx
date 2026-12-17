@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash2, Package } from "lucide-react";
@@ -19,9 +20,9 @@ export interface ImportItem {
 
 interface ImportItemsTableProps {
   items: ImportItem[];
-  onUpdateQuantity: (productId: string, quantity: number) => void;
-  onUpdatePrice: (productId: string, price: number) => void;
-  onRemove: (productId: string) => void;
+  onUpdateQuantity: (index: number, quantity: number) => void;
+  onUpdatePrice: (index: number, price: number) => void;
+  onRemove: (index: number) => void;
   onClearAll: () => void;
 }
 
@@ -66,12 +67,12 @@ export function ImportItemsTable({
             </tr>
           </thead>
           <tbody className="divide-y">
-            {items.map((item) => (
-              <tr key={item.productId} className="hover:bg-muted/30 transition-colors">
+            {items.map((item, index) => (
+              <tr key={index} className="hover:bg-muted/30 transition-colors">
                 <td className="p-3">
                   <div className="flex items-center gap-3">
                     {item.image ? (
-                      <img src={item.image} alt="" className="w-10 h-10 rounded object-cover" />
+                      <Image unoptimized src={item.image} width={40} height={40} alt="" className="w-10 h-10 rounded object-cover" />
                     ) : (
                       <div className="w-10 h-10 bg-muted rounded flex items-center justify-center">
                         <Package className="h-4 w-4 text-muted-foreground" />
@@ -87,8 +88,8 @@ export function ImportItemsTable({
                   <Input
                     type="number"
                     min="1"
-                    value={item.quantity}
-                    onChange={(e) => onUpdateQuantity(item.productId, parseInt(e.target.value) || 1)}
+                    value={item.quantity || ""}
+                    onChange={(e) => onUpdateQuantity(index, Number(e.target.value))}
                     className="w-20 text-center h-9 mx-auto [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </td>
@@ -96,13 +97,13 @@ export function ImportItemsTable({
                   <Input
                     type="number"
                     min="0"
-                    value={item.isImportPriceManual ? item.importPrice || "" : ""}
+                    value={item.isImportPriceManual && Number.isFinite(item.importPrice) ? item.importPrice : ""}
                     placeholder={
                       !item.isImportPriceManual && item.importPrice > 0
                         ? item.importPrice.toString()
                         : "0"
                     }
-                    onChange={(e) => onUpdatePrice(item.productId, parseFloat(e.target.value) || 0)}
+                    onChange={(e) => onUpdatePrice(index, e.target.valueAsNumber)}
                     className="w-28 text-right h-9 ml-auto [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none placeholder:text-muted-foreground/60"
                   />
                 </td>
@@ -122,7 +123,7 @@ export function ImportItemsTable({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                    onClick={() => onRemove(item.productId)}
+                    onClick={() => onRemove(index)}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

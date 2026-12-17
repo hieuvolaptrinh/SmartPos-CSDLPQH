@@ -8,7 +8,7 @@ import { importReceiptService } from "../../services/importReceiptService.js";
 const Router = express.Router();
 
 Router.use(authMiddleware);
-// Staff cannot view or manage import receipts; Admin views all, Manager manages their own branch
+// Admin manages all branches. Manager access is restricted to the assigned branch.
 Router.use(authorize("admin", "manager"));
 
 // Get routes - apply injectUserBranch để manager chỉ xem được chi nhánh của mình
@@ -55,31 +55,23 @@ Router.get(
 );
 
 
-// Only managers can operate on branch import receipts
 Router.post(
   "/",
-  authorize("manager"),
   injectUserBranch({ requireBranchForWrite: true }),
   receiptValidation.createImportReceipt,
   importReceiptController.create
 );
 
-Router.patch(
-  "/:id/confirm",
-  authorize("manager"),
-  importReceiptController.confirm
-);
-
-Router.patch(
-  "/:id/cancel",
-  authorize("manager"),
-  importReceiptController.cancel
-);
+Router.post("/:id/receive-batch", receiptValidation.receiveBatch, importReceiptController.receiveBatch);
+Router.put("/:id", receiptValidation.edit, importReceiptController.edit);
+Router.patch("/:id/expected-date", receiptValidation.changeExpectedDate, importReceiptController.changeExpectedDate);
+Router.patch("/:id/close-short", receiptValidation.closeShort, importReceiptController.closeShort);
+Router.patch("/:id/confirm", receiptValidation.confirm, importReceiptController.confirm);
+Router.patch("/:id/cancel", importReceiptController.cancel);
 
 // Mark as error - Admin & Manager, with branch access check
 Router.patch(
   "/:id/mark-error",
-  authorize("manager"),
   validateRecordBranchAccess(async (req) => {
     const receipt = await importReceiptService.getById(req.params.id);
     return receipt?.branchId;

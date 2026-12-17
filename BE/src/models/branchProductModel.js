@@ -897,13 +897,16 @@ branchProductSchema.statics = {
 
   // ============ BULK OPERATIONS ============
 
-  async bulkIncreaseStock(branchId, items, receiptId, receivedAt = new Date()) {
+  async bulkIncreaseStock(branchId, items, receiptId, receivedAt = new Date(), batch = null) {
     if (!receiptId) throw new ApiError(400, "Phiếu nhập là bắt buộc để tạo lô FIFO");
     const { Product } = await import("./productModel.js");
     const productDocs = await Product.find({ _id: { $in: items.map(i => i.productId) } }).select("barcode");
     const barcodeMap = new Map(productDocs.map(p => [String(p._id), p.barcode || ""]));
     const { doc } = await mutateInventory(this, branchId, products => {
-      if (products.some(p => p.stockLots?.some(l => String(l.importReceiptId) === String(receiptId)))) {
+      const alreadyApplied = products.some(product => product.stockLots?.some(lot =>
+        String(lot.importReceiptId) === String(receiptId) && (!batch || lot.batchCode === batch.batchCode)
+      ));
+      if (alreadyApplied) {
         throw new ApiError(409, "Phiếu nhập đã được cập nhật vào kho");
       }
       items.forEach((item, index) => {
@@ -928,7 +931,8 @@ branchProductSchema.statics = {
         product.avgCost = priorValue === null ? null
           : (priorValue + item.quantity * item.importPrice) / nextStock;
         product.stockLots.push(makeLot(item.quantity, item.importPrice, {
-          lotId: String(receiptId) + ":" + index, importReceiptId: receiptId, receivedAt, source: "import",
+          lotId: batch ? `${receiptId}:${batch._id}:${item.lineIndex}` : `${receiptId}:${index}`,
+          batchCode: batch?.batchCode, importReceiptId: receiptId, receivedAt, source: "import",
         }));
         product.stock = nextStock;
         product.lastImportPrice = item.importPrice;
@@ -939,14 +943,15 @@ branchProductSchema.statics = {
   },
 
   // Import cancellation removes its own unconsumed lots, never another lot.
-  async bulkDecreaseStock(branchId, items, receiptId) {
+  async bulkDecreaseStock(branchId, items, receiptId, batchCode) {
     if (!receiptId) throw new ApiError(400, "Thiếu phiếu nhập để hoàn tác lô FIFO");
     const { doc } = await mutateInventory(this, branchId, products => {
       for (const productId of new Set(items.filter(i => i.quantity !== 0).map(i => String(i.productId)))) {
         const product = findInventoryProduct(products, productId);
-        const removed = product.stockLots?.filter(lot => String(lot.importReceiptId) === String(receiptId)) || [];
+        const removed = product.stockLots?.filter(lot => String(lot.importReceiptId) === String(receiptId) &&
+          (!batchCode || lot.batchCode === batchCode)) || [];
         const priorValue = product.avgCost != null ? product.stock * product.avgCost : inventoryValue(product.stockLots);
-        removeImportLots(product, receiptId);
+        removeImportLots(product, receiptId, batchCode);
         const value = priorValue == null ? inventoryValue(product.stockLots)
           : priorValue - removed.reduce((sum, lot) => sum + lot.remainingQuantity * lot.importPrice, 0);
         product.avgCost = product.stock > 0 && value != null ? Math.max(0, value / product.stock) : null;
