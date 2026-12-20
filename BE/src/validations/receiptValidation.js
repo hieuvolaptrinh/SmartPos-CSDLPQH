@@ -27,6 +27,7 @@ const revision = Joi.number().integer().min(0);
 const createImportReceiptSchema = Joi.object({
   branchId: Joi.string().required().hex().length(24),
   expectedDeliveryDate,
+  supplierId: Joi.string().hex().length(24).allow(null),
   supplierName: Joi.string().max(200).trim().allow(""),
   listProduct: Joi.array().items(importProductItemSchema).min(1).required(),
   note: Joi.string().max(500).trim().allow(""),
@@ -82,6 +83,7 @@ export const receiptValidation = {
   createReceipt,
   createImportReceipt: validateImport(createImportReceiptSchema),
   edit: validateImport(createImportReceiptSchema.keys({ branchId: Joi.string().hex().length(24), revision })),
+  changeSupplier: validateImport(Joi.object({ supplierId: Joi.string().hex().length(24).allow(null).required(), revision: revision.required() })),
   changeExpectedDate: validateImport(Joi.object({ expectedDeliveryDate: expectedDeliveryDate.required(), revision })),
   confirm: validateImport(Joi.object({ revision })),
   closeShort: validateImport(Joi.object({ reason: Joi.string().trim().min(3).max(500).required(), revision })),

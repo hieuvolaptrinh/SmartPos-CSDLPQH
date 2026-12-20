@@ -25,6 +25,8 @@ import { useAuth } from "@/hooks/useAuth";
 import importReceiptService, { deliveryDay } from "@/service/import-receipt.service";
 import branchService, { Branch } from "@/service/branch.service";
 import { ImportReceiptDetailTable, BatchHistory } from "@/components/import-receipt/import-receipt-detail-table";
+import { SupplierTab } from "@/components/import-receipt/supplier-tabs";
+import { ReceiptSupplier } from "@/components/import-receipt/supplier-controls";
 import { ImportReceiptExcelModal } from "@/components/forms/import-receipt-excel-modal";
 import { StatsCard } from "@/components/common/stats-card";
 import {
@@ -478,7 +480,7 @@ function ImportReceiptsPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-        <TabsList className="grid w-full max-w-full sm:max-w-md grid-cols-2">
+        <TabsList className="grid h-auto w-full max-w-3xl grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="normal" className="text-xs sm:text-sm">
             <FileText className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline">Phiếu nhập</span>
@@ -489,7 +491,14 @@ function ImportReceiptsPage() {
             <span className="hidden sm:inline">Phiếu lỗi</span>
             <span className="sm:hidden">Lỗi</span>
           </TabsTrigger>
+          <TabsTrigger value="suppliers" className="text-xs sm:text-sm">Nhà cung cấp</TabsTrigger>
+          <TabsTrigger value="supplier-report" className="text-xs sm:text-sm">Thống kê theo NCC</TabsTrigger>
         </TabsList>
+        {user && (isManager || isAdmin) && ["suppliers", "supplier-report"].map(tab => (
+          <TabsContent key={tab} value={tab} className="mt-4 min-w-0">
+            <SupplierTab report={tab === "supplier-report"} branches={isAdmin ? branches : undefined} ownBranch={user.branchId || ""} />
+          </TabsContent>
+        ))}
 
         <TabsContent value="normal" className="flex-1 flex flex-col gap-4 mt-4">
           {/* Stats Cards */}
@@ -695,6 +704,7 @@ function ImportReceiptsPage() {
             )}
 
             {selectedItem.expectedDeliveryDate && <p>Ngày dự kiến giao · {deliveryDay(selectedItem.expectedDeliveryDate).split("-").reverse().join("/")}</p>}
+            <ReceiptSupplier key={selectedItem._id} receipt={selectedItem} onSaved={() => { setIsDetailOpen(false); refresh(); }} />
             <BatchHistory receipt={selectedItem} />
             {/* Products Table */}
             <div>

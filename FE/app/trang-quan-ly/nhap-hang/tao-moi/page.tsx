@@ -59,7 +59,8 @@ function NewImportReceipt() {
   const [branches, setBranches] = React.useState<Branch[]>([]);
   const [selectedBranch, setSelectedBranch] = React.useState<string>("");
   const [importItems, setImportItems] = React.useState<ImportItem[]>([]);
-  const [supplierName, setSupplierName] = React.useState("");
+  const [supplier, setSupplier] = React.useState<{ id: string; name: string } | undefined>();
+  const [originalSupplier, setOriginalSupplier] = React.useState({ id: "", name: "" });
   const [note, setNote] = React.useState("");
   const [showConfirmDialog, setShowConfirmDialog] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -109,7 +110,8 @@ function NewImportReceipt() {
         throw new Error("Phiếu đã thay đổi, vui lòng tải lại danh sách");
       }
       setSelectedBranch(typeof data.branchId === "string" ? data.branchId : data.branchId._id);
-      setSupplierName(data.supplierName ?? "");
+      setOriginalSupplier({ id: data.supplierId || "", name: data.supplierName || "" });
+      setSupplier(undefined);
       setNote(data.note ?? "");
       setExpectedDate(deliveryDay(data.expectedDeliveryDate));
       setImportItems(data.listProduct.map(line => ({ ...line, unit: "", isImportPriceManual: true })));
@@ -131,12 +133,12 @@ function NewImportReceipt() {
       try {
         // Get data from query params
         const branchId = searchParams.get("branchId");
-        const supplierName = searchParams.get("supplierName");
+        const supplierId = searchParams.get("supplierId");
         const note = searchParams.get("note");
         const productsJson = searchParams.get("products");
 
         if (branchId) setSelectedBranch(branchId);
-        if (supplierName) setSupplierName(supplierName);
+        if (supplierId) setSupplier({ id: supplierId, name: searchParams.get("supplierName") || "" });
         if (note) setNote(note);
 
         if (productsJson) {
@@ -388,7 +390,7 @@ function NewImportReceipt() {
           quantity: item.quantity,
           importPrice: item.importPrice,
         })),
-        ...(supplierName?.trim() && { supplierName: supplierName.trim() }),
+        ...(supplier && { supplierId: supplier.id || null }),
         ...(note?.trim() && { note: note.trim() }),
       };
 
@@ -408,7 +410,7 @@ function NewImportReceipt() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [isAdmin, selectedBranch, importItems, supplierName, note, router, editId, revision, expectedDate, isSubmitting]);
+  }, [isAdmin, selectedBranch, importItems, supplier, note, router, editId, revision, expectedDate, isSubmitting]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -505,12 +507,18 @@ function NewImportReceipt() {
             items={importItems}
             branches={branches}
             selectedBranch={selectedBranch}
-            onBranchChange={setSelectedBranch}
+            onBranchChange={id => {
+              if (supplier?.id && id !== selectedBranch) {
+                setSupplier(undefined);
+                toast.info("Vui lòng chọn lại nhà cung cấp cho chi nhánh mới");
+              }
+              setSelectedBranch(id);
+            }}
             editing={!!editId}
             expectedDate={expectedDate}
             onExpectedDateChange={setExpectedDate}
-            supplierName={supplierName}
-            onSupplierChange={setSupplierName}
+            supplier={supplier ?? originalSupplier}
+            onSupplierChange={setSupplier}
             note={note}
             onNoteChange={setNote}
             isAdmin={isAdmin}
@@ -525,7 +533,7 @@ function NewImportReceipt() {
         open={showConfirmDialog}
         onOpenChange={setShowConfirmDialog}
         items={importItems}
-        supplierName={supplierName}
+        supplierName={(supplier ?? originalSupplier).name}
         onConfirm={handleSubmit}
         isSubmitting={isSubmitting}
       />

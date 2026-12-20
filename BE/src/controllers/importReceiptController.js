@@ -1,3 +1,4 @@
+import { supplierStats } from "../services/supplierStats.js";
 import { overdueFilter, receiptView } from "../models/importReceiptModel.js";
 import { scopedBranchId } from "../middlewares/branchMiddleware.js";
 import { StatusCodes } from "http-status-codes";
@@ -313,6 +314,10 @@ const getTotalImport = async (req, res, next) => {
 };
 
 export const importReceiptController = {
+  changeSupplier: updateReceipt("changeSupplier", "Đã cập nhật nhà cung cấp"),
+  supplierStats: async (req, res) => {
+    res.json({ success: true, data: await supplierStats(scopedBranchId(req), req.query) });
+  },
   receiveBatch: updateReceipt("receiveBatch", "Đã ghi nhận đợt giao"),
   edit: updateReceipt("edit", "Đã cập nhật phiếu nhập"),
   closeShort: updateReceipt("closeShort", "Đã chốt phiếu theo thực nhận"),

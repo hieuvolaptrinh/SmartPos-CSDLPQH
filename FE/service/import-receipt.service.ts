@@ -70,6 +70,8 @@ export interface ImportReceipt {
   errorNote?: string;
   errorMarkedAt?: string;
   errorMarkedBy?: string | { _id: string; userName: string; name?: string };
+  supplierId?: string | null;
+  supplierHistory?: { fromName?: string; toName?: string; changedAt: string; userName: string }[];
   supplierName?: string;
   note?: string;
   createdAt: string;
@@ -77,6 +79,7 @@ export interface ImportReceipt {
 }
 
 export interface CreateImportReceiptRequest {
+  supplierId?: string | null;
   expectedDeliveryDate?: string | null;
   branchId?: string;
   listProduct: {
@@ -361,12 +364,13 @@ const importReceiptService = {
     return apiPost<ImportReceiptPreview>("/import/receipt/preview", formData);
   },
 
-  importExcel: async (file: File, applyPrices: boolean, importKey: string, branchId?: string) => {
+  importExcel: async (file: File, applyPrices: boolean, importKey: string, branchId?: string, supplierId?: string) => {
     const formData = new FormData();
     formData.append("file", file);
     if (branchId) formData.append("branchId", branchId);
     formData.append("applyPrices", String(applyPrices));
     formData.append("importKey", importKey);
+    if (supplierId) formData.append("supplierId", supplierId);
     return apiPost<ImportReceipt>("/import/receipt", formData, { timeout: 120000 });
   },
 };

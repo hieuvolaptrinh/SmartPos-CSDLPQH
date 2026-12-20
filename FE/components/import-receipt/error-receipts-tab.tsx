@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DetailModal } from "@/components/common/detail-modal";
 import { ConfirmDeleteDialog } from "@/components/common/confirm-delete-dialog";
 import { toast } from "sonner";
-import { Loader2, Trash2, RefreshCw, AlertTriangle, DollarSign, FileText } from "lucide-react";
+import { Loader2, Trash2, RefreshCw, AlertTriangle, DollarSign } from "lucide-react";
 import { formatCurrency } from "@/utils/format.utils";
 import importReceiptService from "@/service/import-receipt.service";
 import { Branch } from "@/service/branch.service";
@@ -93,7 +93,6 @@ export function ErrorReceiptsTab({ isAdmin, isManager = false, branches, userBra
   const [isDetailOpen, setIsDetailOpen] = React.useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
-  const [isRecreateOpen, setIsRecreateOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const handleView = (item: ImportReceipt) => {
@@ -106,7 +105,7 @@ export function ErrorReceiptsTab({ isAdmin, isManager = false, branches, userBra
     setIsDeleteOpen(true);
   };
 
-  const handleRecreate = (item: ImportReceipt) => {
+  const handleRecreate = React.useCallback((item: ImportReceipt) => {
     // Chuyển đến trang tạo phiếu nhập với data từ phiếu lỗi
     const productsData = item.listProduct.map(p => ({
       productId: p.productId,
@@ -117,12 +116,13 @@ export function ErrorReceiptsTab({ isAdmin, isManager = false, branches, userBra
     const queryParams = new URLSearchParams({
       fromError: item._id,
       branchId: typeof item.branchId === "object" ? item.branchId._id : item.branchId,
+      supplierId: item.supplierId || "",
       supplierName: item.supplierName || "",
       note: item.note || "",
       products: encodeURIComponent(JSON.stringify(productsData)),
     });
     router.push(`/trang-quan-ly/nhap-hang/tao-moi?${queryParams.toString()}`);
-  };
+  }, [router]);
 
   const handleDeleteMany = (items: ImportReceipt[]) => {
     setSelectedItems(items);
@@ -201,7 +201,7 @@ export function ErrorReceiptsTab({ isAdmin, isManager = false, branches, userBra
       ...(isAdmin && !filters.branchId ? [{
         accessorKey: "branchId" as const,
         header: "Chi nhánh",
-        cell: ({ row }: { row: any }) => getBranchName(row.original.branchId),
+        cell: ({ row }: { row: { original: ImportReceipt } }) => getBranchName(row.original.branchId),
       }] : []),
       {
         accessorKey: "supplierName",
@@ -261,7 +261,7 @@ export function ErrorReceiptsTab({ isAdmin, isManager = false, branches, userBra
         },
       },
     ],
-    [isAdmin, filters.branchId]
+    [isAdmin, filters.branchId, canDelete, handleRecreate]
   );
 
   const toolbarActions = (

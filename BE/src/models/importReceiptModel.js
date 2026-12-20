@@ -76,6 +76,11 @@ const importReceiptSchema = new mongoose.Schema(
       ref: "Branch",
       required: [true, "Branch is required!"],
     },
+    supplierId: { type: Schema.Types.ObjectId, ref: "Supplier", index: true, default: null },
+    supplierHistory: { type: [new Schema({
+      fromId: Schema.Types.ObjectId, fromName: String, toId: Schema.Types.ObjectId, toName: String,
+      changedBy: { type: Schema.Types.ObjectId, ref: "User" }, userName: String, changedAt: Date,
+    }, { _id: false })], default: undefined },
     supplierName: {
       type: String,
       trim: true,

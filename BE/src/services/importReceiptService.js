@@ -1,3 +1,4 @@
+import { changeSupplier, resolveSupplier, supplierChanges } from "./supplierService.js";
 import { Branch } from "../models/branchModel.js";
 import { parseExcelFile, getCellValue } from "../utils/excelParser.js";
 import { Product } from "../models/productModel.js";
@@ -88,7 +89,7 @@ const previewImportReceipt = async (fileBuffer, branchId) => {
   };
 };
 
-const importReceiptFromExcel = async (fileBuffer, user, { applyPrices = true, importKey } = {}) => {
+const importReceiptFromExcel = async (fileBuffer, user, { applyPrices = true, importKey, supplierId } = {}) => {
   const request = importKey ? { branchId: user.branchId, importKey } : null;
   const existing = request ? await ImportReceipt.findOne(request) : null;
   if (existing) return finishExcelImport(existing, user);
@@ -102,7 +103,7 @@ const importReceiptFromExcel = async (fileBuffer, user, { applyPrices = true, im
   try {
     receipt = await create({
       branchId: user.branchId,
-      supplierName: "Nhập từ Excel",
+      supplierId,
       importKey,
       listProduct: preview.items,
       proposedPrices: prices,
@@ -150,7 +151,8 @@ const create = async (data, user) => {
   
   const order = await prepareOrder(data);
   return ImportReceipt.createImportReceipt({
-    ...order, branchId: data.branchId, createdBy: userId, status: "pending", isError: false,
+    ...order, ...(data.supplierId === undefined ? { supplierName: data.supplierName || "" } : await resolveSupplier(data.supplierId, data.branchId)),
+    branchId: data.branchId, createdBy: userId, status: "pending", isError: false,
     importKey: data.importKey, proposedPrices: data.proposedPrices, receivedAmount: 0,
   });
 };
@@ -191,7 +193,7 @@ const prepareOrder = async (data) => {
 
   if (!Number.isFinite(calculatedTotal)) throw new ApiError(400, "Tổng tiền không hợp lệ");
   return {
-    supplierName: data.supplierName || "", note: data.note || "",
+    note: data.note || "",
     expectedDeliveryDate: deliveryDate(data.expectedDeliveryDate),
     listProduct: enrichedProducts, totalAmount: calculatedTotal,
   };
@@ -204,7 +206,8 @@ const edit = async (id, data, user) => {
   }
   if (data.branchId && String(receipt.branchId) !== data.branchId) throw new ApiError(400, "Không thể đổi chi nhánh của phiếu");
   const order = await prepareOrder(data);
-  return updateOpenReceipt(receipt, data.revision, { ...order, proposedPrices: [] });
+  const changes = await supplierChanges(receipt, data.supplierId, user);
+  return updateOpenReceipt(receipt, data.revision, { ...order, ...changes, proposedPrices: [] });
 };
 
 const confirm = async (id, user, revision) => {
@@ -358,6 +361,7 @@ const getTotalImport = async (period, branchId) => {
 };
 
 export const importReceiptService = {
+  changeSupplier,
   importReceiptFromExcel,
   previewImportReceipt,
   getStats,

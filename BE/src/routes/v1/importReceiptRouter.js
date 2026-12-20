@@ -43,6 +43,8 @@ Router.get(
 // Get by branch - cần check branch access
 Router.get("/branch/:branchId", checkBranchAccess, importReceiptController.getByBranch);
 
+Router.get("/supplier-stats", injectUserBranch(), importReceiptController.supplierStats);
+Router.patch("/:id/supplier", receiptValidation.changeSupplier, importReceiptController.changeSupplier);
 Router.get("/stats", injectUserBranch(), importReceiptController.getStats);
 
 Router.get(

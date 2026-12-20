@@ -1,5 +1,6 @@
 "use client";
 
+import { SupplierPicker, emptyChoice } from "@/components/import-receipt/supplier-controls";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, FileSpreadsheet, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ const PAGE_SIZE = 12;
 const numberFormat = new Intl.NumberFormat("vi-VN");
 
 export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess, branches }: Props) {
+  const [supplier, setSupplier] = useState(emptyChoice);
   const [branchId, setBranchId] = useState("");
   const busy = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -37,6 +39,7 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess, branche
   const changeOpen = (next: boolean) => {
     if (busy.current) return;
     if (!next) {
+      setSupplier(emptyChoice);
       setDraft(null);
     }
     onOpenChange(next);
@@ -74,7 +77,7 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess, branche
     busy.current = true;
     setStatus("importing");
     try {
-      const response = await importReceiptService.importExcel(draft.file, !branches && hasSalePrices && applyPrices, draft.key, branchId);
+      const response = await importReceiptService.importExcel(draft.file, !branches && hasSalePrices && applyPrices, draft.key, branchId, supplier.id);
       const warnings = response.data?.priceWarnings ?? [];
       const code = response.data?.code;
       const message = code ? `Đã nhập kho theo phiếu ${code}` : "Đã nhập kho";
@@ -84,6 +87,7 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess, branche
         toast.success(message);
       }
       setDraft(null);
+      setSupplier(emptyChoice);
       onOpenChange(false);
       onSuccess();
     } catch (error) {
@@ -124,12 +128,16 @@ export function ImportReceiptExcelModal({ open, onOpenChange, onSuccess, branche
           {branches && (
             <label className="mb-3 block text-sm font-medium">Chi nhánh nhận hàng
               <select className="mt-1 block w-full rounded-md border bg-background p-2" value={branchId}
-                disabled={loading} onChange={event => { setBranchId(event.target.value); setDraft(null); }}>
+                disabled={loading} onChange={event => { setSupplier(emptyChoice); setBranchId(event.target.value); setDraft(null); }}>
                 <option value="">Chọn chi nhánh</option>
                 {branches.map(branch => <option key={branch._id} value={branch._id}>{branch.branchName}</option>)}
               </select>
             </label>
           )}
+          <fieldset disabled={loading} className="mb-3 space-y-1">
+            <legend className="text-sm font-medium">Nhà cung cấp cho cả tệp</legend>
+            <SupplierPicker branch={branchId} value={supplier} onChange={setSupplier} />
+          </fieldset>
           <input
             ref={fileInput}
             aria-label="File nhập hàng"

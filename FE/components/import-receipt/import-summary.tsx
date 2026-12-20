@@ -1,5 +1,7 @@
 "use client";
 
+import { SupplierPicker } from "./supplier-controls";
+import type { Choice } from "@/service/supplier.service";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,8 +28,8 @@ interface ImportSummaryProps {
   branches: Branch[];
   selectedBranch: string;
   onBranchChange: (branchId: string) => void;
-  supplierName: string;
-  onSupplierChange: (name: string) => void;
+  supplier: Choice;
+  onSupplierChange: (supplier: Choice) => void;
   note: string;
   onNoteChange: (note: string) => void;
   isAdmin: boolean;
@@ -43,7 +45,7 @@ export function ImportSummary({
   branches,
   selectedBranch,
   onBranchChange,
-  supplierName,
+  supplier,
   onSupplierChange,
   note,
   onNoteChange,
@@ -86,12 +88,7 @@ export function ImportSummary({
 
         <div className="space-y-2">
           <Label className="text-sm">Nhà cung cấp</Label>
-          <Input
-            value={supplierName}
-            onChange={(e) => onSupplierChange(e.target.value)}
-            placeholder="Nhập tên nhà cung cấp"
-            className="h-10"
-          />
+          <SupplierPicker branch={selectedBranch} value={supplier} onChange={onSupplierChange} />
         </div>
 
         <div className="space-y-2">

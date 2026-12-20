@@ -13,7 +13,10 @@ import { dashboardRouter } from "./dashboardRouter.js";
 import { importRouter } from "./importRouter.js";
 import { exportRouter } from "./exportRouter.js";
 
+import { supplierRouter } from "./supplierRouter.js";
+
 const Router = express.Router();
+Router.use("/supplier", supplierRouter);
 
 Router.get("/status", (req, res) => {
   res.status(StatusCodes.OK).json({ message: "APIs V1 ready to use!" });
