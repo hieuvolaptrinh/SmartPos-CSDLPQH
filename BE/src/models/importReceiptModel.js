@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { buildDateFilter } from "../utils/dateUtils.js";
+import ApiError from "../utils/apiError.js";
 
 const importProductSchema = new mongoose.Schema(
   {
@@ -425,7 +426,7 @@ importReceiptSchema.statics = {
       .populate("receivingBatches.receivedBy closedBy", "userName name")
       .populate("errorMarkedBy", "userName name")
       .lean();
-    if (!receipt) throw new Error("Không tìm thấy phiếu nhập");
+    if (!receipt) throw new ApiError(404, "Không tìm thấy phiếu nhập");
     return receipt;
   },
 

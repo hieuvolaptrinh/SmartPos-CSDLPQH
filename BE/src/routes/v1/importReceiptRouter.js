@@ -84,7 +84,6 @@ Router.patch(
 // Delete error receipt - Admin & Manager, with branch access check
 Router.delete(
   "/errors/:id",
-  authorize("manager"),
   validateRecordBranchAccess(async (req) => {
     const receipt = await importReceiptService.getById(req.params.id);
     return receipt?.branchId;
