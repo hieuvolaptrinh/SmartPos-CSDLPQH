@@ -48,7 +48,9 @@ function payments(rows) {
   };
 }
 
-function topProducts(rows, catalog, limit) {
+// `candidates` are the products the scope sells, so unsold ones rank as slowest with 0,
+// as Receipt.getLeastSellingProducts does for the dashboard.
+function topProducts(rows, catalog, limit, candidates = null) {
   const totals = new Map();
   for (const row of rows) {
     const item = totals.get(row.productId) || { productId: row.productId, name: row.name, quantity: 0, revenue: 0, cost: 0, costedRevenue: 0 };
@@ -64,6 +66,11 @@ function topProducts(rows, catalog, limit) {
     loi_nhuan_gop: Math.round(item.costedRevenue - item.cost),
   });
   const sorted = [...totals.values()].sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue || order(a.productId, b.productId));
+  const zero = (productId) => ({ productId, name: catalog.get(productId)?.name || "", quantity: 0, revenue: 0, cost: 0, costedRevenue: 0 });
+  const slowest = candidates
+    ? [...candidates].map((productId) => totals.get(productId) || zero(productId))
+      .sort((a, b) => a.quantity - b.quantity || a.revenue - b.revenue || order(a.productId, b.productId)).slice(0, 10)
+    : [];
   const categories = new Map();
   for (const item of sorted) {
     const name = catalog.get(item.productId)?.category || "Chưa phân loại";
@@ -75,7 +82,7 @@ function topProducts(rows, catalog, limit) {
   return {
     so_san_pham_co_ban: sorted.length,
     ban_chay_nhat: sorted.slice(0, limit).map(view),
-    ban_cham_nhat: sorted.length > limit ? sorted.slice(-5).reverse().map(view) : [],
+    ban_cham_nhat: slowest.map(view),
     theo_danh_muc: [...categories.values()].sort((a, b) => b.doanh_thu - a.doanh_thu),
   };
 }
@@ -138,7 +145,10 @@ export function buildChunks(facts, now = new Date()) {
     { id: "all", name: "toàn hệ thống (tất cả chi nhánh)", branch: false },
     ...facts.branches.map((branch) => ({ id: branch.id, name: branch.name, branch: true })),
   ];
-  const branchNames = new Map(facts.branches.map((branch) => [branch.id, branch.name]));
+  const branchNames = new Map([
+    ...(facts.closedBranches || []).map((branch) => [branch.id, `${branch.name} (đã ngừng hoạt động)`]),
+    ...facts.branches.map((branch) => [branch.id, branch.name]),
+  ]);
   const chunks = [];
 
   chunks.push(makeChunk("guide", { id: "public", name: "" }, "", "Cách SmartPOS tính doanh thu, giá vốn, lợi nhuận và tiền nhập hàng", {
@@ -159,6 +169,11 @@ export function buildChunks(facts, now = new Date()) {
     // Branch names usually already start with "Chi nhánh".
     const where = !scope.branch || /^chi nhánh/i.test(scope.name) ? scope.name : `chi nhánh ${scope.name}`;
     const between = (from, to) => (row) => row.day >= from && row.day <= to;
+
+    // Products this scope sells, for the slow-seller list.
+    const candidates = new Set(scope.branch
+      ? facts.inventory.filter((row) => row.branchId === scope.id).flatMap((row) => row.products.map((item) => item.productId))
+      : [...facts.catalog.entries()].filter(([, product]) => product.active).map(([id]) => id));
 
     // Rolling periods, so "hôm nay" or "tháng này" needs no date arithmetic from the model.
     const weekStart = shiftDay(today, -((new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7));
@@ -183,8 +198,9 @@ export function buildChunks(facts, now = new Date()) {
     }
     chunks.push(makeChunk("overview", scope, "", `Tổng quan doanh thu, lợi nhuận, đơn hàng và nhập hàng của ${where}: hôm nay, hôm qua, tuần này, tháng này, tháng trước, năm nay`, overview));
 
-    const months = new Set([month, ...sales.map((row) => row.day.slice(0, 7)),
-      ...imports.filter((r) => !r.isError && r.status !== "cancelled").map((r) => vnDay(r.createdAt).slice(0, 7))]);
+    const liveImports = imports.filter((r) => !r.isError && r.status !== "cancelled");
+    const importDays = [...liveImports.map((r) => vnDay(r.createdAt)), ...liveImports.flatMap(deliveries).map((d) => d.day)];
+    const months = new Set([month, ...sales.map((row) => row.day.slice(0, 7)), ...importDays.map((day) => day.slice(0, 7))]);
     for (const period of [...months].sort()) {
       const rows = sales.filter((row) => row.day.startsWith(period));
       const before = salesMetrics(sales.filter((row) => row.day.startsWith(shiftMonth(period, -1))));
@@ -194,6 +210,7 @@ export function buildChunks(facts, now = new Date()) {
         pham_vi: where,
         ...metrics,
         thanh_toan: payments(rows),
+        ghi_chu_thanh_toan: "Tiền theo phương thức thanh toán đã trừ hàng trả lại, nên có thể thấp hơn biểu đồ thanh toán trên dashboard (biểu đồ đó chưa trừ).",
         ...importMetrics(imports, (day) => day.startsWith(period)),
         so_voi_thang_truoc: {
           doanh_thu_thang_truoc: before.doanh_thu,
@@ -203,10 +220,11 @@ export function buildChunks(facts, now = new Date()) {
       };
       const branchKeywords = scope.branch ? [] : ["so sánh các chi nhánh", ...facts.branches.map((branch) => branch.name)];
       if (!scope.branch) {
-        summary.theo_chi_nhanh = facts.branches.map((branch) => {
-          const item = salesMetrics(rows.filter((row) => row.branchId === branch.id));
-          return { chi_nhanh: branch.name, doanh_thu: item.doanh_thu, loi_nhuan_gop: item.loi_nhuan_gop, so_don_hoan_thanh: item.so_don_hoan_thanh };
-        }).sort((a, b) => b.doanh_thu - a.doanh_thu);
+        const ids = new Set([...facts.branches.map((branch) => branch.id), ...rows.map((row) => row.branchId)]);
+        summary.theo_chi_nhanh = [...ids].map((id) => {
+          const item = salesMetrics(rows.filter((row) => row.branchId === id));
+          return { chi_nhanh: branchNames.get(id) || "Chi nhánh đã xóa", doanh_thu: item.doanh_thu, loi_nhuan_gop: item.loi_nhuan_gop, so_don_hoan_thanh: item.so_don_hoan_thanh };
+        }).sort((a, b) => b.doanh_thu - a.doanh_thu || order(a.chi_nhanh, b.chi_nhanh));
       }
       chunks.push(makeChunk("month", scope, period, `Doanh thu, lợi nhuận, đơn hàng, thanh toán và nhập hàng ${monthLabel(period)} của ${where}`, summary, branchKeywords));
 
@@ -225,15 +243,16 @@ export function buildChunks(facts, now = new Date()) {
       }
 
       const sold = productSales.filter((row) => row.month === period);
-      if (sold.length) {
-        const top = topProducts(sold, facts.catalog, 15);
+      if (sold.length || period === month) {
+        const top = topProducts(sold, facts.catalog, 15, candidates);
         chunks.push(makeChunk("products", scope, period, `Sản phẩm bán chạy, bán chậm và doanh thu theo danh mục ${monthLabel(period)} của ${where}`, {
-          ky: monthLabel(period), pham_vi: where, ghi_chu: "Số lượng và doanh thu sản phẩm chưa trừ hàng trả lại.", ...top,
+          ky: monthLabel(period), pham_vi: where,
+          ghi_chu: "Số lượng và doanh thu sản phẩm chưa trừ hàng trả lại. ban_cham_nhat gồm cả sản phẩm đang kinh doanh nhưng không bán được cái nào (số lượng 0).", ...top,
         }, [...top.ban_chay_nhat.map((item) => item.san_pham), ...top.theo_danh_muc.map((item) => item.danh_muc)]));
       }
     }
 
-    const years = new Set([today.slice(0, 4), ...sales.map((row) => row.day.slice(0, 4))]);
+    const years = new Set([today.slice(0, 4), ...sales.map((row) => row.day.slice(0, 4)), ...importDays.map((day) => day.slice(0, 4))]);
     for (const year of [...years].sort()) {
       const rows = sales.filter((row) => row.day.startsWith(year));
       const byMonth = [...new Set(rows.map((row) => row.day.slice(0, 7)))].sort().map((period) => {
@@ -254,7 +273,8 @@ export function buildChunks(facts, now = new Date()) {
     for (const receipt of valid) {
       const id = receipt.supplierId ? String(receipt.supplierId) : "unknown";
       const row = bySupplier.get(id) || {
-        nha_cung_cap: facts.suppliers.get(id) || receipt.supplierName || "Chưa xác định",
+        // Receipts without a supplier are one group, named as the supplier report names it.
+        nha_cung_cap: id === "unknown" ? "Chưa xác định" : facts.suppliers.get(id) || receipt.supplierName || "Chưa xác định",
         so_phieu_nhap: 0, tien_dat_hang: 0, tien_thuc_nhap_kho: 0, tien_dang_cho_nhan: 0,
       };
       row.so_phieu_nhap++;
@@ -294,11 +314,14 @@ export function buildChunks(facts, now = new Date()) {
 
     const stock = facts.inventory.filter(mine).flatMap((row) => row.products.map((item) => ({ ...item, branchId: row.branchId })));
     const stockTotals = (items) => ({
-      so_mat_hang_dang_kinh_doanh: items.length,
+      // In the system scope the same product sits in every branch: count it once.
+      so_mat_hang_dang_kinh_doanh: new Set(items.map((item) => item.productId)).size,
       tong_so_luong_ton: sum(items, "stock"),
       gia_tri_ton_theo_gia_von: Math.round(items.reduce((total, item) => total + (item.avgCost != null ? item.stock * item.avgCost : 0), 0)),
       so_mat_hang_ton_chua_co_gia_von: items.filter((item) => item.stock > 0 && item.avgCost == null).length,
-      gia_tri_ton_theo_gia_ban: Math.round(items.reduce((total, item) => total + item.stock * (item.salePrice || 0), 0)),
+      gia_tri_ton_theo_gia_ban: Math.round(items.reduce((total, item) => total + item.stock * (item.salePrice ?? 0), 0)),
+      so_mat_hang_con_ton_chua_dat_gia_ban: items.filter((item) => item.stock > 0 && item.salePrice == null).length,
+      ...(scope.branch ? {} : { so_dong_ton_kho_theo_chi_nhanh: items.length }),
       so_mat_hang_het_hang: items.filter((item) => item.stock === 0).length,
       so_mat_hang_sap_het: items.filter((item) => item.stock > 0 && item.stock <= item.minStock).length,
     });
@@ -306,7 +329,7 @@ export function buildChunks(facts, now = new Date()) {
       san_pham: facts.catalog.get(item.productId)?.name || "",
       ma: facts.catalog.get(item.productId)?.barcode || "",
       ...(!scope.branch && { chi_nhanh: branchNames.get(item.branchId) || "" }),
-      ton: item.stock, dinh_muc_toi_thieu: item.minStock, gia_ban: item.salePrice,
+      ton: item.stock, dinh_muc_toi_thieu: item.minStock, gia_ban: item.salePrice ?? "chưa đặt giá bán",
       gia_von_binh_quan: item.avgCost == null ? null : Math.round(item.avgCost),
     });
     if (stock.length) {
@@ -337,7 +360,11 @@ export function buildChunks(facts, now = new Date()) {
 }
 
 // Everything the chunks are built from, read in a handful of grouped queries.
-export async function loadFacts() {
+export const PRODUCT_HISTORY_MONTHS = 24;
+
+export async function loadFacts(now = new Date()) {
+  const startMonth = shiftMonth(vnDay(now).slice(0, 7), -(PRODUCT_HISTORY_MONTHS - 1));
+  const productHistoryStart = new Date(`${startMonth}-01T00:00:00+07:00`);
   const completed = { status: "completed", isError: false };
   const hasCost = { $ne: [{ $ifNull: ["$totalCostOfGoodsSold", null] }, null] };
   const revenue = { $max: [0, { $subtract: ["$totalAmount", { $ifNull: ["$totalReturnedAmount", 0] }] }] };
@@ -347,7 +374,7 @@ export async function loadFacts() {
   const lineHasCost = { $ne: [{ $ifNull: ["$listProduct.costOfGoodsSold", null] }, null] };
 
   const [branches, products, salesDaily, productSales, imports, suppliers, inventory] = await Promise.all([
-    Branch.find({ isDeleted: { $ne: true } }).select("branchName").sort({ branchName: 1 }).lean(),
+    Branch.find().select("branchName isDeleted").sort({ branchName: 1 }).lean(),
     Product.find().select("name barcode categoryId status").populate("categoryId", "name").lean(),
     Receipt.aggregate([
       { $match: completed },
@@ -361,8 +388,9 @@ export async function loadFacts() {
         cash: paid("cash"), card: paid("card"), transfer: paid("transfer"),
       } },
     ]),
+    // Per-product rows grow with catalog x branches x months, so only recent months are loaded.
     Receipt.aggregate([
-      { $match: completed },
+      { $match: { ...completed, createdAt: { $gte: productHistoryStart } } },
       { $unwind: "$listProduct" },
       { $group: {
         _id: {
@@ -381,12 +409,14 @@ export async function loadFacts() {
     BranchProduct.find().select("branchId products.productId products.stock products.minStock products.salePrice products.avgCost products.status").lean(),
   ]);
 
-  const active = new Set(branches.map((branch) => String(branch._id)));
+  const open = branches.filter((branch) => !branch.isDeleted);
+  const active = new Set(open.map((branch) => String(branch._id)));
   const sellable = new Set(products.filter((product) => product.status !== "inactive").map((product) => String(product._id)));
   return {
-    branches: branches.map((branch) => ({ id: String(branch._id), name: branch.branchName })),
+    branches: open.map((branch) => ({ id: String(branch._id), name: branch.branchName })),
+    closedBranches: branches.filter((branch) => branch.isDeleted).map((branch) => ({ id: String(branch._id), name: branch.branchName })),
     catalog: new Map(products.map((product) => [String(product._id), {
-      name: product.name, barcode: product.barcode || "", category: product.categoryId?.name || "",
+      name: product.name, barcode: product.barcode || "", category: product.categoryId?.name || "", active: product.status !== "inactive",
     }])),
     // $group returns rows in no fixed order; a stable order keeps unchanged data hashing the same.
     salesDaily: salesDaily.map(({ _id, ...row }) => ({ branchId: String(_id.branchId), day: _id.day, ...row }))
@@ -399,7 +429,7 @@ export async function loadFacts() {
     inventory: inventory.filter((row) => active.has(String(row.branchId))).map((row) => ({
       branchId: String(row.branchId),
       products: (row.products || []).filter((item) => item.status !== "inactive" && sellable.has(String(item.productId)))
-        .map((item) => ({ productId: String(item.productId), stock: item.stock || 0, minStock: item.minStock || 0, salePrice: item.salePrice || 0, avgCost: item.avgCost ?? null })),
+        .map((item) => ({ productId: String(item.productId), stock: item.stock || 0, minStock: item.minStock || 0, salePrice: item.salePrice ?? null, avgCost: item.avgCost ?? null })),
     })),
   };
 }

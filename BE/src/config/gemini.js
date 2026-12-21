@@ -1,7 +1,7 @@
 import ApiError from "../utils/apiError.js";
 
 // Hardcoded on request. GEMINI_API_KEY in the environment takes precedence when set.
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "AQ.Ab8RN6JOjkVPZmYRAjrx3rn9or5ScMFxxZWD4tjgEGyctNLgdg";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "AQ.Ab8RN6I3fdS-UTEBMJtIV37Zq9D8zW5H41RoSQrD3taSciAOfA";
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
 export const CHAT_MODEL = "gemini-2.5-flash";
@@ -66,9 +66,12 @@ export async function generateAnswer(systemInstruction, contents) {
     systemInstruction: { parts: [{ text: systemInstruction }] },
     contents,
     // No thinking budget: answers only restate retrieved figures, and speed matters here.
-    generationConfig: { temperature: 0.2, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } },
+    generationConfig: { temperature: 0.2, maxOutputTokens: 4096, thinkingConfig: { thinkingBudget: 0 } },
   });
-  const text = result.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("").trim();
+  const candidate = result.candidates?.[0];
+  const text = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
   if (!text) throw new ApiError(502, "Dịch vụ AI không trả lời được câu hỏi này. Vui lòng thử hỏi lại.");
+  // A cut-off list must not read as the complete one.
+  if (candidate.finishReason === "MAX_TOKENS") return `${text}…\n\n(Câu trả lời quá dài nên bị cắt. Hãy hỏi hẹp hơn, ví dụ theo một chi nhánh hoặc một nhóm sản phẩm.)`;
   return text;
 }

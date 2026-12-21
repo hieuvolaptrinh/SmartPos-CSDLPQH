@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, Loader2, RefreshCw, SendHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,11 +17,20 @@ const suggestions = [
   "Sản phẩm nào sắp hết hàng?",
 ];
 const errorText = (error: unknown) => (error instanceof Error ? error.message : "Có lỗi xảy ra, vui lòng thử lại");
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// The server keeps the last 6 turns; long answers are shortened before they are sent back.
+const HISTORY_TURNS = 6;
+const HISTORY_CHARS = 4000;
 const time = (value: string) => new Date(value).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
 
+// Remounted for each signed-in user, so one person's conversation never shows for the next.
 export function AssistantWidget() {
   const { user } = useAuth();
-  const allowed = user?.role === "admin" || user?.role === "manager";
+  if (user?.role !== "admin" && user?.role !== "manager") return null;
+  return <Assistant key={user._id} />;
+}
+
+function Assistant() {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<AssistantStatus>();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -29,48 +38,100 @@ export function AssistantWidget() {
   const [asking, setAsking] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const mounted = useRef(true);
+  // Keys typed while the panel is open must land in it, never in the page's shortcuts
+  // (on the POS page Enter creates an invoice), so focus always returns to the input.
+  // The input is disabled before the first sync, so the panel itself takes focus then.
+  const focusInput = useCallback(() => requestAnimationFrame(() => {
+    const target = input.current && !input.current.disabled ? input.current : panel.current;
+    target?.focus();
+  }), []);
+
+  // Follows a sync that runs on the server until it ends, then reports how it went.
+  const follow = useCallback(async (startedAt?: string) => {
+    setSyncing(true);
+    try {
+      for (;;) {
+        const { data } = await assistantService.status();
+        if (!mounted.current) return;
+        setStatus(data);
+        if (!data.syncing) {
+          const run = data.lastRun;
+          if (startedAt && run?.startedAt === startedAt && run.finishedAt) {
+            if (run.error) toast.error(run.error);
+            else if (run.result) {
+              const r = run.result;
+              toast.success(`Đã đồng bộ ${r.total} mục: ${r.created} mới, ${r.updated} cập nhật, ${r.unchanged} không đổi, ${r.deleted} đã xóa`);
+            } else toast.success(`Đã đồng bộ, trợ lý có ${data.chunks} mục số liệu`);
+          }
+          return;
+        }
+        startedAt ??= data.lastRun?.startedAt;
+        await wait(2000);
+      }
+    } catch (error) {
+      if (mounted.current) toast.error(errorText(error));
+    } finally {
+      if (mounted.current) setSyncing(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!open || !allowed) return;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    focusInput();
     let current = true;
     assistantService.status().then((res) => {
-      if (current) setStatus(res.data);
+      if (!current) return;
+      setStatus(res.data);
+      if (res.data.syncing) follow();
     }).catch((error) => toast.error(errorText(error)));
     return () => {
       current = false;
     };
-  }, [open, allowed]);
+  }, [open, follow, focusInput]);
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [messages, asking, open]);
-
-  if (!allowed) return null;
 
   async function sync() {
     if (syncing) return;
     setSyncing(true);
     try {
       const { data } = await assistantService.sync();
-      setStatus({ chunks: data.total, syncedAt: data.syncedAt, syncing: false });
-      toast.success(`Đã đồng bộ ${data.total} mục: ${data.created} mới, ${data.updated} cập nhật, ${data.unchanged} không đổi, ${data.deleted} đã xóa`);
+      setStatus(data);
+      await follow(data.lastRun?.startedAt);
     } catch (error) {
       toast.error(errorText(error));
-    } finally {
       setSyncing(false);
     }
+    focusInput();
   }
 
   async function ask(text: string) {
     const message = text.trim();
     if (!message || asking) return;
+    if (status?.chunks === 0) {
+      toast.info("Hãy bấm Đồng bộ để nạp số liệu trước khi hỏi");
+      return;
+    }
     // Failed turns are shown but never sent back as conversation history.
-    const history = messages.filter((item) => !item.failed).map(({ role, content }) => ({ role, content }));
+    const history = messages.filter((item) => !item.failed).slice(-HISTORY_TURNS)
+      .map(({ role, content }) => ({ role, content: content.slice(0, HISTORY_CHARS) }));
     setMessages((prev) => [...prev, { role: "user", content: message }]);
     setDraft("");
     setAsking(true);
     try {
-      const { data } = await assistantService.chat(message, history.slice(-10));
+      const { data } = await assistantService.chat(message, history);
       setMessages((prev) => [...prev, { role: "assistant", content: data.answer, sources: data.sources.map((source) => source.title) }]);
     } catch (error) {
       setMessages((prev) => [
@@ -80,6 +141,7 @@ export function AssistantWidget() {
       ]);
     } finally {
       setAsking(false);
+      focusInput();
     }
   }
 
@@ -87,23 +149,25 @@ export function AssistantWidget() {
 
   return (
     <>
-      {!open && (
-        <Button
-          size="icon"
-          aria-label="Mở trợ lý số liệu"
-          title="Trợ lý số liệu"
-          className="fixed bottom-5 right-5 z-40 size-14 rounded-full shadow-lg"
-          onClick={() => setOpen(true)}
-        >
-          <Bot className="size-6" />
-        </Button>
-      )}
+      <Button
+        variant={open ? "secondary" : "outline"}
+        size="sm"
+        aria-label="Mở trợ lý số liệu"
+        aria-expanded={open}
+        title="Trợ lý số liệu"
+        onClick={() => (open ? focusInput() : setOpen(true))}
+      >
+        <Bot />
+        <span className="hidden sm:inline">Trợ lý số liệu</span>
+      </Button>
       {open && (
         <section
+          ref={panel}
+          tabIndex={-1}
           aria-label="Trợ lý số liệu"
           // Page-level shortcuts (Enter to submit, barcode scanning) must not fire while typing here.
           onKeyDown={(event) => event.stopPropagation()}
-          className="fixed inset-x-2 bottom-2 z-50 flex h-[min(640px,calc(100dvh-1rem))] flex-col overflow-hidden rounded-xl border bg-background shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[420px]"
+          className="fixed inset-x-2 bottom-2 z-50 outline-none flex h-[min(640px,calc(100dvh-1rem))] flex-col overflow-hidden rounded-xl border bg-background shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[420px]"
         >
           <header className="flex items-center gap-2 border-b bg-primary px-4 py-3 text-primary-foreground">
             <Bot className="size-5 shrink-0" />
@@ -191,13 +255,14 @@ export function AssistantWidget() {
             }}
           >
             <Textarea
+              ref={input}
               aria-label="Câu hỏi"
               placeholder={empty ? "Hãy đồng bộ trước khi hỏi" : "Nhập câu hỏi, Enter để gửi"}
               className="max-h-32 min-h-10 flex-1"
               rows={1}
               maxLength={1000}
               value={draft}
-              disabled={empty}
+              // Never disabled: a disabled input drops focus and keys would reach the page.
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

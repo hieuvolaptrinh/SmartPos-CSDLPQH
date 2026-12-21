@@ -137,3 +137,56 @@ test("ranking prefers the named period and scope and always keeps the overview",
   assert.deepEqual(scopeFilter(admin), {});
   assert.deepEqual(scopeFilter({ role: "manager", branchId: "A" }), { scope: { $in: ["A", "public"] } });
 });
+
+test("review fixes: supplier groups, slow sellers, distinct products, closed branches, delivery months, unset prices", () => {
+  const data = facts();
+  data.catalog.set("p3", { name: "Nón", barcode: "SP003", category: "Phụ kiện", active: true });
+  for (const product of data.catalog.values()) product.active ??= true;
+  data.inventory[0].products.push({ productId: "p3", stock: 4, minStock: 1, salePrice: null, avgCost: 50 });
+  data.inventory.push({ branchId: "B", products: [{ productId: "p1", stock: 2, minStock: 1, salePrice: 300, avgCost: 200 }] });
+  data.imports.push(
+    { ...data.imports[0], _id: "r2", code: "PN002", supplierId: null, supplierName: "Hòa Bình", status: "completed", receivedAmount: 500,
+      totalAmount: 500, receivingBatches: [], createdAt: new Date("2026-12-02T03:00:00Z"), listProduct: [{ quantity: 5, receivedQuantity: 5, importPrice: 100 }] },
+    { ...data.imports[0], _id: "r3", code: "PN003", supplierId: null, supplierName: "", status: "completed", receivedAmount: 700,
+      totalAmount: 700, receivingBatches: [], createdAt: new Date("2026-12-03T03:00:00Z"), listProduct: [{ quantity: 7, receivedQuantity: 7, importPrice: 100 }] },
+    // Ordered in September, delivered in October, when the branch sold nothing.
+    { ...data.imports[0], _id: "r4", code: "PN004", supplierId: "s1", status: "completed", totalAmount: 300, receivedAmount: 300,
+      createdAt: new Date("2026-09-30T03:00:00Z"), listProduct: [{ quantity: 3, receivedQuantity: 3, importPrice: 100 }],
+      receivingBatches: [{ receivedAt: new Date("2026-10-02T03:00:00Z"), batchTotalAmount: 300, items: [{ quantity: 3 }] }] },
+  );
+  data.closedBranches = [{ id: "C", name: "Chi nhánh Gò Vấp" }];
+  data.salesDaily.push(sale("C", "2026-12-05", 9000, 4000));
+  const chunks = buildChunks(data, now);
+
+  const suppliers = find(chunks, "suppliers|all|").data.theo_nha_cung_cap;
+  assert.deepEqual(suppliers.find((row) => row.nha_cung_cap === "Chưa xác định")?.so_phieu_nhap, 2);
+  assert.ok(!suppliers.some((row) => row.nha_cung_cap === "Hòa Bình"));
+
+  const slow = find(chunks, "products|A|2026-12").data.ban_cham_nhat;
+  assert.deepEqual(slow.map((item) => [item.san_pham, item.so_luong_ban]), [["Quần kaki", 0], ["Nón", 0], ["Áo sơ mi", 3]]);
+
+  const stock = find(chunks, "inventory|all|").data;
+  assert.equal(stock.so_mat_hang_dang_kinh_doanh, 3);
+  assert.equal(stock.so_dong_ton_kho_theo_chi_nhanh, 4);
+  assert.equal(find(chunks, "inventory|A|").data.so_mat_hang_con_ton_chua_dat_gia_ban, 1);
+  assert.equal(find(chunks, "inventory-list|A|1").data.san_pham.find((line) => line.ma === "SP003").gia_ban, "chưa đặt giá bán");
+
+  const december = find(chunks, "month|all|2026-12").data;
+  const byBranch = december.theo_chi_nhanh.reduce((total, row) => total + row.doanh_thu, 0);
+  assert.equal(byBranch, december.doanh_thu);
+  assert.equal(december.theo_chi_nhanh[0].chi_nhanh, "Chi nhánh Gò Vấp (đã ngừng hoạt động)");
+  assert.equal(find(chunks, "overview|C|"), undefined);
+
+  assert.equal(find(chunks, "month|A|2026-10").data.tien_thuc_nhap_kho, 300);
+});
+
+test("follow-up questions and date forms resolve to the intended months", () => {
+  const jan = new Date("2027-01-04T03:00:00Z");
+  const periods = (text, at = now) => [...questionHints(text, at).periods].sort();
+  assert.deepEqual(periods("doanh thu tháng 8, 9 và 10"), ["2026-08", "2026-09", "2026-10"]);
+  assert.deepEqual(periods("doanh thu tháng 12/25"), ["2025-12"]);
+  assert.deepEqual(periods("ngày 15/12/25 bán bao nhiêu"), ["2025-12"]);
+  assert.deepEqual(periods("top sản phẩm tháng 12 năm ngoái"), ["2025", "2025-12"]);
+  assert.deepEqual(periods("ngày 28/12 bán được bao nhiêu", jan), ["2026-12"]);
+  assert.deepEqual(periods("doanh thu tuần trước", jan), ["2026-12", "2027-01"]);
+});

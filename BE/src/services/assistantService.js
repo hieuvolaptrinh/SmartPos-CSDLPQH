@@ -26,12 +26,20 @@ export function planSync(existing, chunks) {
 }
 
 let running = null;
+let lastRun = null;
 
 async function runSync() {
   const now = new Date();
-  const chunks = buildChunks(await loadFacts(), now);
+  const chunks = buildChunks(await loadFacts(now), now);
   const plan = planSync(await RagChunk.find().select("key hash embedHash").lean(), chunks);
   const stored = ({ embedText, ...chunk }) => ({ ...chunk, syncedAt: now });
+  // Writes that need no AI call go first, so a quota error later still leaves current figures.
+  if (plan.rewrite.length) {
+    await RagChunk.bulkWrite(plan.rewrite.map((chunk) => ({
+      updateOne: { filter: { key: chunk.key }, update: { $set: stored(chunk) } },
+    })));
+  }
+  if (plan.remove.length) await RagChunk.deleteMany({ key: { $in: plan.remove } });
   const embed = [...plan.create, ...plan.reembed];
   // Written batch by batch, so an interrupted sync keeps what it already embedded.
   for (let offset = 0; offset < embed.length; offset += WRITE_BATCH) {
@@ -45,13 +53,7 @@ async function runSync() {
       },
     })));
   }
-  if (plan.rewrite.length) {
-    await RagChunk.bulkWrite(plan.rewrite.map((chunk) => ({
-      updateOne: { filter: { key: chunk.key }, update: { $set: stored(chunk) } },
-    })));
-  }
-  if (plan.remove.length) await RagChunk.deleteMany({ key: { $in: plan.remove } });
-  // Unchanged chunks keep their embedding; only the time they were last confirmed moves.
+  // Only a sync that got this far confirms every chunk; status() reports the oldest stamp.
   await RagChunk.updateMany({}, { $set: { syncedAt: now } });
   return {
     created: plan.create.length, updated: plan.reembed.length + plan.rewrite.length, unchanged: plan.unchanged,
@@ -59,14 +61,31 @@ async function runSync() {
   };
 }
 
+// Starts a sync and returns at once: a first sync may wait minutes for the AI quota, longer
+// than a proxy keeps a request open. Callers follow progress through status().
+export function startSync() {
+  if (running) return false;
+  lastRun = { startedAt: new Date(), finishedAt: null, error: null, result: null };
+  const run = lastRun;
+  running = runSync()
+    .then((result) => { run.result = result; })
+    .catch((error) => {
+      console.error("[Assistant] Đồng bộ thất bại:", error.message);
+      run.error = error instanceof ApiError ? error.message : "Đồng bộ thất bại. Vui lòng thử lại.";
+    })
+    .finally(() => {
+      run.finishedAt = new Date();
+      running = null;
+    });
+  return true;
+}
+
+// Waits for the sync to end; used by tests and scripts.
 export async function sync() {
-  if (running) throw new ApiError(409, "Đang đồng bộ dữ liệu. Vui lòng chờ trong giây lát.");
-  running = runSync();
-  try {
-    return await running;
-  } finally {
-    running = null;
-  }
+  if (!startSync()) throw new ApiError(409, "Đang đồng bộ dữ liệu. Vui lòng chờ trong giây lát.");
+  await running;
+  if (lastRun.error) throw new ApiError(502, lastRun.error);
+  return lastRun.result;
 }
 
 // Admin reads every scope; a manager reads only their own branch and the shared definitions.
@@ -74,11 +93,18 @@ export const scopeFilter = (user) => (user.role === "admin" ? {} : { scope: { $i
 
 export async function status(user) {
   const filter = scopeFilter(user);
-  const [chunks, latest] = await Promise.all([
+  const [chunks, oldest] = await Promise.all([
     RagChunk.countDocuments(filter),
-    RagChunk.findOne(filter).sort({ syncedAt: -1 }).select("syncedAt").lean(),
+    RagChunk.findOne(filter).sort({ syncedAt: 1 }).select("syncedAt").lean(),
   ]);
-  return { chunks, syncedAt: latest?.syncedAt || null, syncing: !!running };
+  const run = lastRun && {
+    startedAt: lastRun.startedAt,
+    finishedAt: lastRun.finishedAt,
+    error: lastRun.error,
+    // Whole-system counts are only for admins.
+    ...(user.role === "admin" && lastRun.result ? { result: lastRun.result } : {}),
+  };
+  return { chunks, syncedAt: oldest?.syncedAt || null, syncing: !!running, lastRun: run || null };
 }
 
 export function cosine(a, b) {
@@ -97,6 +123,9 @@ const shiftMonth = (month, amount) => {
   return new Date(Date.UTC(year, index - 1 + amount, 1)).toISOString().slice(0, 7);
 };
 
+const pad = (number) => String(number).padStart(2, "0");
+const fullYear = (value) => (value.length === 2 ? `20${value}` : value);
+
 // Dates and topics named in the question. Embeddings alone confuse "tháng 11" with "tháng 12".
 export function questionHints(question, now = new Date()) {
   const text = plain(question);
@@ -105,24 +134,54 @@ export function questionHints(question, now = new Date()) {
   const year = today.slice(0, 4);
   const periods = new Set();
   const types = new Set();
-
-  for (const match of text.matchAll(/thang\s*(\d{1,2})(?:\s*(?:\/|-|nam)\s*(\d{4}))?/g)) {
-    const number = Number(match[1]);
-    if (number < 1 || number > 12) continue;
-    let target = `${match[2] || year}-${String(number).padStart(2, "0")}`;
+  // "năm ngoái" / "năm trước" moves months named without a year to last year.
+  const relativeYear = /nam ngoai|nam truoc/.test(text) ? String(Number(year) - 1) : null;
+  const monthOf = (number, explicitYear) => {
+    if (number < 1 || number > 12) return null;
+    if (explicitYear) return `${fullYear(explicitYear)}-${pad(number)}`;
+    if (relativeYear) return `${relativeYear}-${pad(number)}`;
+    const target = `${year}-${pad(number)}`;
     // "tháng 12" asked in January means the month that just ended.
-    if (!match[2] && target > month) target = shiftMonth(target, -12);
-    periods.add(target);
+    return target > month ? shiftMonth(target, -12) : target;
+  };
+
+  // "tháng 8, 9 và 10", "tháng 9 - 10", "tháng 3/2025", "tháng 12/25", "tháng 3 năm 2025"
+  for (const match of text.matchAll(/thang\s*(\d{1,2}(?:\s*(?:,|va|-|den|toi|\/|nam)\s*\d{1,4})*)/g)) {
+    const parts = match[1].split(/\s*(,|va|-|den|toi|\/|nam)\s*/);
+    const months = [Number(parts[0])];
+    let explicitYear = null;
+    for (let i = 1; i < parts.length; i += 2) {
+      const [separator, value] = [parts[i], parts[i + 1]];
+      // After "/" or "năm", a four-digit number or one above 12 is a year.
+      if (value.length === 4 || ((separator === "/" || separator === "nam") && Number(value) > 12)) {
+        explicitYear = value;
+        break;
+      }
+      months.push(Number(value));
+    }
+    for (const number of months) {
+      const target = monthOf(number, explicitYear);
+      if (target) periods.add(target);
+    }
   }
-  for (const match of text.matchAll(/(?:ngay\s*)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/g)) {
-    const number = Number(match[2]);
-    if (number >= 1 && number <= 12 && Number(match[1]) <= 31) {
-      periods.add(`${match[3] || year}-${String(number).padStart(2, "0")}`);
+  for (const match of text.matchAll(/(?:ngay\s*)?\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/g)) {
+    if (Number(match[1]) < 1 || Number(match[1]) > 31) continue;
+    const target = monthOf(Number(match[2]), match[3]);
+    if (target) {
+      periods.add(target);
       types.add("daily");
     }
   }
   for (const match of text.matchAll(/nam\s*(\d{4})/g)) periods.add(match[1]);
-  if (/thang nay|thang hien tai/.test(text)) periods.add(month);
+  if (/tuan truoc|tuan vua roi|tuan vua qua/.test(text)) {
+    // Last week can reach into the previous month.
+    const weekday = (new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7;
+    const start = new Date(Date.parse(today + "T00:00:00Z") - (weekday + 7) * 86400000).toISOString().slice(0, 7);
+    periods.add(start);
+    periods.add(month);
+  }
+  if (/thang nay nam ngoai|thang nay nam truoc/.test(text)) periods.add(`${relativeYear}-${month.slice(5)}`);
+  if (/thang nay(?! nam (ngoai|truoc))|thang hien tai/.test(text)) periods.add(month);
   if (/thang truoc|thang vua roi|thang vua qua/.test(text)) periods.add(shiftMonth(month, -1));
   if (/nam nay/.test(text)) periods.add(year);
   if (/nam ngoai|nam truoc/.test(text)) periods.add(String(Number(year) - 1));
@@ -149,8 +208,13 @@ export function questionHints(question, now = new Date()) {
 // "Chi nhánh Quận 1 (Flagship)" is usually typed as just "quận 1".
 function mentions(text, branchName) {
   const short = plain(branchName).replace(/\(.*?\)/g, " ").replace(/chi nhanh|tp\.?/g, " ").replace(/\s+/g, " ").trim();
+  // "Quận 1" is also typed "Q1" or "Q.1".
+  const alias = short.replace(/^quan (\d+)$/, "q\\.? ?$1");
+  if (alias !== short && new RegExp(`(^|[^a-z0-9])${alias}([^a-z0-9]|$)`).test(text)) return true;
   return !!short && new RegExp(`(^|[^a-z0-9])${short.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(text);
 }
+
+const mentionsBranch = (chunks, text) => chunks.some((chunk) => chunk.branchName && mentions(text, chunk.branchName));
 
 // Ranks the chunks the user may read. Pure, so the scoring can be tested without the API.
 export function rankChunks(chunks, queryVector, hints, user, limit = TOP_CHUNKS) {
@@ -184,6 +248,7 @@ Quy tắc:
 - Chỉ dùng số liệu trong phần DỮ LIỆU của tin nhắn. Tuyệt đối không tự đoán hoặc bịa số.
 - Con số bằng 0 hoặc danh sách rỗng trong DỮ LIỆU là câu trả lời hợp lệ: hãy nói thẳng là không có (ví dụ "Hiện không có sản phẩm nào sắp hết hàng").
 - Nếu DỮ LIỆU hoàn toàn không nhắc tới kỳ, chi nhánh hoặc chỉ tiêu được hỏi, nói rõ là chưa có số liệu đó và gợi ý bấm nút "Đồng bộ" hoặc hỏi theo kỳ khác.
+- Khi liệt kê, chỉ nêu tối đa 30 dòng; nếu còn nhiều hơn, nói rõ còn bao nhiêu mục chưa nêu và gợi ý hỏi hẹp hơn.
 - Câu hỏi không liên quan đến số liệu kinh doanh của SmartPOS thì từ chối ngắn gọn và nói bạn chỉ hỗ trợ doanh thu, lợi nhuận, đơn hàng, sản phẩm, tồn kho, nhập hàng. Không trả lời bằng kiến thức chung.
 - Mỗi đoạn DỮ LIỆU có ghi phạm vi riêng. Không gộp hoặc gán số liệu của phạm vi này cho phạm vi khác.
 - Luôn nêu rõ kỳ (ngày, tháng, năm) và phạm vi (chi nhánh nào hoặc toàn hệ thống) của con số.
@@ -199,13 +264,19 @@ export async function chat(message, history, user, now = new Date()) {
   if (!chunks.length) {
     throw new ApiError(409, "Chưa có dữ liệu cho trợ lý. Hãy bấm Đồng bộ trước khi hỏi.");
   }
-  // A follow-up such as "còn tháng trước?" only makes sense next to the question before it.
-  const previous = [...history].reverse().find((turn) => turn.role === "user")?.content || "";
-  const search = previous ? `${previous}\n${message}` : message;
+  // A follow-up such as "còn lợi nhuận thì sao?" only makes sense next to the questions before
+  // it, so earlier questions are added until one names a period or a branch.
+  const asked = history.filter((turn) => turn.role === "user").map((turn) => turn.content).slice(-3);
+  let search = message;
+  let hints = questionHints(search, now);
+  while (asked.length && !hints.periods.size && !mentionsBranch(chunks, hints.text)) {
+    search = `${asked.pop()}\n${search}`;
+    hints = questionHints(search, now);
+  }
   const [queryVector] = await embedTexts([search], "RETRIEVAL_QUERY");
-  const hints = questionHints(search, now);
   const picked = rankChunks(chunks, queryVector, hints, user);
-  const syncedAt = picked.reduce((latest, chunk) => (chunk.syncedAt > latest ? chunk.syncedAt : latest), picked[0].syncedAt);
+  // The oldest stamp among the figures used is the honest "as of" time.
+  const syncedAt = picked.reduce((oldest, chunk) => (chunk.syncedAt < oldest ? chunk.syncedAt : oldest), picked[0].syncedAt);
   const context = picked.map((chunk, index) => `[${index + 1}] ${chunk.text}`).join("\n\n");
   // Gemini expects the conversation to open with a user turn.
   const recent = history.slice(-HISTORY_TURNS);
@@ -223,4 +294,4 @@ export async function chat(message, history, user, now = new Date()) {
   };
 }
 
-export const assistantService = { sync, status, chat };
+export const assistantService = { sync, startSync, status, chat };

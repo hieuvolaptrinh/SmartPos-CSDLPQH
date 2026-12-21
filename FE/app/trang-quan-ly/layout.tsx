@@ -4,7 +4,6 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 
 import { GlobalSocketListener } from "@/components/common/global-socket-listener";
-import { AssistantWidget } from "@/components/assistant/assistant-widget";
 
 export default function DashboardLayout({
   children,
@@ -14,7 +13,6 @@ export default function DashboardLayout({
   return (
     <ProtectedRoute>
       <GlobalSocketListener />
-      <AssistantWidget />
       <SidebarProvider
         style={
           {

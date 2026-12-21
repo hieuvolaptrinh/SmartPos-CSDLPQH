@@ -2,6 +2,7 @@
 
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { AssistantWidget } from "@/components/assistant/assistant-widget";
 
 export function SiteHeader() {
   return (
@@ -13,7 +14,9 @@ export function SiteHeader() {
           className="mx-2 data-[orientation=vertical]:h-4"
         />
         {/* <h1 className="text-base font-semibold text-foreground">SmartPOS</h1> */}
-        <div className="ml-auto"></div>
+        <div className="ml-auto">
+          <AssistantWidget />
+        </div>
       </div>
     </header>
   );

@@ -17,9 +17,10 @@ const limit = (max, message) => rateLimit({
 
 const question = Joi.object({
   message: Joi.string().trim().min(1).max(1000).required(),
-  history: Joi.array().max(20).default([]).items(Joi.object({
+  // Earlier answers can be long; they are shortened, never a reason to reject the question.
+  history: Joi.array().default([]).items(Joi.object({
     role: Joi.string().valid("user", "assistant").required(),
-    content: Joi.string().trim().min(1).max(4000).required(),
+    content: Joi.string().trim().min(1).max(4000).truncate().required(),
   })),
 }).required();
 
@@ -27,12 +28,19 @@ assistantRouter.get("/status", async (req, res) => {
   res.json({ success: true, data: await assistantService.status(req.user) });
 });
 
+// Returns at once; the widget follows the sync through GET /status.
 assistantRouter.post("/sync", limit(6, "Bạn đồng bộ quá nhiều lần. Vui lòng thử lại sau một phút."), async (req, res) => {
-  res.json({ success: true, message: "Đã đồng bộ dữ liệu cho trợ lý", data: await assistantService.sync() });
+  const started = assistantService.startSync();
+  res.status(202).json({
+    success: true,
+    message: started ? "Đã bắt đầu đồng bộ dữ liệu" : "Đang đồng bộ dữ liệu",
+    data: await assistantService.status(req.user),
+  });
 });
 
 assistantRouter.post("/chat", limit(20, "Bạn hỏi quá nhanh. Vui lòng thử lại sau một phút."), async (req, res) => {
   const { value, error } = question.validate(req.body);
+  if (value?.history) value.history = value.history.slice(-20);
   if (error) throw new ApiError(400, "Câu hỏi không hợp lệ. Vui lòng nhập từ 1 đến 1000 ký tự.");
   res.json({ success: true, data: await assistantService.chat(value.message, value.history, req.user) });
 });
