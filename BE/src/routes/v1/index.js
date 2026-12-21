@@ -14,9 +14,11 @@ import { importRouter } from "./importRouter.js";
 import { exportRouter } from "./exportRouter.js";
 
 import { supplierRouter } from "./supplierRouter.js";
+import { assistantRouter } from "./assistantRouter.js";
 
 const Router = express.Router();
 Router.use("/supplier", supplierRouter);
+Router.use("/assistant", assistantRouter);
 
 Router.get("/status", (req, res) => {
   res.status(StatusCodes.OK).json({ message: "APIs V1 ready to use!" });
