@@ -1,7 +1,7 @@
 import ApiError from "../utils/apiError.js";
 
 // Hardcoded on request. GEMINI_API_KEY in the environment takes precedence when set.
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "AQ.Ab8RN6I3fdS-UTEBMJtIV37Zq9D8zW5H41RoSQrD3taSciAOfA";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "AIzaSyAUi-655FJP4Git_Hin4ckJObZwduWiaEE";
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
 export const CHAT_MODEL = "gemini-2.5-flash";
